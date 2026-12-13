@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { Briefcase, ShieldCheck, Sun, Moon, Monitor } from 'lucide-react';
+import { Briefcase, ShieldCheck, Sun, Moon, Monitor, ExternalLink } from 'lucide-react';
 import {
   getSavedThemeMode,
   setThemeMode,
   type ThemeMode,
 } from '../services/platform/themeService';
+
+const APP_VERSION = 'v0.1.0';
+const RELEASES_API = 'https://api.github.com/repos/marcxvii/One-Basket/releases/latest';
+const RELEASES_PAGE = 'https://github.com/marcxvii/One-Basket/releases';
 import type { PriceFeed } from '../types/market';
 import type {
   Account,
@@ -48,10 +52,36 @@ export function SettingsPage({
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() =>
     getSavedThemeMode()
   );
+  const [updateInfo, setUpdateInfo] = useState<{
+    checking: boolean;
+    text?: string;
+    url?: string;
+  }>({ checking: false });
 
   const handleThemeChange = (next: ThemeMode) => {
     setThemeModeState(next);
     setThemeMode(next);
+  };
+
+  const handleCheckUpdate = async () => {
+    setUpdateInfo({ checking: true });
+    try {
+      const res = await fetch(RELEASES_API, { cache: 'no-store' });
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as { tag_name?: string; html_url?: string };
+      const latest = data.tag_name ?? APP_VERSION;
+      if (latest !== APP_VERSION) {
+        setUpdateInfo({
+          checking: false,
+          text: `发现新版本 ${latest}`,
+          url: data.html_url ?? RELEASES_PAGE,
+        });
+      } else {
+        setUpdateInfo({ checking: false, text: '已是最新版本' });
+      }
+    } catch {
+      setUpdateInfo({ checking: false, text: '检查失败，请稍后重试' });
+    }
   };
 
   return (
@@ -66,41 +96,25 @@ export function SettingsPage({
       </div>
 
       <div className="max-w-4xl mx-auto relative z-10 text-white px-6 pt-11 pb-2">
-        <div className="text-[20px] font-semibold tracking-tight">我的与配置</div>
+        <div className="text-[20px] font-semibold tracking-tight">我的</div>
       </div>
 
-      {/* Floating Profile Avatar & Local-First Card */}
-      <div className="max-w-4xl mx-auto px-5 sm:px-6 relative z-10 space-y-5">
-        <div className="paychain-card rounded-[20px] p-5 flex items-center justify-between gap-4">
+      {/* Unified Profile & Theme Card */}
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 relative z-10 space-y-4">
+        <div className="paychain-card rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-13 h-13 rounded-full bg-[#eef4ff] text-[#6172f3] border-2 border-white shadow-sm flex items-center justify-center shrink-0">
-              <Briefcase className="w-6 h-6" />
+            <div className="w-12 h-12 rounded-full bg-[#eef4ff] text-[#6172f3] border-2 border-white shadow-sm flex items-center justify-center shrink-0">
+              <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-base font-bold text-[#101828]">一篮子 One Basket</div>
+              <div className="text-base font-bold text-[#101828]">一篮子</div>
               <div className="text-xs text-[#667085] mt-0.5 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                <span>纯本地 IndexedDB · {holdingsCount} 笔持仓</span>
+                <span>本机存储 · {holdingsCount} 笔持仓</span>
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenOnboarding}
-            className="px-3 py-1.5 rounded-xl bg-[#eef4ff] text-[#6172f3] text-xs font-semibold hover:bg-[#e0eaff] shrink-0 cursor-pointer"
-          >
-            欢迎引导
-          </button>
-        </div>
 
-        {/* Paychain Light / Dark / System Theme Switcher */}
-        <div className="paychain-card rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="text-sm font-semibold text-[#101828]">外观主题</div>
-            <div className="text-xs text-[#667085] mt-0.5">
-              支持 Paychain 浅色、深色暗夜模式或跟随系统自动切换
-            </div>
-          </div>
           <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f2f4f7] text-xs shrink-0">
             {(
               [
@@ -143,6 +157,38 @@ export function SettingsPage({
           onClearHoldings={onClearHoldings}
           onOpenOnboarding={onOpenOnboarding}
         />
+
+        {/* Minimal Version & Release Check Footer */}
+        <div className="pt-1 pb-2 flex items-center justify-center gap-2 text-[11px] text-[#667085]">
+          <span>一篮子 {APP_VERSION}</span>
+          <span>·</span>
+          <button
+            type="button"
+            disabled={updateInfo.checking}
+            onClick={() => void handleCheckUpdate()}
+            className="text-[#6172f3] hover:underline disabled:opacity-50 cursor-pointer"
+          >
+            {updateInfo.checking ? '检查中…' : '检查更新'}
+          </button>
+          {updateInfo.text && (
+            <>
+              <span>·</span>
+              {updateInfo.url ? (
+                <a
+                  href={updateInfo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-0.5 text-emerald-600 font-medium hover:underline"
+                >
+                  {updateInfo.text}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              ) : (
+                <span>{updateInfo.text}</span>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

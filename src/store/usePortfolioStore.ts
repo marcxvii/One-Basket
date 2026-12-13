@@ -3,6 +3,7 @@ import type { PriceFeed } from '../types/market';
 import type {
   Account,
   AccountPlatformType,
+  AssetSnapshot,
   BackupPayload,
   Holding,
   TargetAllocation,
@@ -27,6 +28,7 @@ interface PortfolioState {
   accounts: Account[];
   holdings: Holding[];
   targets: TargetAllocation[];
+  snapshots: AssetSnapshot[];
 
   setActiveTab: (tab: ActiveTab) => void;
   setQuickAddOpen: (open: boolean) => void;
@@ -43,6 +45,7 @@ interface PortfolioState {
   clearAllHoldings: () => Promise<void>;
 
   saveTargets: (targets: TargetAllocation[]) => Promise<void>;
+  recordTodaySnapshot: (totalValueCny: number, dailyPnlCny: number) => Promise<void>;
   exportBackup: () => Promise<BackupPayload>;
   importBackup: (payload: BackupPayload) => Promise<void>;
 }
@@ -60,6 +63,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   accounts: [],
   holdings: [],
   targets: [],
+  snapshots: [],
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setQuickAddOpen: (open) => set({ quickAddOpen: open }),
@@ -77,6 +81,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         accounts: snapshot.accounts,
         holdings: snapshot.holdings,
         targets: snapshot.targets,
+        snapshots: snapshot.snapshots,
         priceFeed: priceRes.feed,
         priceSource: priceRes.source,
       });
@@ -154,22 +159,70 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     if (!feed) return;
     const demo = createDemoHoldings(feed);
     await storageService.loadDemoHoldings(demo);
+
+    // Seed 14-day smooth demo trend snapshots if none exist yet
+    if (get().snapshots.length === 0) {
+      const today = new Date();
+      const baseValue = 212000;
+      const demoSnapshots: AssetSnapshot[] = [];
+      const offsets = [-3200, -1800, 900, 2100, 1400, 3500, 4800, 3900, 5600, 7100, 6500, 8400, 9900, 8058];
+      for (let i = 0; i < offsets.length; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - (offsets.length - 1 - i));
+        const val = baseValue + offsets[i];
+        const prev = i > 0 ? baseValue + offsets[i - 1] : val;
+        demoSnapshots.push({
+          date: d.toISOString().slice(0, 10),
+          totalValueCny: Number(val.toFixed(2)),
+          dailyPnlCny: Number((val - prev).toFixed(2)),
+        });
+      }
+      await storageService.saveSnapshotsBulk(demoSnapshots);
+    }
+
     const snapshot = await storageService.loadAll();
     set({
       accounts: snapshot.accounts,
       holdings: snapshot.holdings,
       targets: snapshot.targets,
+      snapshots: snapshot.snapshots,
     });
   },
 
   clearAllHoldings: async () => {
     await storageService.clearAllHoldings();
-    set({ holdings: [] });
+    set({ holdings: [], snapshots: [] });
   },
 
   saveTargets: async (targets) => {
     await storageService.saveTargets(targets);
     set({ targets });
+  },
+
+  recordTodaySnapshot: async (totalValueCny, dailyPnlCny) => {
+    if (!Number.isFinite(totalValueCny) || totalValueCny <= 0) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const roundedTotal = Number(totalValueCny.toFixed(2));
+    const roundedPnl = Number(dailyPnlCny.toFixed(2));
+    const existing = get().snapshots;
+    const prevToday = existing.find((s) => s.date === today);
+    if (
+      prevToday &&
+      Math.abs(prevToday.totalValueCny - roundedTotal) < 0.01 &&
+      Math.abs(prevToday.dailyPnlCny - roundedPnl) < 0.01
+    ) {
+      return;
+    }
+    const nextItem: AssetSnapshot = {
+      date: today,
+      totalValueCny: roundedTotal,
+      dailyPnlCny: roundedPnl,
+    };
+    await storageService.saveSnapshot(nextItem);
+    const updated = prevToday
+      ? existing.map((s) => (s.date === today ? nextItem : s))
+      : [...existing, nextItem].sort((a, b) => a.date.localeCompare(b.date));
+    set({ snapshots: updated });
   },
 
   exportBackup: async () => {
@@ -183,6 +236,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       accounts: snapshot.accounts,
       holdings: snapshot.holdings,
       targets: snapshot.targets,
+      snapshots: snapshot.snapshots,
     });
   },
 }));

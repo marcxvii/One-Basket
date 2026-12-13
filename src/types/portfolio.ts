@@ -57,6 +57,13 @@ export interface TargetAllocation {
   targetPercent: number;
 }
 
+/** Daily local net-worth snapshot (1 record per YYYY-MM-DD, zero cloud upload) */
+export interface AssetSnapshot {
+  date: string;
+  totalValueCny: number;
+  dailyPnlCny: number;
+}
+
 export interface BackupPayload {
   schemaVersion: 1;
   appName: 'one-basket';
@@ -64,4 +71,5 @@ export interface BackupPayload {
   accounts: Account[];
   holdings: Holding[];
   targets: TargetAllocation[];
+  snapshots?: AssetSnapshot[];
 }

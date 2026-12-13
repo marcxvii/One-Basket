@@ -68,9 +68,9 @@ export function OnboardingFlow({
           <div className="w-14 h-14 mx-auto rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center">
             <Briefcase className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-[22px] font-bold tracking-tight">一篮子 One Basket</h1>
+          <h1 className="text-[22px] font-bold tracking-tight">一篮子</h1>
           <p className="text-xs text-[#c7d7fe]">
-            本地优先 · 个人多平台基金与 ETF 资产看板
+            多平台持仓看板
           </p>
         </div>
       </div>
@@ -82,10 +82,10 @@ export function OnboardingFlow({
             <div className="paychain-card rounded-[24px] p-6 sm:p-7 space-y-6 text-center">
               <div className="space-y-2">
                 <h2 className="text-lg font-bold text-[#101828]">
-                  把散落各处的资产装进一个篮子
+                  把分散的持仓装进一个篮子
                 </h2>
                 <p className="text-xs text-[#667085] leading-relaxed">
-                  支持支付宝、京东金融、微众银行、国内券商与主流基金公司，只需输入每笔持有金额，自动追踪涨跌与目标配比。
+                  汇总各平台基金与 ETF，实时看清总资产、涨跌与配比。
                 </p>
               </div>
 
@@ -94,13 +94,13 @@ export function OnboardingFlow({
                   <span className="w-6 h-6 rounded-full bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-3.5 h-3.5" />
                   </span>
-                  <span>纯本机 IndexedDB 存储，零账号、零云端上传</span>
+                  <span>本地记账，数据只留在你的设备</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   </span>
-                  <span>3 步傻瓜式录入，随时一键校准与定投再平衡</span>
+                  <span>按金额快速录入，随时校准与算定投</span>
                 </div>
               </div>
 
@@ -110,7 +110,7 @@ export function OnboardingFlow({
                   onClick={() => setStage('guided')}
                   className="w-full py-3.5 px-5 rounded-2xl bg-[#6172f3] hover:bg-[#4a5ce2] active:scale-[0.99] text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer paychain-fab-shadow"
                 >
-                  <span>开始装入我的第一笔资产</span>
+                  <span>开始记第一笔</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 

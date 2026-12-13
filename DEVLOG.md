@@ -56,9 +56,17 @@
 - **核对确认抽屉与全入口接入**（`src/components/holdings/OcrImportModal.tsx`）：支持上传截图与粘贴文本双入口、实时进度展示、自动检测已有同名持仓一键切换「覆盖校准 / 另建一笔」并批量写入；同步打通 `HoldingsPage`、`GuidedHoldingSteps`、`HoldingFormModal`、`CalibrateModal`。
 
 ### 7. Phase 5 工程质量与体验增强
-- **自动化单元测试**（Vitest，`npm test`）：覆盖 `src/domain/valuation.ts`、`src/domain/rebalance.ts` 与 `src/services/ocr/holdingParser.ts` 核心计算与边界场景。
+- **自动化单元测试**（Vitest，`npm test`）：覆盖 `src/domain/valuation.ts`、`src/domain/rebalance.ts` 与 `src/services/ocr/holdingParser.ts` 核心计算与边界场景（9/9 通过）。
 - **Paychain 暗黑模式**（`src/services/platform/themeService.ts`、`src/index.css`、`SettingsPage.tsx`）：支持浅色 / 深色 / 跟随系统即时切换、首屏防闪烁内联脚本、原生状态栏联动。
 - **场外基金 30 天校准轻提示**（`HoldingsPage.tsx`）：自动检测超过 30 天未校准的场外基金并提供一键直达校准入口。
+
+### 8. Phase 6 线上部署、资产走势与「小而美」精简打磨
+- **生产发布流水线全打通**：
+  - 网页端正式上线 Cloudflare Pages：`https://one-basket.pages.dev`（含 `public/_headers` 与 `public/_redirects` 及 `.github/workflows/deploy-cloudflare-pages.yml` 自动部署）。
+  - Android APK 自动发布至 GitHub Releases（`.github/workflows/release-android-apk.yml`，已发布首个版本 `v0.1.0` 免登录直链安装包）。
+- **桌面端与移动端视觉统一**：重构 `AppShell.tsx`、`PaychainArtwork.tsx`、`DashboardPage.tsx`、`SettingsPage.tsx`，实现满宽响应穹顶弧线、桌面端 380×196 黄金比例资产卡 + 2×2 快捷卡片布局、全站 `<select>` 自定义精致下拉样式，并在外部 Chrome 实拍核验深浅双色模式。
+- **每日资产净值走势**（`AssetSnapshot` + Dexie v2 + `AssetTrendChart.tsx`）：每日打开静默记录本地快照（纳入 JSON 备份），分析页展示柔蓝趋势曲线与区间变化。
+- **文案去 AI 化与界面瘦身**：精简全站冗余介绍与重复入口，合并设置页顶部个人与外观切换卡片，底部新增轻量 GitHub Releases 版本检查。
 
 ---
 

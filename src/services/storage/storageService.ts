@@ -1,6 +1,12 @@
 import { db } from './db';
 import { BENCHMARK_ORDER, type PriceFeed } from '../../types/market';
-import type { Account, BackupPayload, Holding, TargetAllocation } from '../../types/portfolio';
+import type {
+  Account,
+  AssetSnapshot,
+  BackupPayload,
+  Holding,
+  TargetAllocation,
+} from '../../types/portfolio';
 
 const META_KEY_SEEDED = 'initialized_v1';
 const META_KEY_CACHED_PRICES = 'cached_price_feed_v1';
@@ -45,6 +51,7 @@ export interface PortfolioSnapshot {
   accounts: Account[];
   holdings: Holding[];
   targets: TargetAllocation[];
+  snapshots: AssetSnapshot[];
 }
 
 export const storageService = {
@@ -72,10 +79,11 @@ export const storageService = {
 
   async loadAll(): Promise<PortfolioSnapshot> {
     await this.ensureInitialized();
-    const [accounts, holdings, rawTargets] = await Promise.all([
+    const [accounts, holdings, rawTargets, snapshots] = await Promise.all([
       db.accounts.orderBy('sortOrder').toArray(),
       db.holdings.toArray(),
       db.targets.toArray(),
+      db.snapshots.orderBy('date').toArray(),
     ]);
 
     const targetMap = new Map(rawTargets.map((t) => [t.benchmarkId, t.targetPercent]));
@@ -84,7 +92,7 @@ export const storageService = {
       targetPercent: targetMap.get(benchmarkId) ?? 0,
     }));
 
-    return { accounts, holdings, targets };
+    return { accounts, holdings, targets, snapshots };
   },
 
   // Accounts
@@ -131,9 +139,20 @@ export const storageService = {
     return (rec?.value as PriceFeed | undefined) ?? null;
   },
 
+  // Daily Net-Worth Snapshots
+  async saveSnapshot(snapshot: AssetSnapshot): Promise<void> {
+    await db.snapshots.put(snapshot);
+  },
+
+  async saveSnapshotsBulk(snapshots: AssetSnapshot[]): Promise<void> {
+    if (snapshots.length > 0) {
+      await db.snapshots.bulkPut(snapshots);
+    }
+  },
+
   // JSON Backup Export & Import
   async exportBackup(): Promise<BackupPayload> {
-    const { accounts, holdings, targets } = await this.loadAll();
+    const { accounts, holdings, targets, snapshots } = await this.loadAll();
     return {
       schemaVersion: 1,
       appName: 'one-basket',
@@ -141,6 +160,7 @@ export const storageService = {
       accounts,
       holdings,
       targets,
+      snapshots,
     };
   },
 
@@ -155,29 +175,40 @@ export const storageService = {
       throw new Error('备份文件格式无效或版本不受支持');
     }
 
-    await db.transaction('rw', db.accounts, db.holdings, db.targets, db.meta, async () => {
-      await db.accounts.clear();
-      await db.holdings.clear();
-      await db.targets.clear();
+    await db.transaction(
+      'rw',
+      [db.accounts, db.holdings, db.targets, db.snapshots, db.meta],
+      async () => {
+        await db.accounts.clear();
+        await db.holdings.clear();
+        await db.targets.clear();
+        await db.snapshots.clear();
 
-      if (payload.accounts.length > 0) {
-        await db.accounts.bulkPut(payload.accounts);
+        if (payload.accounts.length > 0) {
+          await db.accounts.bulkPut(payload.accounts);
+        }
+        if (payload.holdings.length > 0) {
+          await db.holdings.bulkPut(payload.holdings);
+        }
+        if (payload.targets.length > 0) {
+          await db.targets.bulkPut(payload.targets);
+        }
+        if (Array.isArray(payload.snapshots) && payload.snapshots.length > 0) {
+          await db.snapshots.bulkPut(payload.snapshots);
+        }
+        await db.meta.put({
+          key: META_KEY_SEEDED,
+          value: true,
+          updatedAt: new Date().toISOString(),
+        });
       }
-      if (payload.holdings.length > 0) {
-        await db.holdings.bulkPut(payload.holdings);
-      }
-      if (payload.targets.length > 0) {
-        await db.targets.bulkPut(payload.targets);
-      }
-      await db.meta.put({
-        key: META_KEY_SEEDED,
-        value: true,
-        updatedAt: new Date().toISOString(),
-      });
-    });
+    );
   },
 
   async clearAllHoldings(): Promise<void> {
-    await db.holdings.clear();
+    await db.transaction('rw', db.holdings, db.snapshots, async () => {
+      await db.holdings.clear();
+      await db.snapshots.clear();
+    });
   },
 };

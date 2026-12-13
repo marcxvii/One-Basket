@@ -67,13 +67,8 @@ export function HoldingsPage({
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold text-[#101828]">多平台持仓</h1>
-          <p className="text-xs text-[#667085] mt-0.5">
-            按份额锚定估值，支持一键校准覆盖历史误差
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-lg font-semibold text-[#101828]">持仓</h1>
 
         <div className="flex items-center gap-2">
           <button
@@ -101,7 +96,7 @@ export function HoldingsPage({
           <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
             <Clock className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0" />
             <span>
-              有 <strong>{staleOtcValuations.length}</strong> 只场外基金已超过 30 天未校准，建议核对一次真实份额/净值以归零跟踪误差。
+              <strong>{staleOtcValuations.length}</strong> 只场外基金已超 30 天未校准
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">

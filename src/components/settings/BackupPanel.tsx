@@ -85,13 +85,8 @@ export function BackupPanel({
       )}
 
       {/* Platform / Account Management */}
-      <section className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">平台与账户管理</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            按来源平台隔离持仓（如支付宝、天天基金、华泰证券、盈透证券等）
-          </p>
-        </div>
+      <section className="paychain-card rounded-2xl p-5 space-y-3.5">
+        <h2 className="text-sm font-semibold text-[#101828]">平台账户</h2>
 
         <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
           {accounts.map((acc) => (
@@ -154,11 +149,11 @@ export function BackupPanel({
       </section>
 
       {/* Local JSON Backup */}
-      <section className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 space-y-4">
+      <section className="paychain-card rounded-2xl p-5 space-y-3.5">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">本地数据备份与迁移（JSON）</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            纯本地 IndexedDB 存储，零云端上传。更换设备或升级前建议导出 JSON 备份文件。
+          <h2 className="text-sm font-semibold text-[#101828]">数据备份</h2>
+          <p className="text-xs text-[#667085] mt-0.5">
+            数据仅存本机，换机前导出备份
           </p>
         </div>
 
@@ -169,7 +164,7 @@ export function BackupPanel({
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] cursor-pointer paychain-fab-shadow"
           >
             <Download className="w-3.5 h-3.5" />
-            一键导出 JSON 备份
+            导出备份
           </button>
 
           <button
@@ -178,7 +173,7 @@ export function BackupPanel({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
-            导入 JSON 恢复
+            导入恢复
           </button>
           <input
             ref={fileInputRef}
@@ -196,17 +191,17 @@ export function BackupPanel({
               onClick={onOpenOnboarding}
               className="inline-flex items-center gap-1.5 text-xs text-slate-700 font-medium hover:text-slate-900 cursor-pointer"
             >
-              打开欢迎引导页
+              新手引导
             </button>
             <button
               type="button"
               onClick={() => {
-                void onLoadDemo().then(() => showNotice('ok', '已载入多平台模拟组合数据'));
+                void onLoadDemo().then(() => showNotice('ok', '已载入示例数据'));
               }}
               className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              载入模拟示例持仓
+              示例数据
             </button>
           </div>
 

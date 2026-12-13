@@ -53,15 +53,10 @@ export function TargetConfigForm({ targets, feed, onSave }: TargetConfigFormProp
   return (
     <form
       onSubmit={handleSave}
-      className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 space-y-5"
+      className="paychain-card rounded-2xl p-5 space-y-4"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">核心大类目标占比（%）</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            用于计算偏离度与定投再平衡分配建议，总和建议为 100%
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-[#101828]">目标配比（%）</h2>
         <span
           className={`px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums shrink-0 ${
             isExact

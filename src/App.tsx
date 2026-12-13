@@ -22,6 +22,7 @@ export function App() {
     accounts,
     holdings,
     targets,
+    snapshots,
     setActiveTab,
     setQuickAddOpen,
     bootstrap,
@@ -33,6 +34,7 @@ export function App() {
     loadDemoData,
     clearAllHoldings,
     saveTargets,
+    recordTodaySnapshot,
     exportBackup,
     importBackup,
   } = usePortfolioStore();
@@ -69,6 +71,13 @@ export function App() {
     if (!priceFeed) return null;
     return computePortfolioSummary(accounts, holdings, targets, priceFeed);
   }, [accounts, holdings, targets, priceFeed]);
+
+  // Silently persist today's local net-worth snapshot whenever holdings/prices settle
+  useEffect(() => {
+    if (initialized && summary && holdings.length > 0 && summary.totalValueCny > 0) {
+      void recordTodaySnapshot(summary.totalValueCny, summary.dailyPnlCny);
+    }
+  }, [initialized, summary, holdings.length, recordTodaySnapshot]);
 
   if (loading && !initialized) {
     return (
@@ -133,6 +142,7 @@ export function App() {
       {activeTab === 'analytics' && (
         <AnalyticsPage
           summary={summary}
+          snapshots={snapshots}
           onGoSettings={() => setActiveTab('settings')}
         />
       )}
