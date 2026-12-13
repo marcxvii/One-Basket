@@ -2,7 +2,9 @@ import type { BenchmarkId } from '../../types/market';
 import heroWavesSvg from '../../assets/paychain/hero-waves.svg';
 
 /**
- * Exact Paychain Figma hero radiating wave lines asset (downloaded locally from Figma node 4001:1116)
+ * Exact Paychain Figma hero radiating wave lines asset (node 4001:1116):
+ * 842x842 square centered horizontally at top-[68px], so its glowing center sits
+ * below the card and wide gentle concentric ripples radiate upward into the hero.
  */
 export function PaychainHeroWaves() {
   return (
@@ -10,24 +12,22 @@ export function PaychainHeroWaves() {
       src={heroWavesSvg}
       alt=""
       aria-hidden="true"
-      className="absolute -inset-x-24 -top-6 w-[calc(100%+12rem)] h-[140%] object-cover pointer-events-none select-none opacity-90"
+      className="absolute left-1/2 -translate-x-1/2 top-[68px] w-[842px] h-[842px] max-w-none pointer-events-none select-none"
     />
   );
 }
 
 /**
- * Seamless Paychain convex #F9FAFB dome arch (extends -bottom-[2px] to guarantee zero subpixel seam line)
+ * Exact Paychain giant convex #F9FAFB dome (node 4001:1213: 1546px circle at top-[248px]).
+ * Placed directly inside the hero backdrop so it seamlessly meets the #F9FAFB page below with ZERO seam.
  */
-export function PaychainHeroArch({ fill = '#f9fafb' }: { fill?: string }) {
+export function PaychainHeroArch({ top = 248 }: { top?: number }) {
   return (
-    <svg
+    <div
       aria-hidden="true"
-      viewBox="0 0 375 64"
-      preserveAspectRatio="none"
-      className="absolute -bottom-[2px] inset-x-0 w-full h-14 pointer-events-none select-none block"
-    >
-      <path d="M0,64 L0,38 Q187.5,-10 375,38 L375,64 Z" fill={fill} />
-    </svg>
+      style={{ top: `${top}px` }}
+      className="absolute left-1/2 -translate-x-1/2 w-[1546px] h-[1546px] rounded-full bg-[#f9fafb] pointer-events-none select-none"
+    />
   );
 }
 

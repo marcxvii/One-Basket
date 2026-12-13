@@ -53,11 +53,18 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] flex flex-col">
-      {/* 1:1 Paychain Curved Hero with Wave Lines & Gentle White Arch */}
-      <div className="relative paychain-hero-bg text-white px-6 pt-12 pb-28 overflow-hidden text-center">
+    <div className="relative min-h-screen bg-[#f9fafb] overflow-x-clip flex flex-col">
+      {/* 1:1 Paychain Hero Backdrop with exact radiating waves & seamless #F9FAFB dome */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 inset-x-0 h-[310px] paychain-hero-bg overflow-hidden pointer-events-none"
+      >
         <PaychainHeroWaves />
-        <div className="relative z-10 max-w-md mx-auto space-y-2.5">
+        <PaychainHeroArch top={210} />
+      </div>
+
+      <div className="relative z-10 text-white px-6 pt-12 pb-8 text-center">
+        <div className="max-w-md mx-auto space-y-2.5">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center">
             <Briefcase className="w-7 h-7 text-white" />
           </div>
@@ -66,11 +73,10 @@ export function OnboardingFlow({
             本地优先 · 个人多平台基金与 ETF 资产看板
           </p>
         </div>
-        <PaychainHeroArch fill="#f9fafb" />
       </div>
 
       {/* Main Floating Paychain Card */}
-      <div className="flex-1 px-5 -mt-20 pb-10 relative z-10 safe-bottom">
+      <div className="flex-1 px-5 pb-10 relative z-10 safe-bottom">
         <div className="w-full max-w-md mx-auto">
           {stage === 'welcome' && (
             <div className="paychain-card rounded-[24px] p-6 sm:p-7 space-y-6 text-center">

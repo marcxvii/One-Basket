@@ -40,16 +40,22 @@ export function SettingsPage({
   onOpenOnboarding,
 }: SettingsPageProps) {
   return (
-    <div className="space-y-5 pb-4">
-      {/* 1:1 Paychain Profile Curved Indigo Header */}
-      <div className="relative paychain-hero-bg text-white px-6 pt-11 pb-24 overflow-hidden">
+    <div className="relative overflow-x-clip space-y-5 pb-4 min-h-screen bg-[#f9fafb]">
+      {/* 1:1 Paychain Profile Curved Indigo Backdrop (zero seam) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 inset-x-0 h-[230px] paychain-hero-bg overflow-hidden pointer-events-none"
+      >
         <PaychainHeroWaves />
-        <div className="relative z-10 text-[20px] font-semibold tracking-tight">我的与配置</div>
-        <PaychainHeroArch fill="#f9fafb" />
+        <PaychainHeroArch top={150} />
+      </div>
+
+      <div className="relative z-10 text-white px-6 pt-11 pb-2">
+        <div className="text-[20px] font-semibold tracking-tight">我的与配置</div>
       </div>
 
       {/* Floating Profile Avatar & Local-First Card */}
-      <div className="px-5 sm:px-6 -mt-16 relative z-10 space-y-5">
+      <div className="px-5 sm:px-6 relative z-10 space-y-5">
         <div className="paychain-card rounded-[20px] p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-13 h-13 rounded-full bg-[#eef4ff] text-[#6172f3] border-2 border-white shadow-sm flex items-center justify-center shrink-0">

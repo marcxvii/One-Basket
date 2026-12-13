@@ -51,12 +51,19 @@ export function DashboardPage({
   ];
 
   return (
-    <div className="pb-6">
-      {/* 1:1 Paychain Hero Header: generous top padding, concentric wave lines, convex white dome arch */}
-      <div className="relative paychain-hero-bg text-white overflow-hidden pt-11 sm:pt-12 pb-36 px-6">
+    <div className="relative overflow-x-clip pb-6 min-h-screen bg-[#f9fafb]">
+      {/* 1:1 Paychain Hero Backdrop Layer (exact Figma node 4001:1115 + 4001:1116 + 4001:1213) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 inset-x-0 h-[360px] paychain-hero-bg overflow-hidden pointer-events-none"
+      >
         <PaychainHeroWaves />
+        <PaychainHeroArch top={248} />
+      </div>
 
-        <div className="relative z-10 flex items-center justify-between">
+      {/* Header Row */}
+      <div className="relative z-10 text-white pt-11 sm:pt-12 pb-6 px-6">
+        <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <div className="text-[13px] font-medium text-[#c7d7fe]">你好 👋</div>
             <div className="text-[20px] font-semibold tracking-tight leading-snug text-white">
@@ -74,13 +81,10 @@ export function DashboardPage({
             <RefreshCw className="w-[18px] h-[18px] text-white" />
           </button>
         </div>
-
-        {/* Gentle upward white arch behind the card (exact Paychain silhouette, zero seam) */}
-        <PaychainHeroArch fill="#f9fafb" />
       </div>
 
-      {/* Content overlapping the hero arch */}
-      <div className="px-5 sm:px-6 -mt-32 relative z-10 space-y-5">
+      {/* Content Cards cleanly layered above the seamless dome */}
+      <div className="px-5 sm:px-6 relative z-10 space-y-5">
         {/* 1:1 Paychain Holographic Bank-Style Asset Card (h=196px) */}
         <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 text-white relative overflow-hidden flex flex-col justify-between">
           {/* Subtle diagonal glass sheen */}
@@ -137,10 +141,12 @@ export function DashboardPage({
                 onClick={act.onClick}
                 className="flex flex-col items-center gap-2 group cursor-pointer"
               >
-                <div className="w-[54px] h-[54px] rounded-full bg-[#eef4ff] group-hover:bg-[#e1ebff] active:scale-95 flex items-center justify-center transition-all">
+                <div className="w-12 h-12 min-[360px]:w-[54px] min-[360px]:h-[54px] rounded-full bg-[#eef4ff] group-hover:bg-[#e1ebff] active:scale-95 flex items-center justify-center transition-all">
                   <PaychainActionIcon kind={act.kind} />
                 </div>
-                <span className="text-[12px] font-medium text-[#344054]">{act.label}</span>
+                <span className="text-[12px] font-medium text-[#344054] whitespace-nowrap">
+                  {act.label}
+                </span>
               </button>
             ))}
           </div>
