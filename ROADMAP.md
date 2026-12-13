@@ -25,10 +25,11 @@
 
 ## Phase 5：体验增强与工程质量
 
-- [ ] **核心计算单元测试**（Vitest）：
-  - 为 `src/domain/valuation.ts`（ETF、场外指数锚定+汇率、一键校准）与 `src/domain/rebalance.ts`（定投分配边界场景）补充自动化单测。
-- [ ] **Paychain 暗黑模式**：
-  - 参考同 Figma 文件中的 Dark Mode 页（`node-id=730:145726`），支持浅色 / 深色 / 跟随系统切换。
+- [x] **核心计算单元测试**（Vitest）：
+  - 已为 `src/domain/valuation.ts`（ETF、场外指数锚定+汇率、一键校准）、`src/domain/rebalance.ts`（定投分配边界场景）与 `src/services/ocr/holdingParser.ts` 补充自动化单测（`npm test` 9/9 通过）。
+- [x] **Paychain 暗黑模式**：
+  - 实现 Paychain Dark Mode（深邃午夜蓝灰表面 + 暗夜 Hero 渐变 + 0 缝隙穹顶衔接 + 防闪烁加载脚本），在设置页支持浅色 / 深色 / 跟随系统切换。
+- [x] **定期校准提醒**：
+  - 场外基金超过 30 天未校准时在持仓页展示柔和轻提示，支持一键直达校准弹窗。
 - [ ] **可选增强**：
-  - 自定义添加更多自选 ETF 代码（扩展 `prices.json` 标的池）；
-  - 定期校准提醒（例如超过 30 天未校准场外基金时轻提示）。
+  - 自定义添加更多自选 ETF 代码（扩展 `prices.json` 标的池）。

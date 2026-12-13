@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-brand: #6172f3;
@@ -64,4 +65,106 @@
 /* Paychain center floating button glow (zero white border!) */
 .paychain-fab-shadow {
   box-shadow: 0 10px 22px -4px rgba(97, 114, 243, 0.5);
+}
+
+/* ============================================================================
+ * Paychain Dark Mode (Figma Dark Theme alignment)
+ * ========================================================================== */
+html.dark,
+html.dark body {
+  background-color: #0b0f1a;
+  color: #f2f4f7;
+  color-scheme: dark;
+}
+
+html.dark .paychain-hero-bg {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(122, 141, 255, 0.32) 0%, rgba(24, 30, 56, 0) 48%),
+    radial-gradient(circle at 22% 8%, rgba(97, 114, 243, 0.36) 0%, rgba(24, 30, 56, 0) 52%),
+    radial-gradient(ellipse 110% 90% at 50% 100%, #1d2654 0%, #181e38 55%, #12172c 100%);
+}
+
+html.dark .paychain-card {
+  background-color: #151b2b;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Surface & page backgrounds */
+html.dark .bg-\[\#f9fafb\],
+html.dark .bg-slate-50 {
+  background-color: #0b0f1a;
+}
+
+html.dark .bg-white {
+  background-color: #151b2b;
+}
+
+html.dark .bg-\[\#f2f4f7\],
+html.dark .bg-slate-100,
+html.dark .bg-\[\#f8f9fc\] {
+  background-color: #1d2538;
+}
+
+html.dark .bg-\[\#eef4ff\],
+html.dark .bg-\[\#eef4ff\]\/70,
+html.dark .bg-\[\#eef4ff\]\/50,
+html.dark .bg-\[\#eef4ff\]\/40 {
+  background-color: rgba(97, 114, 243, 0.16);
+}
+
+/* Text hierarchy */
+html.dark .text-\[\#101828\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f2f4f7;
+}
+
+html.dark .text-\[\#344054\],
+html.dark .text-\[\#475467\],
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #d0d5dd;
+}
+
+html.dark .text-\[\#667085\],
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #98a2b3;
+}
+
+/* Borders & dividers */
+html.dark .border-\[\#eaecf0\],
+html.dark .border-\[\#f2f4f7\],
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-100,
+html.dark .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Form inputs & selects */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1d2538;
+  color: #f2f4f7;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #667085;
+}
+
+/* Bottom nav dark elevation */
+html.dark nav.fixed {
+  background-color: #131826;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }

@@ -1,4 +1,10 @@
-import { Briefcase, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Briefcase, ShieldCheck, Sun, Moon, Monitor } from 'lucide-react';
+import {
+  getSavedThemeMode,
+  setThemeMode,
+  type ThemeMode,
+} from '../services/platform/themeService';
 import type { PriceFeed } from '../types/market';
 import type {
   Account,
@@ -39,6 +45,15 @@ export function SettingsPage({
   onClearHoldings,
   onOpenOnboarding,
 }: SettingsPageProps) {
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() =>
+    getSavedThemeMode()
+  );
+
+  const handleThemeChange = (next: ThemeMode) => {
+    setThemeModeState(next);
+    setThemeMode(next);
+  };
+
   return (
     <div className="relative overflow-x-clip space-y-5 pb-4 min-h-screen bg-[#f9fafb]">
       {/* 1:1 Paychain Profile Curved Indigo Backdrop (zero seam) */}
@@ -76,6 +91,43 @@ export function SettingsPage({
           >
             欢迎引导
           </button>
+        </div>
+
+        {/* Paychain Light / Dark / System Theme Switcher */}
+        <div className="paychain-card rounded-[16px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-semibold text-[#101828]">外观主题</div>
+            <div className="text-xs text-[#667085] mt-0.5">
+              支持 Paychain 浅色、深色暗夜模式或跟随系统自动切换
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#f2f4f7] text-xs shrink-0">
+            {(
+              [
+                { id: 'light', label: '浅色', icon: Sun },
+                { id: 'dark', label: '深色', icon: Moon },
+                { id: 'system', label: '系统', icon: Monitor },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleThemeChange(opt.id)}
+                  className={`inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#6172f3] text-white shadow-xs'
+                      : 'text-[#667085] hover:text-[#101828]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <TargetConfigForm targets={targets} feed={feed} onSave={onSaveTargets} />

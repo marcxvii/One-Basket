@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, ScanLine } from 'lucide-react';
+import { Plus, ScanLine, Clock } from 'lucide-react';
 import type { PriceFeed } from '../types/market';
 import type { Account, AccountPlatformType, Holding } from '../types/portfolio';
 import type { HoldingValuation, PortfolioSummary } from '../types/valuation';
@@ -30,6 +30,18 @@ export function HoldingsPage({
   const [editingHolding, setEditingHolding] = useState<Holding | undefined>(undefined);
   const [calibrating, setCalibrating] = useState<HoldingValuation | null>(null);
   const [ocrOpen, setOcrOpen] = useState(false);
+  const [dismissStaleTip, setDismissStaleTip] = useState(false);
+
+  const staleOtcValuations = useMemo(() => {
+    const thresholdMs = 30 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    return summary.holdingValuations.filter((v) => {
+      if (v.holding.kind !== 'otc_fund') return false;
+      const refIso = v.holding.otcAnchor?.anchoredAt ?? v.holding.updatedAt;
+      const ts = Date.parse(refIso);
+      return Number.isFinite(ts) && now - ts > thresholdMs;
+    });
+  }, [summary.holdingValuations]);
 
   const visibleAccounts = useMemo(() => {
     if (selectedAccountId === 'ALL') return summary.byAccount;
@@ -82,6 +94,34 @@ export function HoldingsPage({
           </button>
         </div>
       </div>
+
+      {/* 30-day OTC Fund Calibration Gentle Reminder */}
+      {!dismissStaleTip && staleOtcValuations.length > 0 && (
+        <div className="px-4 py-3 rounded-2xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
+            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0" />
+            <span>
+              有 <strong>{staleOtcValuations.length}</strong> 只场外基金已超过 30 天未校准，建议核对一次真实份额/净值以归零跟踪误差。
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCalibrating(staleOtcValuations[0])}
+              className="px-3 py-1 rounded-lg bg-[#6172f3] text-white font-semibold hover:bg-[#4a5ce2] cursor-pointer"
+            >
+              立即校准
+            </button>
+            <button
+              type="button"
+              onClick={() => setDismissStaleTip(true)}
+              className="text-amber-700/80 dark:text-amber-300/80 hover:underline cursor-pointer"
+            >
+              稍后
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Account Filter Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">

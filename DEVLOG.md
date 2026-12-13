@@ -8,6 +8,7 @@
 - **Phase 2（零 Key 真实行情抓取脚本 + GitHub Actions 定时更新）**：✅ **已完成并实测跑通**
 - **Phase 3（远程静态行情 + PWA + Capacitor Android 封装与自动出包）**：✅ **核心已完成**（Tauri 桌面端按需待启用）
 - **Phase 4（本地离线 WASM OCR 识图 + 核对确认抽屉）**：✅ **已完成**
+- **Phase 5（Vitest 核心单测 + Paychain 暗黑模式 + 30 天校准轻提示）**：✅ **已完成**
 - **GitHub 仓库接入**：✅ 已推送至 `https://github.com/marcxvii/One-Basket.git`（分支 `main`）
 
 ---
@@ -53,6 +54,11 @@
 - **离线 WASM OCR 引擎**（`src/services/ocr/ocrAdapter.ts`）：基于 `tesseract.js` 实现 `OcrProvider`（懒加载 `chi_sim+eng` Worker，Canvas 清晰度与对比度预处理，零截图上传）。
 - **持仓文本智能解析**（`src/services/ocr/holdingParser.ts`）：纯函数 `parseHoldingsFromText`，自动识别来源平台、6 位代码/美股 Ticker、内置 ETF、9 大核心指数分类及金额/份额/净值。
 - **核对确认抽屉与全入口接入**（`src/components/holdings/OcrImportModal.tsx`）：支持上传截图与粘贴文本双入口、实时进度展示、自动检测已有同名持仓一键切换「覆盖校准 / 另建一笔」并批量写入；同步打通 `HoldingsPage`、`GuidedHoldingSteps`、`HoldingFormModal`、`CalibrateModal`。
+
+### 7. Phase 5 工程质量与体验增强
+- **自动化单元测试**（Vitest，`npm test`）：覆盖 `src/domain/valuation.ts`、`src/domain/rebalance.ts` 与 `src/services/ocr/holdingParser.ts` 核心计算与边界场景。
+- **Paychain 暗黑模式**（`src/services/platform/themeService.ts`、`src/index.css`、`SettingsPage.tsx`）：支持浅色 / 深色 / 跟随系统即时切换、首屏防闪烁内联脚本、原生状态栏联动。
+- **场外基金 30 天校准轻提示**（`HoldingsPage.tsx`）：自动检测超过 30 天未校准的场外基金并提供一键直达校准入口。
 
 ---
 
