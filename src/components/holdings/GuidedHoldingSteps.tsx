@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -62,8 +62,49 @@ export function GuidedHoldingSteps({
   const [sharesInput, setSharesInput] = useState<string>('');
   const [anchorNavInput, setAnchorNavInput] = useState<string>('1');
   const [fxAffected, setFxAffected] = useState<boolean>(true);
-  const [ocrHint, setOcrHint] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<string | null>(null);
+  const [ocrLoading, setOcrLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const ocrFileRef = useRef<HTMLInputElement>(null);
+
+  const handleOcrStep3File = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setOcrLoading(true);
+    setOcrStatus('正在本地离线识别截图…');
+    try {
+      const { ocrProvider } = await import('../../services/ocr/ocrAdapter');
+      const items = await ocrProvider.parseScreenshot(file, {
+        feed,
+        onProgress: (p) =>
+          setOcrStatus(`${p.status} (${Math.round(p.progress * 100)}%)`),
+      });
+      const first = items[0];
+      if (!first) {
+        setOcrStatus('未识别到持仓数值，请手动输入金额。');
+        return;
+      }
+      if (first.marketValue && first.marketValue > 0) {
+        setInputMode('amount');
+        setAmountInput(String(first.marketValue));
+        setOcrStatus(`已从截图自动填入金额 ¥${first.marketValue}（可继续微调）`);
+      } else if (first.shares && first.shares > 0) {
+        setInputMode('shares');
+        setSharesInput(String(first.shares));
+        setOcrStatus(`已从截图自动填入份额 ${first.shares}（可继续微调）`);
+      } else {
+        setOcrStatus('已识别名称但未提取到金额，请手动补充。');
+      }
+      if (first.unitPrice && productChoice === 'otc_fund') {
+        setAnchorNavInput(String(first.unitPrice));
+      }
+    } catch (err) {
+      setOcrStatus(err instanceof Error ? err.message : '离线识图失败');
+    } finally {
+      setOcrLoading(false);
+      if (ocrFileRef.current) ocrFileRef.current.value = '';
+    }
+  };
 
   const currentPreset = useMemo(
     () => PLATFORM_PRESETS.find((p) => p.type === platformType) ?? PLATFORM_PRESETS[0],
@@ -566,19 +607,27 @@ export function GuidedHoldingSteps({
                   : customName}
               </h3>
             </div>
+            <input
+              ref={ocrFileRef}
+              type="file"
+              accept="image/*"
+              onChange={handleOcrStep3File}
+              className="hidden"
+            />
             <button
               type="button"
-              onClick={() => setOcrHint((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 text-[11px] text-slate-500 hover:bg-slate-50 shrink-0 cursor-pointer"
+              disabled={ocrLoading}
+              onClick={() => ocrFileRef.current?.click()}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#6172f3]/35 bg-[#eef4ff]/60 text-[11px] font-medium text-[#6172f3] hover:bg-[#eef4ff] disabled:opacity-50 shrink-0 cursor-pointer"
             >
               <ScanLine className="w-3.5 h-3.5" />
-              截图导入
+              {ocrLoading ? '识图中…' : '截图识别'}
             </button>
           </div>
 
-          {ocrHint && (
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500">
-              本地离线识图（开发中），底层已预留 <code className="font-mono">ParsedHolding[]</code> 接口。
+          {ocrStatus && (
+            <div className="p-2.5 rounded-xl bg-[#eef4ff] border border-[#6172f3]/20 text-[11px] text-[#3538cd]">
+              {ocrStatus}
             </div>
           )}
 

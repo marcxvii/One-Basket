@@ -17,11 +17,11 @@
 
 ## Phase 4：本地离线识图（OCR）接入
 
-- [ ] **实现 `OcrProvider`**（位于 `src/services/ocr/`，直接对接现有 `ParsedHolding[]` 契约）：
-  - 方案 A（跨端通用）：接入本地 WASM OCR（如 PaddleOCR-js / Tesseract.js）解析支付宝/天天基金/券商持仓截图。
-  - 方案 B（移动端原生）：接入 Capacitor ML Kit Text Recognition 插件，离线速度快、识别率高。
-- [ ] **识别核对确认抽屉**：
-  - 展示 `ParsedHolding[]` 识别结果（自动匹配内置 ETF 池或推荐核心指数分类），用户勾选确认后一键批量录入或一键覆盖校准。
+- [x] **实现 `OcrProvider`**（位于 `src/services/ocr/`，直接对接现有 `ParsedHolding[]` 契约）：
+  - 已实现跨端通用方案 A：基于 `tesseract.js` 的本地离线 WASM OCR（`ocrAdapter.ts`，含 Canvas 灰度对比度预处理与懒加载 Worker，零截图上传）与纯函数持仓文本解析引擎（`holdingParser.ts`，自动识别平台、内置 ETF、9 大核心指数及金额/份额/净值）。
+  - 方案 B（移动端原生 ML Kit）仍可按需无缝替换 `OcrProvider`。
+- [x] **识别核对确认抽屉**：
+  - 新增 `OcrImportModal.tsx`（支持上传截图与粘贴持仓文本双入口、实时进度条、自动匹配内置 ETF / 推荐核心指数分类、检测已有同名持仓一键切换「覆盖校准 / 另建一笔」批量导入），并全面打通 `HoldingsPage`、`GuidedHoldingSteps`、`HoldingFormModal`、`CalibrateModal`。
 
 ## Phase 5：体验增强与工程质量
 

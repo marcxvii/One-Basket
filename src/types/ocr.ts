@@ -1,7 +1,18 @@
+import type { BenchmarkId, PriceFeed } from './market';
 import type { HoldingKind } from './portfolio';
 
+export interface OcrProgress {
+  status: string;
+  progress: number; // 0 ~ 1
+}
+
+export interface OcrParseOptions {
+  feed?: PriceFeed;
+  onProgress?: (progress: OcrProgress) => void;
+}
+
 /**
- * Reserved standard output schema for future local offline OCR
+ * Standard output schema for local offline OCR
  * (WASM Tesseract/PaddleOCR or Capacitor/Tauri native OCR).
  */
 export interface ParsedHolding {
@@ -10,6 +21,7 @@ export interface ParsedHolding {
   name: string;
   code?: string;
   suggestedKind?: HoldingKind;
+  suggestedBenchmarkId?: BenchmarkId;
   matchedAssetId?: string;
   shares?: number;
   marketValue?: number;
@@ -21,5 +33,8 @@ export interface OcrProvider {
   readonly id: string;
   readonly label: string;
   readonly isAvailable: boolean;
-  parseScreenshot(file: File | Blob): Promise<ParsedHolding[]>;
+  parseScreenshot(
+    file: File | Blob,
+    options?: OcrParseOptions
+  ): Promise<ParsedHolding[]>;
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, ScanLine, Search } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, Holding, HoldingKind } from '../../types/portfolio';
@@ -100,8 +100,56 @@ function EditHoldingModal({
   );
   const [sharesInput, setSharesInput] = useState<string>(String(initialHolding.shares));
   const [note, setNote] = useState(initialHolding.note ?? '');
-  const [ocrHint, setOcrHint] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<string | null>(null);
+  const [ocrLoading, setOcrLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const ocrFileRef = useRef<HTMLInputElement>(null);
+
+  const handleOcrEditFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setOcrLoading(true);
+    setOcrStatus('正在本地离线识别截图…');
+    try {
+      const { ocrProvider } = await import('../../services/ocr/ocrAdapter');
+      const items = await ocrProvider.parseScreenshot(file, {
+        feed,
+        onProgress: (p) =>
+          setOcrStatus(`${p.status} (${Math.round(p.progress * 100)}%)`),
+      });
+      const first = items[0];
+      if (!first) {
+        setOcrStatus('未识别到持仓数据，请手动修改。');
+        return;
+      }
+      if (first.unitPrice && kind === 'otc_fund') {
+        setAnchorNavInput(String(first.unitPrice));
+      }
+      if (first.shares && first.shares > 0) {
+        setSharesInput(String(first.shares));
+        setOcrStatus(`已识别份额 ${first.shares}`);
+      } else if (first.marketValue && first.marketValue > 0) {
+        const unitCny =
+          kind === 'etf' && selectedAsset
+            ? selectedAsset.price * getFxRate(feed, selectedAsset.currency).rate
+            : kind === 'otc_fund'
+              ? Math.max(0.0001, Number(anchorNavInput) || 1)
+              : 1;
+        const estShares = unitCny > 0 ? Number((first.marketValue / unitCny).toFixed(4)) : 0;
+        if (estShares > 0) {
+          setSharesInput(String(estShares));
+          setOcrStatus(`已按金额 ¥${first.marketValue} 换算份额 ${estShares}`);
+        }
+      } else {
+        setOcrStatus('未提取到金额或份额，请手动输入。');
+      }
+    } catch (err) {
+      setOcrStatus(err instanceof Error ? err.message : '离线识图失败');
+    } finally {
+      setOcrLoading(false);
+      if (ocrFileRef.current) ocrFileRef.current.value = '';
+    }
+  };
 
   const selectedAsset = useMemo(
     () => etfAssets.find((a) => a.id === selectedAssetId),
@@ -198,13 +246,21 @@ function EditHoldingModal({
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
           <h3 className="font-semibold text-base text-slate-900">编辑持仓</h3>
           <div className="flex items-center gap-2">
+            <input
+              ref={ocrFileRef}
+              type="file"
+              accept="image/*"
+              onChange={handleOcrEditFile}
+              className="hidden"
+            />
             <button
               type="button"
-              onClick={() => setOcrHint((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-slate-300 text-[11px] font-medium text-slate-500 hover:bg-slate-50 cursor-pointer"
+              disabled={ocrLoading}
+              onClick={() => ocrFileRef.current?.click()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#6172f3]/35 bg-[#eef4ff]/60 text-[11px] font-medium text-[#6172f3] hover:bg-[#eef4ff] disabled:opacity-50 cursor-pointer"
             >
               <ScanLine className="w-3.5 h-3.5" />
-              截图导入（开发中）
+              {ocrLoading ? '识图中…' : '截图识别'}
             </button>
             <button
               type="button"
@@ -217,9 +273,9 @@ function EditHoldingModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto safe-bottom">
-          {ocrHint && (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-              本地离线识图功能正在开发中，已预留 <code className="font-mono">ParsedHolding[]</code> 接口。
+          {ocrStatus && (
+            <div className="p-3 rounded-xl bg-[#eef4ff] border border-[#6172f3]/20 text-xs text-[#3538cd]">
+              {ocrStatus}
             </div>
           )}
 

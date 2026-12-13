@@ -6,6 +6,7 @@ import type { HoldingValuation, PortfolioSummary } from '../types/valuation';
 import { AccountGroupList } from '../components/holdings/AccountGroupList';
 import { HoldingFormModal } from '../components/holdings/HoldingFormModal';
 import { CalibrateModal } from '../components/holdings/CalibrateModal';
+import { OcrImportModal } from '../components/holdings/OcrImportModal';
 
 interface HoldingsPageProps {
   summary: PortfolioSummary;
@@ -28,7 +29,7 @@ export function HoldingsPage({
   const [formOpen, setFormOpen] = useState(false);
   const [editingHolding, setEditingHolding] = useState<Holding | undefined>(undefined);
   const [calibrating, setCalibrating] = useState<HoldingValuation | null>(null);
-  const [ocrNotice, setOcrNotice] = useState(false);
+  const [ocrOpen, setOcrOpen] = useState(false);
 
   const visibleAccounts = useMemo(() => {
     if (selectedAccountId === 'ALL') return summary.byAccount;
@@ -65,11 +66,11 @@ export function HoldingsPage({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setOcrNotice((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-[#6172f3]/40 bg-[#eef4ff]/50 text-[#6172f3] text-xs font-medium hover:bg-[#eef4ff] cursor-pointer"
+            onClick={() => setOcrOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#6172f3]/35 bg-[#eef4ff]/70 text-[#6172f3] text-xs font-semibold hover:bg-[#eef4ff] cursor-pointer"
           >
             <ScanLine className="w-3.5 h-3.5" />
-            截图导入（开发中）
+            截图导入
           </button>
           <button
             type="button"
@@ -81,25 +82,6 @@ export function HoldingsPage({
           </button>
         </div>
       </div>
-
-      {ocrNotice && (
-        <div className="px-4 py-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3">
-          <span>
-            本地离线识图功能（WASM / 原生 OCR）正在规划中，底层已预留{' '}
-            <code className="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">
-              ParsedHolding[]
-            </code>{' '}
-            标准解析接口。
-          </span>
-          <button
-            type="button"
-            onClick={() => setOcrNotice(false)}
-            className="text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
-          >
-            知道了
-          </button>
-        </div>
-      )}
 
       {/* Account Filter Pills */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -158,6 +140,17 @@ export function HoldingsPage({
           feed={feed}
           onClose={() => setCalibrating(null)}
           onConfirm={onUpsertHolding}
+        />
+      )}
+
+      {ocrOpen && (
+        <OcrImportModal
+          accounts={accounts}
+          existingHoldings={summary.holdingValuations.map((v) => v.holding)}
+          feed={feed}
+          onEnsureAccount={onEnsureAccount}
+          onUpsertHolding={onUpsertHolding}
+          onClose={() => setOcrOpen(false)}
         />
       )}
     </div>

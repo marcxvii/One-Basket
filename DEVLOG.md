@@ -7,6 +7,7 @@
 - **Phase 1（前端 MVP + 本地存储 + 移动端优先交互 + Paychain 视觉复刻）**：✅ **已完成**
 - **Phase 2（零 Key 真实行情抓取脚本 + GitHub Actions 定时更新）**：✅ **已完成并实测跑通**
 - **Phase 3（远程静态行情 + PWA + Capacitor Android 封装与自动出包）**：✅ **核心已完成**（Tauri 桌面端按需待启用）
+- **Phase 4（本地离线 WASM OCR 识图 + 核对确认抽屉）**：✅ **已完成**
 - **GitHub 仓库接入**：✅ 已推送至 `https://github.com/marcxvii/One-Basket.git`（分支 `main`）
 
 ---
@@ -47,6 +48,11 @@
   - 原生备份导出/分享（`backupExport.ts`）：在 Android WebView 下通过 `@capacitor/filesystem` + `@capacitor/share` 唤起系统分享/保存面板，失败自动回退写入设备文档目录；Web/PWA 保持浏览器下载。
   - 原生状态栏与启动页（`nativeInit.ts` + `android/app/src/main/res/values/{colors,styles}.xml`）：冷启动与运行期统一 `#6172F3` 状态栏与品牌启动页，并通过 `@capacitor/assets` 生成全套 61 份 Android 图标与启动图。
   - 云端自动打包（`.github/workflows/build-android-apk.yml`）：推送或手动触发即可构建 `app-debug.apk` 并上传为 GitHub Actions Artifact。
+
+### 6. Phase 4 本地离线识图（OCR）
+- **离线 WASM OCR 引擎**（`src/services/ocr/ocrAdapter.ts`）：基于 `tesseract.js` 实现 `OcrProvider`（懒加载 `chi_sim+eng` Worker，Canvas 清晰度与对比度预处理，零截图上传）。
+- **持仓文本智能解析**（`src/services/ocr/holdingParser.ts`）：纯函数 `parseHoldingsFromText`，自动识别来源平台、6 位代码/美股 Ticker、内置 ETF、9 大核心指数分类及金额/份额/净值。
+- **核对确认抽屉与全入口接入**（`src/components/holdings/OcrImportModal.tsx`）：支持上传截图与粘贴文本双入口、实时进度展示、自动检测已有同名持仓一键切换「覆盖校准 / 另建一笔」并批量写入；同步打通 `HoldingsPage`、`GuidedHoldingSteps`、`HoldingFormModal`、`CalibrateModal`。
 
 ---
 

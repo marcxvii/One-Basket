@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, Crosshair, ScanLine } from 'lucide-react';
 import type { PriceFeed } from '../../types/market';
 import type { Holding } from '../../types/portfolio';
 import type { HoldingValuation } from '../../types/valuation';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
 import { formatCny, formatNumber } from '../../utils/format';
+import { ocrProvider } from '../../services/ocr/ocrAdapter';
 
 interface CalibrateModalProps {
   valuation: HoldingValuation;
@@ -24,8 +25,55 @@ export function CalibrateModal({
   const [sharesValue, setSharesValue] = useState(String(holding.shares));
   const [amountValue, setAmountValue] = useState(valuation.marketValueCny.toFixed(2));
   const [otcNavValue, setOtcNavValue] = useState(valuation.unitPrice.toFixed(4));
-  const [ocrHint, setOcrHint] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<string | null>(null);
+  const [ocrLoading, setOcrLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const ocrFileRef = useRef<HTMLInputElement>(null);
+
+  const handleOcrFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setOcrLoading(true);
+    setOcrStatus('正在本地离线识别截图…');
+    try {
+      const items = await ocrProvider.parseScreenshot(file, {
+        feed,
+        onProgress: (p) =>
+          setOcrStatus(`${p.status} (${Math.round(p.progress * 100)}%)`),
+      });
+      const matched =
+        items.find(
+          (i) =>
+            (holding.assetId && i.matchedAssetId === holding.assetId) ||
+            (holding.code && i.code?.toUpperCase() === holding.code.toUpperCase())
+        ) ?? items[0];
+
+      if (!matched) {
+        setOcrStatus('未在截图中识别出可用金额或份额，请手动输入。');
+        return;
+      }
+
+      if (matched.unitPrice && holding.kind === 'otc_fund') {
+        setOtcNavValue(matched.unitPrice.toFixed(4));
+      }
+      if (matched.shares && matched.shares > 0) {
+        setMode('shares');
+        setSharesValue(String(matched.shares));
+        setOcrStatus(`已识别份额 ${matched.shares}（请核对后点击确认）`);
+      } else if (matched.marketValue && matched.marketValue > 0) {
+        setMode('amount');
+        setAmountValue(String(matched.marketValue));
+        setOcrStatus(`已识别金额 ¥${matched.marketValue}（请核对后点击确认）`);
+      } else {
+        setOcrStatus('已识别标的但未提取出数值，请手动补填。');
+      }
+    } catch (err) {
+      setOcrStatus(err instanceof Error ? err.message : '离线识图失败');
+    } finally {
+      setOcrLoading(false);
+      if (ocrFileRef.current) ocrFileRef.current.value = '';
+    }
+  };
 
   const preview = useMemo(() => {
     const unitPriceOrig =
@@ -175,13 +223,21 @@ export function CalibrateModal({
           </div>
 
           <div className="flex items-center justify-between pt-1">
+            <input
+              ref={ocrFileRef}
+              type="file"
+              accept="image/*"
+              onChange={handleOcrFile}
+              className="hidden"
+            />
             <button
               type="button"
-              onClick={() => setOcrHint((v) => !v)}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer"
+              disabled={ocrLoading}
+              onClick={() => ocrFileRef.current?.click()}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6172f3] hover:text-[#4a5ce2] disabled:opacity-50 cursor-pointer"
             >
               <ScanLine className="w-3.5 h-3.5" />
-              截图识别校准（开发中）
+              {ocrLoading ? '本地识图中…' : '截图识别校准'}
             </button>
             <div className="flex items-center gap-2">
               <button
@@ -201,9 +257,9 @@ export function CalibrateModal({
             </div>
           </div>
 
-          {ocrHint && (
-            <div className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-              已预留 <code className="font-mono">ParsedHolding[]</code> 解析契约，未来可直接截屏一键校准账户误差。
+          {ocrStatus && (
+            <div className="text-[11px] text-[#3538cd] bg-[#eef4ff] p-2.5 rounded-lg border border-[#6172f3]/20">
+              {ocrStatus}
             </div>
           )}
         </form>
