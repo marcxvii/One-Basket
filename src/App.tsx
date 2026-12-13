@@ -23,6 +23,9 @@ export function App() {
     holdings,
     targets,
     snapshots,
+    dcaPlans,
+    dcaExecutions,
+    dcaAutoNotice,
     setActiveTab,
     setQuickAddOpen,
     bootstrap,
@@ -35,6 +38,11 @@ export function App() {
     clearAllHoldings,
     saveTargets,
     recordTodaySnapshot,
+    saveDcaPlan,
+    toggleDcaPlan,
+    deleteDcaPlan,
+    revertDcaExecution,
+    dismissDcaNotice,
     exportBackup,
     importBackup,
   } = usePortfolioStore();
@@ -143,6 +151,7 @@ export function App() {
         <AnalyticsPage
           summary={summary}
           snapshots={snapshots}
+          dcaExecutions={dcaExecutions}
           onGoSettings={() => setActiveTab('settings')}
         />
       )}
@@ -152,6 +161,14 @@ export function App() {
           summary={summary}
           accounts={accounts}
           feed={priceFeed}
+          dcaPlans={dcaPlans}
+          dcaExecutions={dcaExecutions}
+          dcaAutoNotice={dcaAutoNotice}
+          onDismissDcaNotice={dismissDcaNotice}
+          onSaveDcaPlan={saveDcaPlan}
+          onToggleDcaPlan={toggleDcaPlan}
+          onDeleteDcaPlan={deleteDcaPlan}
+          onRevertDcaExecution={revertDcaExecution}
           onEnsureAccount={handleEnsureAccount}
           onUpsertHolding={upsertHolding}
           onDeleteHolding={deleteHolding}

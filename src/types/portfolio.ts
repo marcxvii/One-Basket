@@ -64,6 +64,42 @@ export interface AssetSnapshot {
   dailyPnlCny: number;
 }
 
+export type DcaFrequency = 'workdays' | 'daily' | 'weekly';
+
+/** Recurring DCA plan (e.g. ¥120 every workday into Nanfang S&P 500, deducted from cash holding) */
+export interface DcaPlan {
+  id: string;
+  targetHoldingId: string;
+  /** Optional cash holding to automatically deduct from on each execution */
+  sourceCashHoldingId?: string;
+  amountCny: number;
+  frequency: DcaFrequency;
+  /** 1 (Mon) - 7 (Sun), used when frequency === 'weekly' */
+  weekday?: number;
+  /** YYYY-MM-DD inclusive start date */
+  startDate: string;
+  /** YYYY-MM-DD last date executed */
+  lastExecutedDate?: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
+/** Immutable ledger record of each executed DCA contribution */
+export interface DcaExecution {
+  id: string;
+  planId: string;
+  /** YYYY-MM-DD */
+  date: string;
+  targetHoldingId: string;
+  targetHoldingName: string;
+  benchmarkId: BenchmarkId;
+  sourceCashHoldingId?: string;
+  amountCny: number;
+  addedShares: number;
+  unitPriceCny: number;
+  executedAt: string;
+}
+
 export interface BackupPayload {
   schemaVersion: 1;
   appName: 'one-basket';
@@ -72,4 +108,6 @@ export interface BackupPayload {
   holdings: Holding[];
   targets: TargetAllocation[];
   snapshots?: AssetSnapshot[];
+  dcaPlans?: DcaPlan[];
+  dcaExecutions?: DcaExecution[];
 }

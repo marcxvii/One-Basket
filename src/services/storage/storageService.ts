@@ -4,6 +4,8 @@ import type {
   Account,
   AssetSnapshot,
   BackupPayload,
+  DcaExecution,
+  DcaPlan,
   Holding,
   TargetAllocation,
 } from '../../types/portfolio';
@@ -52,6 +54,8 @@ export interface PortfolioSnapshot {
   holdings: Holding[];
   targets: TargetAllocation[];
   snapshots: AssetSnapshot[];
+  dcaPlans: DcaPlan[];
+  dcaExecutions: DcaExecution[];
 }
 
 export const storageService = {
@@ -79,12 +83,15 @@ export const storageService = {
 
   async loadAll(): Promise<PortfolioSnapshot> {
     await this.ensureInitialized();
-    const [accounts, holdings, rawTargets, snapshots] = await Promise.all([
-      db.accounts.orderBy('sortOrder').toArray(),
-      db.holdings.toArray(),
-      db.targets.toArray(),
-      db.snapshots.orderBy('date').toArray(),
-    ]);
+    const [accounts, holdings, rawTargets, snapshots, dcaPlans, dcaExecutions] =
+      await Promise.all([
+        db.accounts.orderBy('sortOrder').toArray(),
+        db.holdings.toArray(),
+        db.targets.toArray(),
+        db.snapshots.orderBy('date').toArray(),
+        db.dcaPlans.toArray(),
+        db.dcaExecutions.orderBy('date').toArray(),
+      ]);
 
     const targetMap = new Map(rawTargets.map((t) => [t.benchmarkId, t.targetPercent]));
     const targets: TargetAllocation[] = BENCHMARK_ORDER.map((benchmarkId) => ({
@@ -92,7 +99,7 @@ export const storageService = {
       targetPercent: targetMap.get(benchmarkId) ?? 0,
     }));
 
-    return { accounts, holdings, targets, snapshots };
+    return { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions };
   },
 
   // Accounts
@@ -150,9 +157,53 @@ export const storageService = {
     }
   },
 
+  // DCA Plans & Executions
+  async upsertDcaPlan(plan: DcaPlan): Promise<void> {
+    await db.dcaPlans.put(plan);
+  },
+
+  async deleteDcaPlan(planId: string): Promise<void> {
+    await db.dcaPlans.delete(planId);
+  },
+
+  async applyDcaBatch(
+    updatedHoldings: Holding[],
+    updatedPlans: DcaPlan[],
+    newExecutions: DcaExecution[]
+  ): Promise<void> {
+    await db.transaction(
+      'rw',
+      [db.holdings, db.dcaPlans, db.dcaExecutions],
+      async () => {
+        if (updatedHoldings.length > 0) {
+          await db.holdings.bulkPut(updatedHoldings);
+        }
+        if (updatedPlans.length > 0) {
+          await db.dcaPlans.bulkPut(updatedPlans);
+        }
+        if (newExecutions.length > 0) {
+          await db.dcaExecutions.bulkPut(newExecutions);
+        }
+      }
+    );
+  },
+
+  async revertDcaExecution(
+    executionId: string,
+    updatedHoldings: Holding[]
+  ): Promise<void> {
+    await db.transaction('rw', [db.holdings, db.dcaExecutions], async () => {
+      if (updatedHoldings.length > 0) {
+        await db.holdings.bulkPut(updatedHoldings);
+      }
+      await db.dcaExecutions.delete(executionId);
+    });
+  },
+
   // JSON Backup Export & Import
   async exportBackup(): Promise<BackupPayload> {
-    const { accounts, holdings, targets, snapshots } = await this.loadAll();
+    const { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions } =
+      await this.loadAll();
     return {
       schemaVersion: 1,
       appName: 'one-basket',
@@ -161,6 +212,8 @@ export const storageService = {
       holdings,
       targets,
       snapshots,
+      dcaPlans,
+      dcaExecutions,
     };
   },
 
@@ -177,12 +230,22 @@ export const storageService = {
 
     await db.transaction(
       'rw',
-      [db.accounts, db.holdings, db.targets, db.snapshots, db.meta],
+      [
+        db.accounts,
+        db.holdings,
+        db.targets,
+        db.snapshots,
+        db.dcaPlans,
+        db.dcaExecutions,
+        db.meta,
+      ],
       async () => {
         await db.accounts.clear();
         await db.holdings.clear();
         await db.targets.clear();
         await db.snapshots.clear();
+        await db.dcaPlans.clear();
+        await db.dcaExecutions.clear();
 
         if (payload.accounts.length > 0) {
           await db.accounts.bulkPut(payload.accounts);
@@ -196,6 +259,15 @@ export const storageService = {
         if (Array.isArray(payload.snapshots) && payload.snapshots.length > 0) {
           await db.snapshots.bulkPut(payload.snapshots);
         }
+        if (Array.isArray(payload.dcaPlans) && payload.dcaPlans.length > 0) {
+          await db.dcaPlans.bulkPut(payload.dcaPlans);
+        }
+        if (
+          Array.isArray(payload.dcaExecutions) &&
+          payload.dcaExecutions.length > 0
+        ) {
+          await db.dcaExecutions.bulkPut(payload.dcaExecutions);
+        }
         await db.meta.put({
           key: META_KEY_SEEDED,
           value: true,
@@ -206,9 +278,15 @@ export const storageService = {
   },
 
   async clearAllHoldings(): Promise<void> {
-    await db.transaction('rw', db.holdings, db.snapshots, async () => {
-      await db.holdings.clear();
-      await db.snapshots.clear();
-    });
+    await db.transaction(
+      'rw',
+      [db.holdings, db.snapshots, db.dcaPlans, db.dcaExecutions],
+      async () => {
+        await db.holdings.clear();
+        await db.snapshots.clear();
+        await db.dcaPlans.clear();
+        await db.dcaExecutions.clear();
+      }
+    );
   },
 };

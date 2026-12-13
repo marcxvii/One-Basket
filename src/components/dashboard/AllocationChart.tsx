@@ -9,19 +9,24 @@ import {
 } from 'recharts';
 import { ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import type { AllocationDeviation } from '../../types/valuation';
+import type { DcaAnalyticsSummary } from '../../domain/dca';
 import { formatCny, formatPercent, formatSignedPercent } from '../../utils/format';
 
 interface AllocationChartProps {
   allocations: AllocationDeviation[];
   totalValueCny: number;
+  dcaSummary?: DcaAnalyticsSummary;
   onEditTargets: () => void;
 }
 
 export function AllocationChart({
   allocations,
   totalValueCny,
+  dcaSummary,
   onEditTargets,
 }: AllocationChartProps) {
+  const hasDca = Boolean(dcaSummary && dcaSummary.totalDcaAmountCny > 0);
+  const baseValueCny = Math.max(0, totalValueCny - (dcaSummary?.totalDcaAmountCny ?? 0));
   const activeRows = allocations.filter(
     (a) => a.currentValueCny > 0 || a.targetPercent > 0
   );
@@ -43,10 +48,19 @@ export function AllocationChart({
       {/* Paychain Analytics Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="text-xs text-[#475467]">总资产配置概览</div>
+          <div className="text-xs text-[#475467]">资产配置</div>
           <div className="text-2xl font-bold text-[#101828] tabular-nums mt-0.5">
             {formatCny(totalValueCny, 0)}
           </div>
+          {hasDca && dcaSummary && (
+            <div className="text-[11px] text-[#667085] mt-1 tabular-nums flex items-center gap-2">
+              <span>底仓 {formatCny(baseValueCny, 0)}</span>
+              <span>·</span>
+              <span className="text-amber-600 font-medium">
+                定投 {formatCny(dcaSummary.totalDcaAmountCny, 0)}
+              </span>
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -169,7 +183,12 @@ export function AllocationChart({
                     </div>
                   </td>
                   <td className="py-2.5 px-2 text-right text-[#344054]">
-                    {formatCny(row.currentValueCny, 0)}
+                    <div>{formatCny(row.currentValueCny, 0)}</div>
+                    {(dcaSummary?.byBenchmark[row.benchmarkId] ?? 0) > 0 && (
+                      <div className="text-[10px] text-amber-600 font-medium">
+                        定投 {formatCny(dcaSummary!.byBenchmark[row.benchmarkId]!, 0)}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2.5 px-2 text-right text-[#667085]">
                     <span className="text-[#101828] font-medium">

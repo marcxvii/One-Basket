@@ -5,12 +5,16 @@ import type {
   AccountPlatformType,
   AssetSnapshot,
   BackupPayload,
+  DcaExecution,
+  DcaPlan,
   Holding,
   TargetAllocation,
 } from '../types/portfolio';
 import { storageService } from '../services/storage';
 import { loadPriceFeed, type PriceSource } from '../services/market/priceService';
 import { createDemoHoldings } from '../domain/demoData';
+import { executeDueDcaPlans } from '../domain/dca';
+import { getFxRate } from '../domain/valuation';
 import { generateId } from '../utils/format';
 
 export type ActiveTab = 'dashboard' | 'analytics' | 'holdings' | 'settings';
@@ -29,6 +33,9 @@ interface PortfolioState {
   holdings: Holding[];
   targets: TargetAllocation[];
   snapshots: AssetSnapshot[];
+  dcaPlans: DcaPlan[];
+  dcaExecutions: DcaExecution[];
+  dcaAutoNotice: string | null;
 
   setActiveTab: (tab: ActiveTab) => void;
   setQuickAddOpen: (open: boolean) => void;
@@ -46,6 +53,11 @@ interface PortfolioState {
 
   saveTargets: (targets: TargetAllocation[]) => Promise<void>;
   recordTodaySnapshot: (totalValueCny: number, dailyPnlCny: number) => Promise<void>;
+  saveDcaPlan: (plan: DcaPlan) => Promise<void>;
+  toggleDcaPlan: (planId: string, enabled: boolean) => Promise<void>;
+  deleteDcaPlan: (planId: string) => Promise<void>;
+  revertDcaExecution: (executionId: string) => Promise<void>;
+  dismissDcaNotice: () => void;
   exportBackup: () => Promise<BackupPayload>;
   importBackup: (payload: BackupPayload) => Promise<void>;
 }
@@ -64,6 +76,9 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   holdings: [],
   targets: [],
   snapshots: [],
+  dcaPlans: [],
+  dcaExecutions: [],
+  dcaAutoNotice: null,
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setQuickAddOpen: (open) => set({ quickAddOpen: open }),
@@ -75,13 +90,55 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         storageService.loadAll(),
         loadPriceFeed(),
       ]);
+
+      // Automatically catch up any due daily/weekly DCA plans locally
+      let accounts = snapshot.accounts;
+      let holdings = snapshot.holdings;
+      let targets = snapshot.targets;
+      let snapshots = snapshot.snapshots;
+      let dcaPlans = snapshot.dcaPlans;
+      let dcaExecutions = snapshot.dcaExecutions;
+      let dcaAutoNotice: string | null = null;
+
+      if (dcaPlans.length > 0 && holdings.length > 0) {
+        const batch = executeDueDcaPlans(
+          dcaPlans,
+          holdings,
+          dcaExecutions,
+          priceRes.feed
+        );
+        if (batch.newExecutions.length > 0) {
+          await storageService.applyDcaBatch(
+            batch.updatedHoldings,
+            batch.updatedPlans,
+            batch.newExecutions
+          );
+          const refreshed = await storageService.loadAll();
+          accounts = refreshed.accounts;
+          holdings = refreshed.holdings;
+          targets = refreshed.targets;
+          snapshots = refreshed.snapshots;
+          dcaPlans = refreshed.dcaPlans;
+          dcaExecutions = refreshed.dcaExecutions;
+
+          const totalAmt = batch.newExecutions.reduce(
+            (sum, e) => sum + e.amountCny,
+            0
+          );
+          dcaAutoNotice = `已自动入账 ${batch.newExecutions.length} 笔定投，共 ¥${totalAmt.toFixed(0)}`;
+        }
+      }
+
       set({
         initialized: true,
         loading: false,
-        accounts: snapshot.accounts,
-        holdings: snapshot.holdings,
-        targets: snapshot.targets,
-        snapshots: snapshot.snapshots,
+        accounts,
+        holdings,
+        targets,
+        snapshots,
+        dcaPlans,
+        dcaExecutions,
+        dcaAutoNotice,
         priceFeed: priceRes.feed,
         priceSource: priceRes.source,
       });
@@ -191,13 +248,106 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   clearAllHoldings: async () => {
     await storageService.clearAllHoldings();
-    set({ holdings: [], snapshots: [] });
+    set({
+      holdings: [],
+      snapshots: [],
+      dcaPlans: [],
+      dcaExecutions: [],
+      dcaAutoNotice: null,
+    });
   },
 
   saveTargets: async (targets) => {
     await storageService.saveTargets(targets);
     set({ targets });
   },
+
+  saveDcaPlan: async (plan) => {
+    await storageService.upsertDcaPlan(plan);
+    const feed = get().priceFeed;
+    let fresh = await storageService.loadAll();
+
+    let notice = get().dcaAutoNotice;
+    if (feed && plan.enabled) {
+      const batch = executeDueDcaPlans(
+        fresh.dcaPlans,
+        fresh.holdings,
+        fresh.dcaExecutions,
+        feed
+      );
+      if (batch.newExecutions.length > 0) {
+        await storageService.applyDcaBatch(
+          batch.updatedHoldings,
+          batch.updatedPlans,
+          batch.newExecutions
+        );
+        fresh = await storageService.loadAll();
+        const totalAmt = batch.newExecutions.reduce(
+          (sum, e) => sum + e.amountCny,
+          0
+        );
+        notice = `已自动入账 ${batch.newExecutions.length} 笔定投，共 ¥${totalAmt.toFixed(0)}`;
+      }
+    }
+
+    set({
+      holdings: fresh.holdings,
+      dcaPlans: fresh.dcaPlans,
+      dcaExecutions: fresh.dcaExecutions,
+      dcaAutoNotice: notice,
+    });
+  },
+
+  toggleDcaPlan: async (planId, enabled) => {
+    const target = get().dcaPlans.find((p) => p.id === planId);
+    if (!target) return;
+    await get().saveDcaPlan({ ...target, enabled });
+  },
+
+  deleteDcaPlan: async (planId) => {
+    await storageService.deleteDcaPlan(planId);
+    set({ dcaPlans: get().dcaPlans.filter((p) => p.id !== planId) });
+  },
+
+  revertDcaExecution: async (executionId) => {
+    const ex = get().dcaExecutions.find((e) => e.id === executionId);
+    const feed = get().priceFeed;
+    if (!ex || !feed) return;
+
+    const updatedHoldings: Holding[] = [];
+    const nowIso = new Date().toISOString();
+
+    const target = get().holdings.find((h) => h.id === ex.targetHoldingId);
+    if (target) {
+      updatedHoldings.push({
+        ...target,
+        shares: Number(Math.max(0, target.shares - ex.addedShares).toFixed(6)),
+        updatedAt: nowIso,
+      });
+    }
+
+    if (ex.sourceCashHoldingId) {
+      const cash = get().holdings.find((h) => h.id === ex.sourceCashHoldingId);
+      if (cash) {
+        const cashFx = getFxRate(feed, cash.currency).rate;
+        const restoreShares = cashFx > 0 ? ex.amountCny / cashFx : ex.amountCny;
+        updatedHoldings.push({
+          ...cash,
+          shares: Number((cash.shares + restoreShares).toFixed(4)),
+          updatedAt: nowIso,
+        });
+      }
+    }
+
+    await storageService.revertDcaExecution(executionId, updatedHoldings);
+    const fresh = await storageService.loadAll();
+    set({
+      holdings: fresh.holdings,
+      dcaExecutions: fresh.dcaExecutions,
+    });
+  },
+
+  dismissDcaNotice: () => set({ dcaAutoNotice: null }),
 
   recordTodaySnapshot: async (totalValueCny, dailyPnlCny) => {
     if (!Number.isFinite(totalValueCny) || totalValueCny <= 0) return;
@@ -237,6 +387,9 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       holdings: snapshot.holdings,
       targets: snapshot.targets,
       snapshots: snapshot.snapshots,
+      dcaPlans: snapshot.dcaPlans,
+      dcaExecutions: snapshot.dcaExecutions,
+      dcaAutoNotice: null,
     });
   },
 }));

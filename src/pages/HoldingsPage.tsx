@@ -1,17 +1,35 @@
 import { useMemo, useState } from 'react';
-import { Plus, ScanLine, Clock } from 'lucide-react';
+import { Plus, ScanLine, Clock, Repeat, CheckCircle2 } from 'lucide-react';
 import type { PriceFeed } from '../types/market';
-import type { Account, AccountPlatformType, Holding } from '../types/portfolio';
+import type {
+  Account,
+  AccountPlatformType,
+  DcaExecution,
+  DcaPlan,
+  Holding,
+} from '../types/portfolio';
 import type { HoldingValuation, PortfolioSummary } from '../types/valuation';
 import { AccountGroupList } from '../components/holdings/AccountGroupList';
 import { HoldingFormModal } from '../components/holdings/HoldingFormModal';
 import { CalibrateModal } from '../components/holdings/CalibrateModal';
 import { OcrImportModal } from '../components/holdings/OcrImportModal';
+import {
+  DcaPlanModal,
+  formatDcaFrequency,
+} from '../components/holdings/DcaPlanModal';
 
 interface HoldingsPageProps {
   summary: PortfolioSummary;
   accounts: Account[];
   feed: PriceFeed;
+  dcaPlans: DcaPlan[];
+  dcaExecutions: DcaExecution[];
+  dcaAutoNotice: string | null;
+  onDismissDcaNotice: () => void;
+  onSaveDcaPlan: (plan: DcaPlan) => Promise<void>;
+  onToggleDcaPlan: (planId: string, enabled: boolean) => Promise<void>;
+  onDeleteDcaPlan: (planId: string) => Promise<void>;
+  onRevertDcaExecution: (executionId: string) => Promise<void>;
   onEnsureAccount: (name: string, platformType: AccountPlatformType) => Promise<Account>;
   onUpsertHolding: (holding: Holding) => Promise<void>;
   onDeleteHolding: (id: string) => Promise<void>;
@@ -21,6 +39,14 @@ export function HoldingsPage({
   summary,
   accounts,
   feed,
+  dcaPlans,
+  dcaExecutions,
+  dcaAutoNotice,
+  onDismissDcaNotice,
+  onSaveDcaPlan,
+  onToggleDcaPlan,
+  onDeleteDcaPlan,
+  onRevertDcaExecution,
   onEnsureAccount,
   onUpsertHolding,
   onDeleteHolding,
@@ -30,7 +56,17 @@ export function HoldingsPage({
   const [editingHolding, setEditingHolding] = useState<Holding | undefined>(undefined);
   const [calibrating, setCalibrating] = useState<HoldingValuation | null>(null);
   const [ocrOpen, setOcrOpen] = useState(false);
+  const [dcaOpen, setDcaOpen] = useState(false);
   const [dismissStaleTip, setDismissStaleTip] = useState(false);
+
+  const activeDcaPlans = useMemo(
+    () => dcaPlans.filter((p) => p.enabled),
+    [dcaPlans]
+  );
+  const allHoldings = useMemo(
+    () => summary.holdingValuations.map((v) => v.holding),
+    [summary.holdingValuations]
+  );
 
   const staleOtcValuations = useMemo(() => {
     const thresholdMs = 30 * 24 * 60 * 60 * 1000;
@@ -73,6 +109,14 @@ export function HoldingsPage({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setDcaOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#eaecf0] bg-white text-[#344054] text-xs font-semibold hover:bg-[#f9fafb] cursor-pointer"
+          >
+            <Repeat className="w-3.5 h-3.5 text-[#6172f3]" />
+            定投{activeDcaPlans.length > 0 ? ` (${activeDcaPlans.length})` : ''}
+          </button>
+          <button
+            type="button"
             onClick={() => setOcrOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#6172f3]/35 bg-[#eef4ff]/70 text-[#6172f3] text-xs font-semibold hover:bg-[#eef4ff] cursor-pointer"
           >
@@ -85,10 +129,60 @@ export function HoldingsPage({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] transition-colors cursor-pointer paychain-fab-shadow"
           >
             <Plus className="w-3.5 h-3.5" />
-            添加持仓
+            添加
           </button>
         </div>
       </div>
+
+      {/* Auto DCA execution notice */}
+      {dcaAutoNotice && (
+        <div className="px-4 py-2.5 rounded-2xl bg-[#eef4ff] border border-[#6172f3]/25 flex items-center justify-between gap-2 text-xs text-[#3538cd]">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#6172f3] shrink-0" />
+            <span className="font-medium">{dcaAutoNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onDismissDcaNotice}
+            className="text-[11px] font-medium hover:underline cursor-pointer shrink-0"
+          >
+            知道了
+          </button>
+        </div>
+      )}
+
+      {/* Compact Active DCA Summary Strip */}
+      {activeDcaPlans.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setDcaOpen(true)}
+          className="w-full paychain-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-left hover:opacity-95 transition-opacity cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">
+              <Repeat className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#101828]">
+                自动定投运行中 · {activeDcaPlans.length} 项
+              </div>
+              <div className="text-[11px] text-[#667085] truncate mt-0.5">
+                {activeDcaPlans
+                  .map((p) => {
+                    const name =
+                      allHoldings.find((h) => h.id === p.targetHoldingId)?.name ??
+                      '持仓';
+                    return `${formatDcaFrequency(p)} ¥${p.amountCny} ${name}`;
+                  })
+                  .join(' · ')}
+              </div>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-[#6172f3] shrink-0">
+            管理
+          </span>
+        </button>
+      )}
 
       {/* 30-day OTC Fund Calibration Gentle Reminder */}
       {!dismissStaleTip && staleOtcValuations.length > 0 && (
@@ -181,11 +275,25 @@ export function HoldingsPage({
       {ocrOpen && (
         <OcrImportModal
           accounts={accounts}
-          existingHoldings={summary.holdingValuations.map((v) => v.holding)}
+          existingHoldings={allHoldings}
           feed={feed}
           onEnsureAccount={onEnsureAccount}
           onUpsertHolding={onUpsertHolding}
           onClose={() => setOcrOpen(false)}
+        />
+      )}
+
+      {dcaOpen && (
+        <DcaPlanModal
+          accounts={accounts}
+          holdings={allHoldings}
+          plans={dcaPlans}
+          executions={dcaExecutions}
+          onSavePlan={onSaveDcaPlan}
+          onTogglePlan={onToggleDcaPlan}
+          onDeletePlan={onDeleteDcaPlan}
+          onRevertExecution={onRevertDcaExecution}
+          onClose={() => setDcaOpen(false)}
         />
       )}
     </div>

@@ -2,6 +2,8 @@ import Dexie, { type EntityTable } from 'dexie';
 import type {
   Account,
   AssetSnapshot,
+  DcaExecution,
+  DcaPlan,
   Holding,
   TargetAllocation,
 } from '../../types/portfolio';
@@ -17,6 +19,8 @@ class OneBasketDB extends Dexie {
   holdings!: EntityTable<Holding, 'id'>;
   targets!: EntityTable<TargetAllocation, 'benchmarkId'>;
   snapshots!: EntityTable<AssetSnapshot, 'date'>;
+  dcaPlans!: EntityTable<DcaPlan, 'id'>;
+  dcaExecutions!: EntityTable<DcaExecution, 'id'>;
   meta!: EntityTable<MetaRecord, 'key'>;
 
   constructor() {
@@ -32,6 +36,15 @@ class OneBasketDB extends Dexie {
       holdings: 'id, accountId, kind, benchmarkId, assetId',
       targets: 'benchmarkId',
       snapshots: 'date',
+      meta: 'key',
+    });
+    this.version(3).stores({
+      accounts: 'id, sortOrder, platformType',
+      holdings: 'id, accountId, kind, benchmarkId, assetId',
+      targets: 'benchmarkId',
+      snapshots: 'date',
+      dcaPlans: 'id, targetHoldingId, enabled',
+      dcaExecutions: 'id, planId, date, targetHoldingId, benchmarkId',
       meta: 'key',
     });
   }

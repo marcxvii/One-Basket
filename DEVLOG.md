@@ -67,6 +67,7 @@
 - **桌面端与移动端视觉统一**：重构 `AppShell.tsx`、`PaychainArtwork.tsx`、`DashboardPage.tsx`、`SettingsPage.tsx`，实现满宽响应穹顶弧线、桌面端 380×196 黄金比例资产卡 + 2×2 快捷卡片布局、全站 `<select>` 自定义精致下拉样式，并在外部 Chrome 实拍核验深浅双色模式。
 - **每日资产净值走势**（`AssetSnapshot` + Dexie v2 + `AssetTrendChart.tsx`）：每日打开静默记录本地快照（纳入 JSON 备份），分析页展示柔蓝趋势曲线与区间变化。
 - **文案去 AI 化与界面瘦身**：精简全站冗余介绍与重复入口，合并设置页顶部个人与外观切换卡片，底部新增轻量 GitHub Releases 版本检查。
+- **本地自动定投引擎与底仓/定投区分分析**（`src/domain/dca.ts`、Dexie v3、`DcaPlanModal.tsx`）：支持新建每工作日/每天/每周定投计划（如每工作日 ¥120 场外基金并自动扣减关联现金持仓），每次打开自动补齐到期定投（严格幂等防重复扣款、支持流水一键撤销并纳入 JSON 备份）；走势图与配比分析自动区分「原有底仓」与「累计定投」。
 
 ---
 

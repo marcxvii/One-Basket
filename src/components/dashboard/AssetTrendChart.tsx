@@ -8,14 +8,17 @@ import {
   YAxis,
 } from 'recharts';
 import type { AssetSnapshot } from '../../types/portfolio';
+import type { DcaAnalyticsSummary } from '../../domain/dca';
 import { formatCny, formatSignedCny, formatSignedPercent } from '../../utils/format';
 
 interface AssetTrendChartProps {
   snapshots: AssetSnapshot[];
+  dcaSummary?: DcaAnalyticsSummary;
 }
 
-export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
+export function AssetTrendChart({ snapshots, dcaSummary }: AssetTrendChartProps) {
   const [range, setRange] = useState<'30d' | 'all'>('30d');
+  const hasDca = Boolean(dcaSummary && dcaSummary.totalDcaAmountCny > 0);
 
   const data = useMemo(() => {
     const sorted = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
@@ -23,8 +26,9 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
     return sliced.map((s) => ({
       ...s,
       label: s.date.slice(5), // MM-DD
+      dcaCumulative: dcaSummary ? dcaSummary.cumulativeOnDate(s.date) : 0,
     }));
-  }, [snapshots, range]);
+  }, [snapshots, range, dcaSummary]);
 
   const stats = useMemo(() => {
     if (data.length < 2) return null;
@@ -36,22 +40,33 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
   }, [data]);
 
   return (
-    <section className="paychain-card rounded-[16px] p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+    <section className="paychain-card rounded-[16px] p-5 space-y-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-[#101828]">资产走势</h2>
           {stats ? (
-            <div className="text-xs mt-0.5 tabular-nums">
-              <span className="text-[#667085] mr-1.5">区间变化</span>
-              <span
-                className={
-                  stats.diff >= 0
-                    ? 'text-rose-500 font-semibold'
-                    : 'text-emerald-600 font-semibold'
-                }
-              >
-                {formatSignedCny(stats.diff)} ({formatSignedPercent(stats.pct)})
+            <div className="text-xs mt-0.5 tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span>
+                <span className="text-[#667085] mr-1">区间变化</span>
+                <span
+                  className={
+                    stats.diff >= 0
+                      ? 'text-rose-500 font-semibold'
+                      : 'text-emerald-600 font-semibold'
+                  }
+                >
+                  {formatSignedCny(stats.diff)} ({formatSignedPercent(stats.pct)})
+                </span>
               </span>
+              {hasDca && dcaSummary && (
+                <span className="text-[#667085]">
+                  累计定投{' '}
+                  <strong className="text-amber-600 font-semibold">
+                    {formatCny(dcaSummary.totalDcaAmountCny, 0)}
+                  </strong>{' '}
+                  ({dcaSummary.totalCount} 笔)
+                </span>
+              )}
             </div>
           ) : (
             <div className="text-xs text-[#667085] mt-0.5">
@@ -88,6 +103,19 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
         )}
       </div>
 
+      {hasDca && data.length >= 2 && (
+        <div className="flex items-center gap-4 text-[11px] text-[#667085]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-xs bg-[#6172f3]" />
+            总资产
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-xs bg-amber-400" />
+            累计定投
+          </span>
+        </div>
+      )}
+
       {data.length >= 2 ? (
         <div className="h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -96,6 +124,10 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
                 <linearGradient id="obTrendFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#6172f3" stopOpacity={0.28} />
                   <stop offset="100%" stopColor="#6172f3" stopOpacity={0.02} />
+                </linearGradient>
+                <linearGradient id="obDcaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.22} />
+                  <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <XAxis
@@ -115,7 +147,10 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
                 }
               />
               <Tooltip
-                formatter={(value: number) => [formatCny(value), '总资产']}
+                formatter={(value: number, name: string) => [
+                  formatCny(value),
+                  name === 'dcaCumulative' ? '累计定投' : '总资产',
+                ]}
                 labelFormatter={(label: string) => `日期 ${label}`}
                 contentStyle={{
                   borderRadius: 12,
@@ -132,6 +167,18 @@ export function AssetTrendChart({ snapshots }: AssetTrendChartProps) {
                 dot={false}
                 activeDot={{ r: 4, fill: '#6172f3', stroke: '#ffffff', strokeWidth: 2 }}
               />
+              {hasDca && (
+                <Area
+                  type="monotone"
+                  dataKey="dcaCumulative"
+                  stroke="#f59e0b"
+                  strokeWidth={2}
+                  strokeDasharray="4 3"
+                  fill="url(#obDcaFill)"
+                  dot={false}
+                  activeDot={{ r: 3.5, fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 2 }}
+                />
+              )}
             </AreaChart>
           </ResponsiveContainer>
         </div>
