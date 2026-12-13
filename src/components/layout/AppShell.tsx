@@ -8,8 +8,13 @@ import {
   RefreshCw,
   ShieldCheck,
   Briefcase,
+  Smartphone,
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { usePortfolioStore, type ActiveTab } from '../../store/usePortfolioStore';
+
+const ANDROID_APK_RELEASE_URL =
+  'https://github.com/marcxvii/One-Basket/releases/latest';
 
 interface AppShellProps {
   children: ReactNode;
@@ -92,6 +97,17 @@ export function AppShell({ children }: AppShellProps) {
             <RefreshCw className="w-3.5 h-3.5 text-[#6172f3]" />
             刷新静态行情
           </button>
+          {!Capacitor.isNativePlatform() && (
+            <a
+              href={ANDROID_APK_RELEASE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#eef4ff] text-xs font-semibold text-[#6172f3] hover:bg-[#e0eaff] transition-colors"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              下载 Android App
+            </a>
+          )}
           <div className="flex items-center gap-1.5 text-[11px] text-[#667085] px-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>

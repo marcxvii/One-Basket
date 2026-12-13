@@ -7,7 +7,9 @@ import {
   CheckCircle2,
   Sparkles,
   Upload,
+  Smartphone,
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import type { PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, BackupPayload, Holding } from '../../types/portfolio';
 import { GuidedHoldingSteps } from '../holdings/GuidedHoldingSteps';
@@ -114,7 +116,7 @@ export function OnboardingFlow({
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <div className="flex items-center justify-center gap-4 pt-1 text-xs text-[#667085]">
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs text-[#667085]">
                   <button
                     type="button"
                     onClick={() => void onLoadDemo().then(onFinish)}
@@ -132,6 +134,20 @@ export function OnboardingFlow({
                     <Upload className="w-3.5 h-3.5" />
                     导入 JSON 备份
                   </button>
+                  {!Capacitor.isNativePlatform() && (
+                    <>
+                      <span className="text-[#eaecf0]">|</span>
+                      <a
+                        href="https://github.com/marcxvii/One-Basket/releases/latest"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 hover:text-[#6172f3]"
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        下载安卓 App
+                      </a>
+                    </>
+                  )}
                   <input
                     ref={fileRef}
                     type="file"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Briefcase, ShieldCheck, Sun, Moon, Monitor, ExternalLink } from 'lucide-react';
+import { Briefcase, ShieldCheck, Sun, Moon, Monitor, ExternalLink, Smartphone } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import {
   getSavedThemeMode,
   setThemeMode,
@@ -143,6 +144,33 @@ export function SettingsPage({
             })}
           </div>
         </div>
+
+        {/* Web-only Android APK download strip (auto-hidden inside native Android app) */}
+        {!Capacitor.isNativePlatform() && (
+          <a
+            href="https://github.com/marcxvii/One-Basket/releases/latest"
+            target="_blank"
+            rel="noreferrer"
+            className="paychain-card rounded-[16px] px-4 py-3.5 flex items-center justify-between gap-3 hover:opacity-95 transition-opacity"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-[#101828]">
+                  下载 Android 客户端
+                </div>
+                <div className="text-xs text-[#667085] truncate">
+                  最新版 {APP_VERSION} · 免费安装，纯本机数据
+                </div>
+              </div>
+            </div>
+            <span className="px-3 py-1.5 rounded-xl bg-[#6172f3] text-white text-xs font-semibold shrink-0">
+              下载 APK
+            </span>
+          </a>
+        )}
 
         <TargetConfigForm targets={targets} feed={feed} onSave={onSaveTargets} />
 
