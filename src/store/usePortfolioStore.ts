@@ -12,13 +12,14 @@ import { loadPriceFeed } from '../services/market/priceService';
 import { createDemoHoldings } from '../domain/demoData';
 import { generateId } from '../utils/format';
 
-export type ActiveTab = 'dashboard' | 'holdings' | 'settings';
+export type ActiveTab = 'dashboard' | 'analytics' | 'holdings' | 'settings';
 
 interface PortfolioState {
   initialized: boolean;
   loading: boolean;
   error: string | null;
   activeTab: ActiveTab;
+  quickAddOpen: boolean;
 
   priceFeed: PriceFeed | null;
   priceSource: 'network' | 'cache' | null;
@@ -28,6 +29,7 @@ interface PortfolioState {
   targets: TargetAllocation[];
 
   setActiveTab: (tab: ActiveTab) => void;
+  setQuickAddOpen: (open: boolean) => void;
   bootstrap: () => Promise<void>;
   refreshPrices: () => Promise<void>;
 
@@ -50,6 +52,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   loading: true,
   error: null,
   activeTab: 'dashboard',
+  quickAddOpen: false,
 
   priceFeed: null,
   priceSource: null,
@@ -59,6 +62,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   targets: [],
 
   setActiveTab: (tab) => set({ activeTab: tab }),
+  setQuickAddOpen: (open) => set({ quickAddOpen: open }),
 
   bootstrap: async () => {
     set({ loading: true, error: null });

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import {
-  LayoutDashboard,
+  Home,
+  BarChart3,
   Wallet,
-  SlidersHorizontal,
+  User,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Briefcase,
@@ -13,36 +15,54 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: { id: ActiveTab; label: string; shortLabel: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'dashboard', label: '全局驾驶舱', shortLabel: '驾驶舱', icon: LayoutDashboard },
-  { id: 'holdings', label: '多平台持仓', shortLabel: '持仓', icon: Wallet },
-  { id: 'settings', label: '配置与备份', shortLabel: '配置', icon: SlidersHorizontal },
+const LEFT_NAV: { id: ActiveTab; label: string; icon: typeof Home }[] = [
+  { id: 'dashboard', label: '首页', icon: Home },
+  { id: 'analytics', label: '分析', icon: BarChart3 },
 ];
+
+const RIGHT_NAV: { id: ActiveTab; label: string; icon: typeof Home }[] = [
+  { id: 'holdings', label: '持仓', icon: Wallet },
+  { id: 'settings', label: '我的', icon: User },
+];
+
+const ALL_NAV = [...LEFT_NAV, ...RIGHT_NAV];
 
 export function AppShell({ children }: AppShellProps) {
   const activeTab = usePortfolioStore((s) => s.activeTab);
   const setActiveTab = usePortfolioStore((s) => s.setActiveTab);
+  const setQuickAddOpen = usePortfolioStore((s) => s.setQuickAddOpen);
   const refreshPrices = usePortfolioStore((s) => s.refreshPrices);
   const priceSource = usePortfolioStore((s) => s.priceSource);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-60 md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-20">
-        <div className="px-5 py-5 border-b border-slate-100 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+    <div className="min-h-screen bg-[#f9fafb] text-[#101828] flex flex-col md:flex-row">
+      {/* Desktop Sidebar (Paychain Light Theme) */}
+      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-[#eaecf0] z-20">
+        <div className="px-5 py-5 border-b border-[#f2f4f7] flex items-center gap-3">
+          <div className="w-9 h-9 rounded-2xl bg-[#6172f3] text-white flex items-center justify-center shrink-0 paychain-fab-shadow">
             <Briefcase className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-sm tracking-tight text-slate-900 truncate">
+            <div className="font-semibold text-sm tracking-tight text-[#101828] truncate">
               一篮子 One Basket
             </div>
-            <div className="text-[11px] text-slate-400">本地指数与 ETF 看板</div>
+            <div className="text-[11px] text-[#667085]">个人多平台持仓看板</div>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
-          {NAV_ITEMS.map((item) => {
+        <div className="px-4 pt-4">
+          <button
+            type="button"
+            onClick={() => setQuickAddOpen(true)}
+            className="w-full py-2.5 px-4 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-sm font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer paychain-fab-shadow"
+          >
+            <Plus className="w-4 h-4" />
+            <span>记一笔持仓</span>
+          </button>
+        </div>
+
+        <nav className="flex-1 p-3 space-y-1 mt-1">
+          {ALL_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -52,64 +72,44 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#eef4ff] text-[#6172f3]'
+                    : 'text-[#475467] hover:bg-[#f9fafb] hover:text-[#101828]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.25 : 1.8} />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-100 space-y-2.5">
+        <div className="p-4 border-t border-[#f2f4f7] space-y-2.5">
           <button
             type="button"
             onClick={() => void refreshPrices()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#eaecf0] text-xs font-medium text-[#344054] hover:bg-[#f9fafb] transition-colors cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#6172f3]" />
             刷新静态行情
           </button>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-[#667085] px-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>
-              数据仅存本机{priceSource === 'cache' ? ' · 离线缓存' : ' · 零云端'}
+              纯本机存储{priceSource === 'cache' ? ' · 离线缓存' : ' · 零云端'}
             </span>
           </div>
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
-      <header className="md:hidden sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/80 safe-top">
-        <div className="px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center">
-              <Briefcase className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold text-sm tracking-tight">一篮子 One Basket</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => void refreshPrices()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 active:bg-slate-100"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            刷新
-          </button>
-        </div>
-      </header>
-
       {/* Main Content */}
-      <main className="flex-1 md:pl-60 pb-20 md:pb-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7">{children}</div>
+      <main className="flex-1 md:pl-64 pb-24 md:pb-10">
+        <div className="max-w-4xl mx-auto">{children}</div>
       </main>
 
-      {/* Mobile Bottom Tab Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-slate-200/80 safe-bottom">
-        <div className="grid grid-cols-3 h-14">
-          {NAV_ITEMS.map((item) => {
+      {/* Mobile Bottom Tab Bar with Floating Center #6172F3 FAB (Paychain Style) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#f2f4f7] safe-bottom">
+        <div className="grid grid-cols-5 items-center h-16 max-w-md mx-auto px-2 relative">
+          {LEFT_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -118,11 +118,41 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                  active ? 'text-slate-900' : 'text-slate-400'
+                  active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={active ? 2.25 : 1.75} />
-                <span>{item.shortLabel}</span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+
+          {/* Center Floating Action Button */}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setQuickAddOpen(true)}
+              aria-label="记一笔持仓"
+              className="-mt-7 w-13 h-13 rounded-full bg-[#6172f3] active:scale-95 text-white flex items-center justify-center paychain-fab-shadow border-4 border-white transition-transform cursor-pointer"
+            >
+              <Plus className="w-6 h-6" strokeWidth={2.5} />
+            </button>
+          </div>
+
+          {RIGHT_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                  active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
+                }`}
+              >
+                <Icon className="w-5 h-5" strokeWidth={active ? 2.25 : 1.75} />
+                <span>{item.label}</span>
               </button>
             );
           })}

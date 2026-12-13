@@ -52,12 +52,12 @@ export function HoldingsPage({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">多平台持仓</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="text-lg font-semibold text-[#101828]">多平台持仓</h1>
+          <p className="text-xs text-[#667085] mt-0.5">
             按份额锚定估值，支持一键校准覆盖历史误差
           </p>
         </div>
@@ -66,7 +66,7 @@ export function HoldingsPage({
           <button
             type="button"
             onClick={() => setOcrNotice((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-white text-slate-500 text-xs font-medium hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-dashed border-[#6172f3]/40 bg-[#eef4ff]/50 text-[#6172f3] text-xs font-medium hover:bg-[#eef4ff] cursor-pointer"
           >
             <ScanLine className="w-3.5 h-3.5" />
             截图导入（开发中）
@@ -74,7 +74,7 @@ export function HoldingsPage({
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] transition-colors cursor-pointer paychain-fab-shadow"
           >
             <Plus className="w-3.5 h-3.5" />
             添加持仓
@@ -106,10 +106,10 @@ export function HoldingsPage({
         <button
           type="button"
           onClick={() => setSelectedAccountId('ALL')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors cursor-pointer ${
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
             selectedAccountId === 'ALL'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'bg-[#6172f3] text-white'
+              : 'bg-white border border-[#eaecf0] text-[#475467] hover:bg-[#f9fafb]'
           }`}
         >
           全部平台 ({summary.holdingValuations.length})
@@ -121,10 +121,10 @@ export function HoldingsPage({
               key={acc.id}
               type="button"
               onClick={() => setSelectedAccountId(acc.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                 selectedAccountId === acc.id
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[#6172f3] text-white'
+                  : 'bg-white border border-[#eaecf0] text-[#475467] hover:bg-[#f9fafb]'
               }`}
             >
               {acc.name} ({count})

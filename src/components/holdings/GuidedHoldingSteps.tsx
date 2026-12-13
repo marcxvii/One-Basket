@@ -257,10 +257,10 @@ export function GuidedHoldingSteps({
               key={s}
               className={`h-1.5 rounded-full transition-all ${
                 s === step
-                  ? 'w-7 bg-slate-900'
+                  ? 'w-7 bg-[#6172f3]'
                   : s < step
-                    ? 'w-4 bg-slate-400'
-                    : 'w-4 bg-slate-200'
+                    ? 'w-4 bg-[#6172f3]/40'
+                    : 'w-4 bg-[#eaecf0]'
               }`}
             />
           ))}
@@ -293,8 +293,8 @@ export function GuidedHoldingSteps({
                   onClick={() => handleSelectPlatform(preset.type)}
                   className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
                     selected
-                      ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
-                      : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
+                      ? 'border-[#6172f3] bg-[#6172f3] text-white paychain-fab-shadow'
+                      : 'border-[#eaecf0] bg-white text-[#101828] hover:border-[#6172f3]/40'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -358,7 +358,7 @@ export function GuidedHoldingSteps({
             <button
               type="button"
               onClick={handleGoStep2}
-              className="inline-flex items-center gap-1 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1 px-6 py-2.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-sm font-semibold cursor-pointer paychain-fab-shadow"
             >
               下一步
               <ChevronRight className="w-4 h-4" />
@@ -402,10 +402,10 @@ export function GuidedHoldingSteps({
                   }}
                   className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
                     active
-                      ? 'border-slate-900 bg-slate-900 text-white'
+                      ? 'border-[#6172f3] bg-[#6172f3] text-white'
                       : isRec
-                        ? 'border-slate-300 bg-white text-slate-800 hover:border-slate-400'
-                        : 'border-slate-200 bg-slate-50/70 text-slate-500 hover:bg-white'
+                        ? 'border-[#6172f3]/30 bg-[#eef4ff]/40 text-[#101828] hover:border-[#6172f3]'
+                        : 'border-[#eaecf0] bg-[#f9fafb] text-[#667085] hover:bg-white'
                   }`}
                 >
                   <div className="text-xs font-semibold flex items-center justify-between">
@@ -612,7 +612,7 @@ export function GuidedHoldingSteps({
                     key={amt}
                     type="button"
                     onClick={() => setAmountInput(String(amt))}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-xs font-medium text-slate-600 tabular-nums cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#eef4ff] hover:bg-[#e0eaff] text-xs font-semibold text-[#6172f3] tabular-nums cursor-pointer"
                   >
                     ¥{amt.toLocaleString('zh-CN')}
                   </button>
@@ -764,7 +764,7 @@ export function GuidedHoldingSteps({
             <button
               type="submit"
               disabled={submitting || computed.shares <= 0}
-              className="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-sm font-semibold disabled:opacity-40 cursor-pointer paychain-fab-shadow"
             >
               {submitLabel}
             </button>

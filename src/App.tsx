@@ -4,7 +4,9 @@ import { computePortfolioSummary } from './domain/valuation';
 import type { Account, AccountPlatformType } from './types/portfolio';
 import { AppShell } from './components/layout/AppShell';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
+import { HoldingFormModal } from './components/holdings/HoldingFormModal';
 import { DashboardPage } from './pages/DashboardPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { HoldingsPage } from './pages/HoldingsPage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -14,13 +16,16 @@ export function App() {
     loading,
     error,
     activeTab,
+    quickAddOpen,
     priceFeed,
     priceSource,
     accounts,
     holdings,
     targets,
     setActiveTab,
+    setQuickAddOpen,
     bootstrap,
+    refreshPrices,
     addAccount,
     deleteAccount,
     upsertHolding,
@@ -32,20 +37,21 @@ export function App() {
     importBackup,
   } = usePortfolioStore();
 
-  const [onboardingActive, setOnboardingActive] = useState<boolean>(false);
-  const [onboardingChecked, setOnboardingChecked] = useState<boolean>(false);
+  const [inOnboarding, setInOnboarding] = useState<boolean>(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(false);
 
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
 
-  // Show clean welcome wizard on first open when there are zero holdings
   useEffect(() => {
-    if (initialized && !onboardingChecked) {
-      setOnboardingActive(holdings.length === 0);
-      setOnboardingChecked(true);
+    if (initialized && holdings.length === 0 && !onboardingDismissed) {
+      setInOnboarding(true);
     }
-  }, [initialized, onboardingChecked, holdings.length]);
+  }, [initialized, holdings.length, onboardingDismissed]);
+
+  const showOnboarding =
+    inOnboarding || (!onboardingDismissed && holdings.length === 0);
 
   const handleEnsureAccount = useCallback(
     async (name: string, platformType: AccountPlatformType): Promise<Account> => {
@@ -66,7 +72,7 @@ export function App() {
 
   if (loading && !initialized) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-xs text-slate-500">
+      <div className="min-h-screen bg-[#f9fafb] flex items-center justify-center text-xs text-[#667085]">
         正在加载一篮子 One Basket...
       </div>
     );
@@ -74,14 +80,14 @@ export function App() {
 
   if (error || !priceFeed || !summary) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full text-center space-y-3">
-          <div className="text-sm font-semibold text-slate-900">数据加载失败</div>
-          <p className="text-xs text-slate-500">{error ?? '未能加载静态行情文件'}</p>
+      <div className="min-h-screen bg-[#f9fafb] flex items-center justify-center p-4">
+        <div className="paychain-card rounded-[20px] p-6 max-w-sm w-full text-center space-y-3">
+          <div className="text-sm font-semibold text-[#101828]">数据加载失败</div>
+          <p className="text-xs text-[#667085]">{error ?? '未能加载静态行情文件'}</p>
           <button
             type="button"
             onClick={() => void bootstrap()}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] cursor-pointer"
           >
             重试
           </button>
@@ -90,7 +96,7 @@ export function App() {
     );
   }
 
-  if (onboardingActive) {
+  if (showOnboarding) {
     return (
       <OnboardingFlow
         accounts={accounts}
@@ -99,7 +105,10 @@ export function App() {
         onSaveHolding={upsertHolding}
         onLoadDemo={loadDemoData}
         onImportBackup={importBackup}
-        onFinish={() => setOnboardingActive(false)}
+        onFinish={() => {
+          setOnboardingDismissed(true);
+          setInOnboarding(false);
+        }}
       />
     );
   }
@@ -112,9 +121,19 @@ export function App() {
           feed={priceFeed}
           priceSource={priceSource}
           hasHoldings={holdings.length > 0}
-          onGoAddHolding={() => setActiveTab('holdings')}
+          onQuickAdd={() => setQuickAddOpen(true)}
+          onGoAnalytics={() => setActiveTab('analytics')}
+          onGoHoldings={() => setActiveTab('holdings')}
           onGoSettings={() => setActiveTab('settings')}
+          onRefreshPrices={() => void refreshPrices()}
           onLoadDemo={() => void loadDemoData()}
+        />
+      )}
+
+      {activeTab === 'analytics' && (
+        <AnalyticsPage
+          summary={summary}
+          onGoSettings={() => setActiveTab('settings')}
         />
       )}
 
@@ -141,7 +160,23 @@ export function App() {
           onExportBackup={exportBackup}
           onImportBackup={importBackup}
           onLoadDemo={loadDemoData}
-          onClearHoldings={clearAllHoldings}
+          onClearHoldings={async () => {
+            await clearAllHoldings();
+            setOnboardingDismissed(false);
+            setInOnboarding(true);
+          }}
+          onOpenOnboarding={() => setInOnboarding(true)}
+        />
+      )}
+
+      {/* Global Quick Add Holding Modal triggered from the Paychain center '+' FAB */}
+      {quickAddOpen && (
+        <HoldingFormModal
+          accounts={accounts}
+          feed={priceFeed}
+          onEnsureAccount={handleEnsureAccount}
+          onClose={() => setQuickAddOpen(false)}
+          onSave={upsertHolding}
         />
       )}
     </AppShell>

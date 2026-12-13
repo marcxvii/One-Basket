@@ -12,6 +12,7 @@ interface BackupPanelProps {
   onImportBackup: (payload: BackupPayload) => Promise<void>;
   onLoadDemo: () => Promise<void>;
   onClearHoldings: () => Promise<void>;
+  onOpenOnboarding: () => void;
 }
 
 export function BackupPanel({
@@ -23,6 +24,7 @@ export function BackupPanel({
   onImportBackup,
   onLoadDemo,
   onClearHoldings,
+  onOpenOnboarding,
 }: BackupPanelProps) {
   const [newAccName, setNewAccName] = useState('');
   const [newAccType, setNewAccType] = useState<AccountPlatformType>('fund_company');
@@ -147,7 +149,7 @@ export function BackupPanel({
           <button
             type="submit"
             disabled={!newAccName.trim()}
-            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] disabled:opacity-40 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             添加平台
@@ -168,7 +170,7 @@ export function BackupPanel({
           <button
             type="button"
             onClick={() => void handleExport()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] cursor-pointer paychain-fab-shadow"
           >
             <Download className="w-3.5 h-3.5" />
             一键导出 JSON 备份
@@ -192,16 +194,25 @@ export function BackupPanel({
         </div>
 
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              void onLoadDemo().then(() => showNotice('ok', '已载入多平台模拟组合数据'));
-            }}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            载入模拟示例持仓
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={onOpenOnboarding}
+              className="inline-flex items-center gap-1.5 text-xs text-slate-700 font-medium hover:text-slate-900 cursor-pointer"
+            >
+              打开欢迎引导页
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void onLoadDemo().then(() => showNotice('ok', '已载入多平台模拟组合数据'));
+              }}
+              className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              载入模拟示例持仓
+            </button>
+          </div>
 
           {holdingsCount > 0 && (
             <button

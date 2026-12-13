@@ -194,7 +194,7 @@ export function CalibrateModal({
               <button
                 type="submit"
                 disabled={saving || preview.shares <= 0}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] disabled:opacity-40 cursor-pointer paychain-fab-shadow"
               >
                 确认覆盖校准
               </button>

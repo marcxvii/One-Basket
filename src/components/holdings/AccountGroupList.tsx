@@ -44,16 +44,18 @@ export function AccountGroupList({
         return (
           <div
             key={group.account.id}
-            className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden"
+            className="paychain-card rounded-[16px] overflow-hidden"
           >
             {/* Account Header */}
-            <div className="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <Building2 className="w-4 h-4 text-slate-500 shrink-0" />
-                <span className="font-semibold text-sm text-slate-900 truncate">
+            <div className="px-5 py-3.5 bg-[#fcfcfd] border-b border-[#f2f4f7] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <span className="font-semibold text-sm text-[#101828] truncate">
                   {group.account.name}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[#667085]">
                   {group.holdings.length} 项
                 </span>
               </div>
@@ -146,7 +148,7 @@ export function AccountGroupList({
                             type="button"
                             onClick={() => onCalibrate(val)}
                             title="一键校准份额或总金额"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#eef4ff] hover:bg-[#e0eaff] text-[#6172f3] text-xs font-semibold transition-colors cursor-pointer"
                           >
                             <Crosshair className="w-3.5 h-3.5" />
                             <span>校准</span>
