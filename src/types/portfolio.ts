@@ -64,7 +64,7 @@ export interface AssetSnapshot {
   dailyPnlCny: number;
 }
 
-export type DcaFrequency = 'workdays' | 'daily' | 'weekly';
+export type DcaFrequency = 'workdays' | 'daily' | 'weekly' | 'monthly';
 
 /** Recurring DCA plan (e.g. ¥120 every workday into Nanfang S&P 500, deducted from cash holding) */
 export interface DcaPlan {
@@ -76,6 +76,8 @@ export interface DcaPlan {
   frequency: DcaFrequency;
   /** 1 (Mon) - 7 (Sun), used when frequency === 'weekly' */
   weekday?: number;
+  /** 1 - 31, used when frequency === 'monthly' (clamped to month's last day for short months) */
+  dayOfMonth?: number;
   /** YYYY-MM-DD inclusive start date */
   startDate: string;
   /** YYYY-MM-DD last date executed */

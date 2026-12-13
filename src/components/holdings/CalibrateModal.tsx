@@ -154,7 +154,7 @@ export function CalibrateModal({
                 mode === 'shares' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
               }`}
             >
-              按真实最新份额
+              填最新份额
             </button>
             <button
               type="button"
@@ -163,7 +163,7 @@ export function CalibrateModal({
                 mode === 'amount' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
               }`}
             >
-              按真实总金额 (CNY)
+              填最新总金额
             </button>
           </div>
 
@@ -202,7 +202,7 @@ export function CalibrateModal({
           {holding.kind === 'otc_fund' && (
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
-                最新真实单位净值（同时重置指数与汇率锚点，消除历史跟踪误差）
+                最新基金净值（填了之后估值更准）
               </label>
               <input
                 type="number"
@@ -252,7 +252,7 @@ export function CalibrateModal({
                 disabled={saving || preview.shares <= 0}
                 className="px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] disabled:opacity-40 cursor-pointer paychain-fab-shadow"
               >
-                确认覆盖校准
+                保存更新
               </button>
             </div>
           </div>

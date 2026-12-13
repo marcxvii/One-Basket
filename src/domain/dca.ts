@@ -26,6 +26,13 @@ function getIsoWeekday(dateStr: string): number {
   return day === 0 ? 7 : day;
 }
 
+function isMonthlyMatch(dateStr: string, targetDay: number): boolean {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const lastDayOfMonth = new Date(y, m, 0).getDate();
+  const effectiveDay = Math.min(Math.max(1, targetDay), lastDayOfMonth);
+  return d === effectiveDay;
+}
+
 export function getDueExecutionDates(
   plan: DcaPlan,
   todayStr: string,
@@ -51,7 +58,9 @@ export function getDueExecutionDates(
         ? true
         : plan.frequency === 'workdays'
           ? weekday >= 1 && weekday <= 5
-          : weekday === (plan.weekday ?? 4);
+          : plan.frequency === 'monthly'
+            ? isMonthlyMatch(cursor, plan.dayOfMonth ?? 10)
+            : weekday === (plan.weekday ?? 4);
 
     if (matches && !alreadyExecutedDates.has(cursor)) {
       dates.push(cursor);

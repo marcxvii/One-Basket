@@ -134,4 +134,25 @@ describe('DCA local catch-up engine', () => {
     expect(summary.cumulativeOnDate('2026-12-10')).toBe(120);
     expect(summary.cumulativeOnDate('2026-12-11')).toBe(240);
   });
+
+  it('supports monthly DCA plans and clamps 31st to end-of-month in short months', () => {
+    const plan: DcaPlan = {
+      id: 'dca_monthly',
+      targetHoldingId: 'h_spx',
+      amountCny: 2000,
+      frequency: 'monthly',
+      dayOfMonth: 31,
+      startDate: '2026-01-01',
+      enabled: true,
+      createdAt: '2026-01-01T00:00:00Z',
+    };
+
+    const dates = getDueExecutionDates(plan, '2026-04-30', new Set());
+    expect(dates).toEqual([
+      '2026-01-31',
+      '2026-02-28',
+      '2026-03-31',
+      '2026-04-30',
+    ]);
+  });
 });

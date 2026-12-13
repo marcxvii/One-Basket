@@ -40,10 +40,12 @@ const WEEKDAY_LABELS = [
 ];
 
 const QUICK_DCA_AMOUNTS = [100, 120, 200, 500];
+const QUICK_MONTH_DAYS = [1, 5, 10, 15, 20, 25];
 
 export function formatDcaFrequency(plan: DcaPlan): string {
   if (plan.frequency === 'workdays') return '每工作日';
   if (plan.frequency === 'daily') return '每天';
+  if (plan.frequency === 'monthly') return `每月${plan.dayOfMonth ?? 10}日`;
   const wd = WEEKDAY_LABELS.find((w) => w.value === (plan.weekday ?? 4))?.label ?? '周四';
   return `每${wd}`;
 }
@@ -86,6 +88,7 @@ export function DcaPlanModal({
   const [amountInput, setAmountInput] = useState<string>('120');
   const [frequency, setFrequency] = useState<DcaFrequency>('workdays');
   const [weekday, setWeekday] = useState<number>(4);
+  const [dayOfMonth, setDayOfMonth] = useState<number>(10);
   const [startDate, setStartDate] = useState<string>(() => formatLocalDate());
   const [saving, setSaving] = useState(false);
 
@@ -108,6 +111,7 @@ export function DcaPlanModal({
         amountCny: Number(amountCny.toFixed(2)),
         frequency,
         weekday: frequency === 'weekly' ? weekday : undefined,
+        dayOfMonth: frequency === 'monthly' ? dayOfMonth : undefined,
         startDate: startDate || formatLocalDate(),
         enabled: true,
         createdAt: new Date().toISOString(),
@@ -304,6 +308,7 @@ export function DcaPlanModal({
                           <option value="workdays">每个工作日（周一至五）</option>
                           <option value="daily">每天（含周末）</option>
                           <option value="weekly">每周固定一天</option>
+                          <option value="monthly">每月固定一天</option>
                         </select>
                       </div>
                     </div>
@@ -341,6 +346,43 @@ export function DcaPlanModal({
                             {w.label}
                           </button>
                         ))}
+                      </div>
+                    )}
+
+                    {frequency === 'monthly' && (
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                          {QUICK_MONTH_DAYS.map((d) => (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => setDayOfMonth(d)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium tabular-nums cursor-pointer ${
+                                dayOfMonth === d
+                                  ? 'bg-[#6172f3] text-white'
+                                  : 'bg-white border border-slate-200 text-[#475467]'
+                              }`}
+                            >
+                              {d}号
+                            </button>
+                          ))}
+                          <div className="inline-flex items-center gap-1 text-[11px] text-[#667085] ml-auto">
+                            <span>自定义</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={31}
+                              value={dayOfMonth}
+                              onChange={(e) =>
+                                setDayOfMonth(
+                                  Math.min(31, Math.max(1, Number(e.target.value) || 1))
+                                )
+                              }
+                              className="w-12 h-7 px-2 rounded-lg border border-slate-200 bg-white text-center font-semibold text-[#101828] tabular-nums"
+                            />
+                            <span>号</span>
+                          </div>
+                        </div>
                       </div>
                     )}
 

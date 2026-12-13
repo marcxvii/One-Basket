@@ -9,13 +9,21 @@ import {
   Search,
 } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
-import type { Account, AccountPlatformType, Holding } from '../../types/portfolio';
+import type {
+  Account,
+  AccountPlatformType,
+  DcaFrequency,
+  DcaPlan,
+  Holding,
+} from '../../types/portfolio';
 import {
   PLATFORM_PRESETS,
   PRODUCT_CHOICE_META,
   type ProductChoice,
 } from '../../constants/platforms';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
+import { formatLocalDate } from '../../domain/dca';
+import { usePortfolioStore } from '../../store/usePortfolioStore';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
 
 interface GuidedHoldingStepsProps {
@@ -30,6 +38,15 @@ interface GuidedHoldingStepsProps {
 
 const ALL_PRODUCT_CHOICES: ProductChoice[] = ['otc_fund', 'cn_etf', 'us_etf', 'cash'];
 const QUICK_AMOUNTS = [5000, 10000, 30000, 50000];
+const QUICK_DCA_AMOUNTS = [100, 120, 200, 500];
+const QUICK_MONTH_DAYS = [1, 5, 10, 15, 20, 25];
+const WEEKDAY_LABELS = [
+  { value: 1, label: '周一' },
+  { value: 2, label: '周二' },
+  { value: 3, label: '周三' },
+  { value: 4, label: '周四' },
+  { value: 5, label: '周五' },
+];
 
 export function GuidedHoldingSteps({
   accounts,
@@ -66,6 +83,22 @@ export function GuidedHoldingSteps({
   const [ocrLoading, setOcrLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const ocrFileRef = useRef<HTMLInputElement>(null);
+
+  // Integrated Auto-DCA mode in Step 3
+  const existingHoldings = usePortfolioStore((s) => s.holdings);
+  const saveDcaPlan = usePortfolioStore((s) => s.saveDcaPlan);
+  const cashHoldings = useMemo(
+    () => existingHoldings.filter((h) => h.kind === 'cash'),
+    [existingHoldings]
+  );
+  const [entryMode, setEntryMode] = useState<'single' | 'dca'>('single');
+  const [dcaAmountInput, setDcaAmountInput] = useState<string>('120');
+  const [dcaFrequency, setDcaFrequency] = useState<DcaFrequency>('workdays');
+  const [dcaWeekday, setDcaWeekday] = useState<number>(4);
+  const [dcaDayOfMonth, setDcaDayOfMonth] = useState<number>(10);
+  const [dcaSourceCashId, setDcaSourceCashId] = useState<string>(
+    () => existingHoldings.find((h) => h.kind === 'cash')?.id ?? ''
+  );
 
   const handleOcrStep3File = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -175,6 +208,7 @@ export function GuidedHoldingSteps({
 
   const handlePickCash = () => {
     setProductChoice('cash');
+    setEntryMode('single');
     setCustomName(currentPreset.cashDefaultName);
     setStep(3);
   };
@@ -217,9 +251,15 @@ export function GuidedHoldingSteps({
     }
   }, [productChoice, selectedAsset, anchorNavInput, feed, inputMode, amountInput, sharesInput]);
 
+  const isDcaEnabled = entryMode === 'dca' && productChoice !== 'cash';
+  const dcaAmountNum = Math.max(0, Number(dcaAmountInput) || 0);
+  const canSubmit = isDcaEnabled
+    ? dcaAmountNum > 0
+    : computed.shares > 0;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (computed.shares <= 0) return;
+    if (!canSubmit) return;
 
     setSubmitting(true);
     try {
@@ -273,6 +313,23 @@ export function GuidedHoldingSteps({
       }
 
       await onSaveHolding(holding);
+
+      if (isDcaEnabled && dcaAmountNum > 0) {
+        const plan: DcaPlan = {
+          id: generateId('dca'),
+          targetHoldingId: holding.id,
+          sourceCashHoldingId: dcaSourceCashId || undefined,
+          amountCny: Number(dcaAmountNum.toFixed(2)),
+          frequency: dcaFrequency,
+          weekday: dcaFrequency === 'weekly' ? dcaWeekday : undefined,
+          dayOfMonth: dcaFrequency === 'monthly' ? dcaDayOfMonth : undefined,
+          startDate: formatLocalDate(),
+          enabled: true,
+          createdAt: now,
+        };
+        await saveDcaPlan(plan);
+      }
+
       // Reset amount for quick continuous entry
       setAmountInput('');
       setSharesInput('');
@@ -631,11 +688,169 @@ export function GuidedHoldingSteps({
             </div>
           )}
 
+          {/* Entry Mode Switch: Single Holding vs Auto DCA (hidden for cash) */}
+          {productChoice !== 'cash' && (
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#f2f4f7] rounded-xl text-xs">
+              <button
+                type="button"
+                onClick={() => setEntryMode('single')}
+                className={`py-2 rounded-lg font-medium transition-colors cursor-pointer ${
+                  entryMode === 'single'
+                    ? 'bg-white text-[#101828] shadow-xs'
+                    : 'text-[#667085]'
+                }`}
+              >
+                已有持仓 / 单笔买入
+              </button>
+              <button
+                type="button"
+                onClick={() => setEntryMode('dca')}
+                className={`py-2 rounded-lg font-medium transition-colors cursor-pointer ${
+                  entryMode === 'dca'
+                    ? 'bg-white text-[#6172f3] shadow-xs font-semibold'
+                    : 'text-[#667085]'
+                }`}
+              >
+                开启自动定投
+              </button>
+            </div>
+          )}
+
+          {/* Auto-DCA Settings Panel when DCA mode is selected */}
+          {isDcaEnabled && (
+            <div className="rounded-2xl bg-[#eef4ff]/60 border border-[#6172f3]/20 p-4 space-y-3">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] text-[#475467] font-medium mb-1">
+                    每次定投金额（元）
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    min="1"
+                    autoFocus
+                    value={dcaAmountInput}
+                    onChange={(e) => setDcaAmountInput(e.target.value)}
+                    placeholder="如 120"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-base font-semibold text-[#101828] tabular-nums"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#475467] font-medium mb-1">
+                    定投频率
+                  </label>
+                  <select
+                    value={dcaFrequency}
+                    onChange={(e) => setDcaFrequency(e.target.value as DcaFrequency)}
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium"
+                  >
+                    <option value="workdays">每个工作日（周一至五）</option>
+                    <option value="daily">每天（含周末）</option>
+                    <option value="weekly">每周固定一天</option>
+                    <option value="monthly">每月固定一天</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_DCA_AMOUNTS.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setDcaAmountInput(String(amt))}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold tabular-nums cursor-pointer ${
+                      Number(dcaAmountInput) === amt
+                        ? 'bg-[#6172f3] text-white'
+                        : 'bg-white border border-slate-200 text-[#475467]'
+                    }`}
+                  >
+                    ¥{amt}
+                  </button>
+                ))}
+              </div>
+
+              {dcaFrequency === 'weekly' && (
+                <div className="flex gap-1.5">
+                  {WEEKDAY_LABELS.map((w) => (
+                    <button
+                      key={w.value}
+                      type="button"
+                      onClick={() => setDcaWeekday(w.value)}
+                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer ${
+                        dcaWeekday === w.value
+                          ? 'bg-[#6172f3] text-white'
+                          : 'bg-white border border-slate-200 text-[#475467]'
+                      }`}
+                    >
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {dcaFrequency === 'monthly' && (
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  {QUICK_MONTH_DAYS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDcaDayOfMonth(d)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium tabular-nums cursor-pointer ${
+                        dcaDayOfMonth === d
+                          ? 'bg-[#6172f3] text-white'
+                          : 'bg-white border border-slate-200 text-[#475467]'
+                      }`}
+                    >
+                      {d}号
+                    </button>
+                  ))}
+                  <div className="inline-flex items-center gap-1 text-[11px] text-[#667085] ml-auto">
+                    <input
+                      type="number"
+                      min={1}
+                      max={31}
+                      value={dcaDayOfMonth}
+                      onChange={(e) =>
+                        setDcaDayOfMonth(
+                          Math.min(31, Math.max(1, Number(e.target.value) || 1))
+                        )
+                      }
+                      className="w-12 h-7 px-2 rounded-lg border border-slate-200 bg-white text-center font-semibold text-[#101828] tabular-nums"
+                    />
+                    <span>号</span>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] text-[#475467] font-medium mb-1">
+                  自动扣款现金（扣完自动减少现金余额）
+                </label>
+                <select
+                  value={dcaSourceCashId}
+                  onChange={(e) => setDcaSourceCashId(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs"
+                >
+                  <option value="">不扣现金（仅增加这笔基金）</option>
+                  {cashHoldings.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      从「{c.name}」自动扣款
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
           {/* Big Mobile-friendly Amount Input */}
           {inputMode === 'amount' ? (
             <div className="space-y-2.5">
               <label className="block text-xs font-medium text-slate-600">
-                当前持有金额（人民币元）
+                {isDcaEnabled
+                  ? '目前已经买过多少钱？（刚开始定投可留空）'
+                  : '当前持有金额（元）'}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl font-semibold text-slate-400">
@@ -646,27 +861,29 @@ export function GuidedHoldingSteps({
                   inputMode="decimal"
                   step="any"
                   min="0"
-                  autoFocus
+                  autoFocus={!isDcaEnabled}
                   value={amountInput}
                   onChange={(e) => setAmountInput(e.target.value)}
-                  placeholder="例如 20000"
+                  placeholder={isDcaEnabled ? '0（今天刚开始定投）' : '例如 20000'}
                   className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-slate-300 text-2xl font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900"
-                  required
+                  required={!isDcaEnabled}
                 />
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_AMOUNTS.map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setAmountInput(String(amt))}
-                    className="px-3 py-1.5 rounded-xl bg-[#eef4ff] hover:bg-[#e0eaff] text-xs font-semibold text-[#6172f3] tabular-nums cursor-pointer"
-                  >
-                    ¥{amt.toLocaleString('zh-CN')}
-                  </button>
-                ))}
-              </div>
+              {!isDcaEnabled && (
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setAmountInput(String(amt))}
+                      className="px-3 py-1.5 rounded-xl bg-[#eef4ff] hover:bg-[#e0eaff] text-xs font-semibold text-[#6172f3] tabular-nums cursor-pointer"
+                    >
+                      ¥{amt.toLocaleString('zh-CN')}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
@@ -683,17 +900,23 @@ export function GuidedHoldingSteps({
                 onChange={(e) => setSharesInput(e.target.value)}
                 placeholder="输入准确持有份额"
                 className="w-full px-4 py-3 rounded-2xl border border-slate-300 text-xl font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900/15"
-                required
+                required={!isDcaEnabled}
               />
             </div>
           )}
 
-          {/* Auto-anchored Shares Summary */}
+          {/* Friendly Plain-Language Summary */}
           <div className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3.5 py-2.5 tabular-nums text-slate-600">
-            <span>自动锚定份额：{formatNumber(computed.shares, 4)} 份</span>
-            <span>
-              估值 <strong className="text-slate-900">{formatCny(computed.valueCny)}</strong>
-            </span>
+            {isDcaEnabled && computed.valueCny === 0 ? (
+              <span>保存后即按计划自动定投入账</span>
+            ) : (
+              <>
+                <span>约 {formatNumber(computed.shares, 2)} 份</span>
+                <span>
+                  当前金额 <strong className="text-slate-900">{formatCny(computed.valueCny)}</strong>
+                </span>
+              </>
+            )}
           </div>
 
           {/* Collapsible Advanced Options */}
@@ -708,7 +931,7 @@ export function GuidedHoldingSteps({
               ) : (
                 <ChevronDown className="w-3.5 h-3.5" />
               )}
-              <span>更多设置（自定义名称 / 按精确份额或净值录入）</span>
+              <span>改名称或手动填准确份额 / 净值</span>
             </button>
 
             {showAdvanced && (
@@ -812,10 +1035,10 @@ export function GuidedHoldingSteps({
 
             <button
               type="submit"
-              disabled={submitting || computed.shares <= 0}
+              disabled={submitting || !canSubmit}
               className="px-6 py-2.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-sm font-semibold disabled:opacity-40 cursor-pointer paychain-fab-shadow"
             >
-              {submitLabel}
+              {isDcaEnabled ? '保存并开启定投' : submitLabel}
             </button>
           </div>
         </form>
