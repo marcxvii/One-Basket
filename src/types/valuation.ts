@@ -1,0 +1,54 @@
+import type { BenchmarkId } from './market';
+import type { Account, Holding } from './portfolio';
+
+export interface HoldingValuation {
+  holding: Holding;
+  unitPrice: number;
+  prevUnitPrice: number;
+  fxRate: number;
+  marketValueCny: number;
+  dailyPnlCny: number;
+  dailyChangePercent: number;
+  priceAsOf?: string;
+}
+
+export interface AccountSummary {
+  account: Account;
+  holdings: HoldingValuation[];
+  totalValueCny: number;
+  dailyPnlCny: number;
+  dailyChangePercent: number;
+}
+
+export interface AllocationDeviation {
+  benchmarkId: BenchmarkId;
+  name: string;
+  color: string;
+  currentValueCny: number;
+  currentPercent: number;
+  targetPercent: number;
+  deviationPercent: number;
+}
+
+export interface RebalanceItem {
+  benchmarkId: BenchmarkId;
+  name: string;
+  color: string;
+  currentValueCny: number;
+  currentPercent: number;
+  targetPercent: number;
+  deficitCny: number;
+  suggestedBuyCny: number;
+  postBuyValueCny: number;
+  postBuyPercent: number;
+  postDeviationPercent: number;
+}
+
+export interface PortfolioSummary {
+  totalValueCny: number;
+  dailyPnlCny: number;
+  dailyChangePercent: number;
+  byAccount: AccountSummary[];
+  allocations: AllocationDeviation[];
+  holdingValuations: HoldingValuation[];
+}

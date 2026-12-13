@@ -1,0 +1,184 @@
+import { create } from 'zustand';
+import type { PriceFeed } from '../types/market';
+import type {
+  Account,
+  AccountPlatformType,
+  BackupPayload,
+  Holding,
+  TargetAllocation,
+} from '../types/portfolio';
+import { storageService } from '../services/storage';
+import { loadPriceFeed } from '../services/market/priceService';
+import { createDemoHoldings } from '../domain/demoData';
+import { generateId } from '../utils/format';
+
+export type ActiveTab = 'dashboard' | 'holdings' | 'settings';
+
+interface PortfolioState {
+  initialized: boolean;
+  loading: boolean;
+  error: string | null;
+  activeTab: ActiveTab;
+
+  priceFeed: PriceFeed | null;
+  priceSource: 'network' | 'cache' | null;
+
+  accounts: Account[];
+  holdings: Holding[];
+  targets: TargetAllocation[];
+
+  setActiveTab: (tab: ActiveTab) => void;
+  bootstrap: () => Promise<void>;
+  refreshPrices: () => Promise<void>;
+
+  addAccount: (name: string, platformType: AccountPlatformType) => Promise<Account>;
+  renameAccount: (id: string, name: string, platformType: AccountPlatformType) => Promise<void>;
+  deleteAccount: (id: string) => Promise<void>;
+
+  upsertHolding: (holding: Holding) => Promise<void>;
+  deleteHolding: (id: string) => Promise<void>;
+  loadDemoData: () => Promise<void>;
+  clearAllHoldings: () => Promise<void>;
+
+  saveTargets: (targets: TargetAllocation[]) => Promise<void>;
+  exportBackup: () => Promise<BackupPayload>;
+  importBackup: (payload: BackupPayload) => Promise<void>;
+}
+
+export const usePortfolioStore = create<PortfolioState>((set, get) => ({
+  initialized: false,
+  loading: true,
+  error: null,
+  activeTab: 'dashboard',
+
+  priceFeed: null,
+  priceSource: null,
+
+  accounts: [],
+  holdings: [],
+  targets: [],
+
+  setActiveTab: (tab) => set({ activeTab: tab }),
+
+  bootstrap: async () => {
+    set({ loading: true, error: null });
+    try {
+      const [snapshot, priceRes] = await Promise.all([
+        storageService.loadAll(),
+        loadPriceFeed(),
+      ]);
+      set({
+        initialized: true,
+        loading: false,
+        accounts: snapshot.accounts,
+        holdings: snapshot.holdings,
+        targets: snapshot.targets,
+        priceFeed: priceRes.feed,
+        priceSource: priceRes.source,
+      });
+    } catch (err) {
+      set({
+        loading: false,
+        error: err instanceof Error ? err.message : '初始化失败',
+      });
+    }
+  },
+
+  refreshPrices: async () => {
+    try {
+      const priceRes = await loadPriceFeed();
+      set({ priceFeed: priceRes.feed, priceSource: priceRes.source, error: null });
+    } catch (err) {
+      set({ error: err instanceof Error ? err.message : '行情刷新失败' });
+    }
+  },
+
+  addAccount: async (name, platformType) => {
+    const accounts = get().accounts;
+    const maxSort = accounts.reduce((m, a) => Math.max(m, a.sortOrder), 0);
+    const next: Account = {
+      id: generateId('acc'),
+      name: name.trim(),
+      platformType,
+      sortOrder: maxSort + 1,
+      createdAt: new Date().toISOString(),
+    };
+    await storageService.upsertAccount(next);
+    set({ accounts: [...accounts, next] });
+    return next;
+  },
+
+  renameAccount: async (id, name, platformType) => {
+    const accounts = get().accounts;
+    const target = accounts.find((a) => a.id === id);
+    if (!target) return;
+    const updated: Account = { ...target, name: name.trim(), platformType };
+    await storageService.upsertAccount(updated);
+    set({ accounts: accounts.map((a) => (a.id === id ? updated : a)) });
+  },
+
+  deleteAccount: async (id) => {
+    await storageService.deleteAccount(id);
+    set({
+      accounts: get().accounts.filter((a) => a.id !== id),
+      holdings: get().holdings.filter((h) => h.accountId !== id),
+    });
+  },
+
+  upsertHolding: async (holding) => {
+    const normalized: Holding = {
+      ...holding,
+      updatedAt: new Date().toISOString(),
+    };
+    await storageService.upsertHolding(normalized);
+    const existing = get().holdings;
+    const exists = existing.some((h) => h.id === normalized.id);
+    set({
+      holdings: exists
+        ? existing.map((h) => (h.id === normalized.id ? normalized : h))
+        : [...existing, normalized],
+    });
+  },
+
+  deleteHolding: async (id) => {
+    await storageService.deleteHolding(id);
+    set({ holdings: get().holdings.filter((h) => h.id !== id) });
+  },
+
+  loadDemoData: async () => {
+    const feed = get().priceFeed;
+    if (!feed) return;
+    const demo = createDemoHoldings(feed);
+    await storageService.loadDemoHoldings(demo);
+    const snapshot = await storageService.loadAll();
+    set({
+      accounts: snapshot.accounts,
+      holdings: snapshot.holdings,
+      targets: snapshot.targets,
+    });
+  },
+
+  clearAllHoldings: async () => {
+    await storageService.clearAllHoldings();
+    set({ holdings: [] });
+  },
+
+  saveTargets: async (targets) => {
+    await storageService.saveTargets(targets);
+    set({ targets });
+  },
+
+  exportBackup: async () => {
+    return storageService.exportBackup();
+  },
+
+  importBackup: async (payload) => {
+    await storageService.importBackup(payload);
+    const snapshot = await storageService.loadAll();
+    set({
+      accounts: snapshot.accounts,
+      holdings: snapshot.holdings,
+      targets: snapshot.targets,
+    });
+  },
+}));

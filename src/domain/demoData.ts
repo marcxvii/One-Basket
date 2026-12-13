@@ -1,0 +1,122 @@
+import type { PriceFeed } from '../types/market';
+import type { Holding } from '../types/portfolio';
+import { buildOtcAnchor } from './valuation';
+
+/**
+ * Generates realistic multi-platform sample holdings so first-time users can
+ * immediately experience the dashboard, deviation chart, calibration, and rebalance tool.
+ */
+export function createDemoHoldings(feed: PriceFeed): Holding[] {
+  const now = new Date().toISOString();
+
+  return [
+    {
+      id: 'demo_us_voo',
+      accountId: 'acc_us_broker',
+      kind: 'etf',
+      name: 'Vanguard 标普500 ETF',
+      code: 'VOO',
+      assetId: 'ETF_US_VOO',
+      benchmarkId: 'SPX',
+      shares: 12.5,
+      currency: 'USD',
+      note: '美股长持核心仓位',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_us_qqqm',
+      accountId: 'acc_us_broker',
+      kind: 'etf',
+      name: 'Invesco 纳指100 ETF (QQQM)',
+      code: 'QQQM',
+      assetId: 'ETF_US_QQQM',
+      benchmarkId: 'NDX',
+      shares: 24,
+      currency: 'USD',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_cn_159509',
+      accountId: 'acc_cn_broker',
+      kind: 'etf',
+      name: '景顺纳指科技ETF',
+      code: '159509',
+      assetId: 'ETF_CN_159509',
+      benchmarkId: 'NDXT',
+      shares: 12000,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_cn_510300',
+      accountId: 'acc_cn_broker',
+      kind: 'etf',
+      name: '华泰柏瑞沪深300ETF',
+      code: '510300',
+      assetId: 'ETF_CN_510300',
+      benchmarkId: 'CSI300',
+      shares: 5000,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_cn_513130',
+      accountId: 'acc_cn_broker',
+      kind: 'etf',
+      name: '华泰柏瑞恒生科技ETF',
+      code: '513130',
+      assetId: 'ETF_CN_513130',
+      benchmarkId: 'HSTECH',
+      shares: 28000,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_cn_518880',
+      accountId: 'acc_cn_broker',
+      kind: 'etf',
+      name: '华安黄金ETF',
+      code: '518880',
+      assetId: 'ETF_CN_518880',
+      benchmarkId: 'GOLD',
+      shares: 3200,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_otc_n225',
+      accountId: 'acc_alipay',
+      kind: 'otc_fund',
+      name: '摩根日本精选 / 日经225联接',
+      code: '007280',
+      benchmarkId: 'N225',
+      otcAnchor: buildOtcAnchor(feed, 'N225', true, 1.482),
+      shares: 8500,
+      currency: 'CNY',
+      note: '场外定投，映射日经225+日元汇率',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_otc_csi500',
+      accountId: 'acc_alipay',
+      kind: 'otc_fund',
+      name: '南方中证500ETF联接C',
+      code: '004348',
+      benchmarkId: 'CSI500',
+      otcAnchor: buildOtcAnchor(feed, 'CSI500', false, 1.625),
+      shares: 5200,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+    {
+      id: 'demo_cash_yeb',
+      accountId: 'acc_alipay',
+      kind: 'cash',
+      name: '余额宝 / 货币基金',
+      benchmarkId: 'CASH',
+      shares: 15000,
+      currency: 'CNY',
+      updatedAt: now,
+    },
+  ];
+}

@@ -1,0 +1,182 @@
+import { Crosshair, Pencil, Trash2, Building2 } from 'lucide-react';
+import type { PriceFeed } from '../../types/market';
+import type { AccountSummary, HoldingValuation } from '../../types/valuation';
+import {
+  formatCny,
+  formatNumber,
+  formatSignedCny,
+  formatSignedPercent,
+} from '../../utils/format';
+
+interface AccountGroupListProps {
+  accountSummaries: AccountSummary[];
+  feed: PriceFeed;
+  onCalibrate: (val: HoldingValuation) => void;
+  onEdit: (val: HoldingValuation) => void;
+  onDelete: (id: string, name: string) => void;
+}
+
+export function AccountGroupList({
+  accountSummaries,
+  feed,
+  onCalibrate,
+  onEdit,
+  onDelete,
+}: AccountGroupListProps) {
+  if (accountSummaries.length === 0) {
+    return (
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center text-xs text-slate-400">
+        当前筛选条件下暂无平台或持仓记录
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {accountSummaries.map((group) => {
+        const pnlColor =
+          group.dailyPnlCny > 0
+            ? 'text-rose-600'
+            : group.dailyPnlCny < 0
+              ? 'text-emerald-600'
+              : 'text-slate-400';
+
+        return (
+          <div
+            key={group.account.id}
+            className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden"
+          >
+            {/* Account Header */}
+            <div className="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Building2 className="w-4 h-4 text-slate-500 shrink-0" />
+                <span className="font-semibold text-sm text-slate-900 truncate">
+                  {group.account.name}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {group.holdings.length} 项
+                </span>
+              </div>
+              <div className="text-right tabular-nums shrink-0">
+                <div className="text-sm font-semibold text-slate-900">
+                  {formatCny(group.totalValueCny)}
+                </div>
+                <div className={`text-[11px] ${pnlColor}`}>
+                  今日 {formatSignedCny(group.dailyPnlCny)} ({formatSignedPercent(group.dailyChangePercent)})
+                </div>
+              </div>
+            </div>
+
+            {/* Holdings List */}
+            {group.holdings.length === 0 ? (
+              <div className="px-5 py-5 text-xs text-slate-400">
+                该平台下暂无持仓，点击右上角「添加持仓」录入。
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {group.holdings.map((val) => {
+                  const { holding } = val;
+                  const benchmarkMeta = feed.benchmarks[holding.benchmarkId];
+                  const itemPnlColor =
+                    val.dailyPnlCny > 0
+                      ? 'text-rose-600'
+                      : val.dailyPnlCny < 0
+                        ? 'text-emerald-600'
+                        : 'text-slate-400';
+
+                  const kindBadge =
+                    holding.kind === 'etf'
+                      ? holding.currency === 'USD'
+                        ? '美股 ETF'
+                        : 'A股 ETF'
+                      : holding.kind === 'otc_fund'
+                        ? `场外 · 映射${benchmarkMeta?.name ?? holding.benchmarkId}`
+                        : '现金 / 货基';
+
+                  return (
+                    <div
+                      key={holding.id}
+                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: benchmarkMeta?.color ?? '#64748b' }}
+                          />
+                          <span className="text-sm font-medium text-slate-900 truncate">
+                            {holding.name}
+                          </span>
+                          {holding.code && (
+                            <span className="text-[11px] font-mono text-slate-400">
+                              {holding.code}
+                            </span>
+                          )}
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                            {kindBadge}
+                          </span>
+                        </div>
+
+                        <div className="text-xs text-slate-500 tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                          <span>份额 {formatNumber(holding.shares, 4)}</span>
+                          <span>
+                            单价 {holding.currency === 'USD' ? '$' : '¥'}
+                            {formatNumber(val.unitPrice, 4)}
+                          </span>
+                          {holding.kind === 'otc_fund' && holding.otcAnchor?.fxAffected && (
+                            <span className="text-[11px] text-slate-400">
+                              含{holding.otcAnchor.fxPair}汇率
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <div className="text-left sm:text-right tabular-nums">
+                          <div className="text-sm font-semibold text-slate-900">
+                            {formatCny(val.marketValueCny)}
+                          </div>
+                          <div className={`text-[11px] ${itemPnlColor}`}>
+                            {formatSignedCny(val.dailyPnlCny)} ({formatSignedPercent(val.dailyChangePercent)})
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onCalibrate(val)}
+                            title="一键校准份额或总金额"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
+                          >
+                            <Crosshair className="w-3.5 h-3.5" />
+                            <span>校准</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onEdit(val)}
+                            title="编辑"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDelete(holding.id, holding.name)}
+                            title="删除"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,39 @@
+name: Update Market Prices
+
+on:
+  schedule:
+    # Monday-Friday 08:00 UTC (16:00 CST, after CN/HK/JP market close)
+    - cron: '0 8 * * 1-5'
+    # Monday-Friday 21:30 UTC (05:30 CST next day, after US market close)
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch latest closing prices
+        run: node scripts/fetch-prices.mjs
+
+      - name: Commit updated public/prices.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet public/prices.json; then
+            echo "No price changes detected."
+            exit 0
+          fi
+          git add public/prices.json
+          git commit -m "chore(prices): update closing market prices"
+          git push
