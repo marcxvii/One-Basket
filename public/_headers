@@ -10,3 +10,6 @@
 
 /icons/*
   Cache-Control: public, max-age=604800
+
+# Deployed automatically via GitHub Actions to Cloudflare Pages
+
