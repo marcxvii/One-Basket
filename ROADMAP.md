@@ -44,8 +44,8 @@
 
 > 以下均按个人长期使用价值排序，坚持不堆砌复杂功能、不引入云端账号。
 
-- [ ] **Android 正式签名 Release APK**：
-  - 生成自持 Keystore 存入 GitHub Secrets，构建更小体积的正式签名 `release.apk`，保证后续版本覆盖安装不丢本机数据。
+- [x] **Android 正式签名 Release APK**：
+  - 已生成 25 年期 PKCS12 固定签名证书写入 GitHub Secrets，并在 `android/app/build.gradle` 与 `release-android-apk.yml` 配置 `assembleRelease` 正式签名发包（`v0.2.1` 起支持直接覆盖升级不丢本机数据）。
 - [ ] **自定义自选 ETF / 标的扩展**：
   - 允许在抓取配置或本地添加少量自选 ETF 代码（如红利低波、美债、半导体等），轻量扩展内置标的池。
 - [ ] **Android 原生离线 OCR（ML Kit）升级**：

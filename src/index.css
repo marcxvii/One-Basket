@@ -124,12 +124,18 @@ html.dark .paychain-card {
 
 /* Surface & page backgrounds */
 html.dark .bg-\[\#f9fafb\],
-html.dark .bg-slate-50 {
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/70 {
   background-color: #0b0f1a;
 }
 
 html.dark .bg-white {
   background-color: #151b2b;
+}
+
+html.dark .bg-\[\#fcfcfd\] {
+  background-color: #192133;
 }
 
 html.dark .bg-\[\#f2f4f7\],
@@ -140,9 +146,26 @@ html.dark .bg-\[\#f8f9fc\] {
 
 html.dark .bg-\[\#eef4ff\],
 html.dark .bg-\[\#eef4ff\]\/70,
+html.dark .bg-\[\#eef4ff\]\/60,
 html.dark .bg-\[\#eef4ff\]\/50,
 html.dark .bg-\[\#eef4ff\]\/40 {
   background-color: rgba(97, 114, 243, 0.16);
+}
+
+/* Dark mode hover surfaces (prevent white flash on hover) */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-\[\#f8f9fc\]:hover,
+html.dark .hover\:bg-\[\#f9fafb\]:hover,
+html.dark .hover\:bg-\[\#e5e7eb\]:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+html.dark .hover\:bg-\[\#eef4ff\]:hover,
+html.dark .hover\:bg-\[\#e0eaff\]:hover,
+html.dark .hover\:bg-\[\#e1ebff\]:hover {
+  background-color: rgba(97, 114, 243, 0.26);
 }
 
 /* Text hierarchy */
