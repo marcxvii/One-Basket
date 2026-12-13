@@ -18,22 +18,21 @@ export function PaychainHeroWaves() {
 }
 
 /**
- * Responsive Paychain convex dome arch.
- * Uses a full-width SVG quadratic curve (preserveAspectRatio="none") so it seamlessly meets
- * the page background at ANY viewport width with ZERO seam and ZERO corner bleed.
- * On desktop (md+), the hero uses a clean rounded card container instead of a curved mobile arch.
+ * Responsive Paychain convex dome arch (works identically on mobile & desktop).
+ * Full-width SVG quadratic curve (preserveAspectRatio="none") seamlessly meets the page
+ * background at ANY viewport width with ZERO seam and ZERO corner bleed.
  */
 export function PaychainHeroArch({ top = 248 }: { top?: number }) {
   return (
     <div
       aria-hidden="true"
       style={{ top: `${top}px` }}
-      className="md:hidden absolute inset-x-0 bottom-0 flex flex-col pointer-events-none select-none"
+      className="absolute inset-x-0 bottom-0 flex flex-col pointer-events-none select-none"
     >
       <svg
         viewBox="0 0 1440 64"
         preserveAspectRatio="none"
-        className="w-full h-11 shrink-0 block"
+        className="w-full h-11 md:h-14 shrink-0 block"
       >
         <path
           d="M0,64 Q720,-8 1440,64 L1440,66 L0,66 Z"

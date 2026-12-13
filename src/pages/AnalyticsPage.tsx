@@ -9,7 +9,7 @@ interface AnalyticsPageProps {
 
 export function AnalyticsPage({ summary, onGoSettings }: AnalyticsPageProps) {
   return (
-    <div className="px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-lg font-semibold text-[#101828]">配置分析与再平衡</h1>

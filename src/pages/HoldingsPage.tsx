@@ -65,7 +65,7 @@ export function HoldingsPage({
   };
 
   return (
-    <div className="px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-4 space-y-5 safe-top">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>

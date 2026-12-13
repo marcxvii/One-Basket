@@ -53,17 +53,17 @@ export function DashboardPage({
 
   return (
     <div className="relative overflow-x-clip pb-6 min-h-screen bg-[#f9fafb]">
-      {/* 1:1 Paychain Hero Backdrop Layer (mobile full-bleed dome, desktop rounded header card) */}
+      {/* 1:1 Paychain Hero Full-Bleed Backdrop Layer (mobile & desktop unified) */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-[330px] md:top-5 md:inset-x-6 md:h-[255px] md:rounded-[28px] paychain-hero-bg overflow-hidden pointer-events-none"
+        className="absolute top-0 inset-x-0 h-[320px] md:h-[296px] paychain-hero-bg overflow-hidden pointer-events-none"
       >
         <PaychainHeroWaves />
-        <PaychainHeroArch top={248} />
+        <PaychainHeroArch top={240} />
       </div>
 
       {/* Header Row */}
-      <div className="relative z-10 text-white pt-11 md:pt-12 pb-6 px-6 md:px-12">
+      <div className="max-w-4xl mx-auto relative z-10 text-white pt-11 pb-6 px-6">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <div className="text-[13px] font-medium text-[#c7d7fe]">你好 👋</div>
@@ -85,9 +85,11 @@ export function DashboardPage({
       </div>
 
       {/* Content Cards cleanly layered above the seamless dome */}
-      <div className="px-5 sm:px-6 relative z-10 space-y-5">
-        {/* 1:1 Paychain Holographic Bank-Style Asset Card (h=196px) */}
-        <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 md:mx-6 text-white relative overflow-hidden flex flex-col justify-between">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 relative z-10 space-y-5">
+        {/* Top Hero Card Row: mobile stacked 1:1, desktop golden-ratio 380px bank card + 2x2 quick action card */}
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(350px,400px)_1fr] gap-5 items-stretch">
+          {/* 1:1 Paychain Holographic Bank-Style Asset Card (h=196px) */}
+          <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 text-white relative overflow-hidden flex flex-col justify-between">
           {/* Subtle diagonal glass sheen */}
           <div
             aria-hidden="true"
@@ -132,24 +134,25 @@ export function DashboardPage({
           </div>
         </div>
 
-        {/* 1:1 Paychain 4-Circle Two-Tone Quick Action Bar */}
-        <div className="paychain-card rounded-[16px] px-4 py-4">
-          <div className="grid grid-cols-4 gap-2">
-            {quickActions.map((act) => (
-              <button
-                key={act.label}
-                type="button"
-                onClick={act.onClick}
-                className="flex flex-col items-center gap-2 group cursor-pointer"
-              >
-                <div className="w-12 h-12 min-[360px]:w-[54px] min-[360px]:h-[54px] rounded-full bg-[#eef4ff] group-hover:bg-[#e1ebff] active:scale-95 flex items-center justify-center transition-all">
-                  <PaychainActionIcon kind={act.kind} />
-                </div>
-                <span className="text-[12px] font-medium text-[#344054] whitespace-nowrap">
-                  {act.label}
-                </span>
-              </button>
-            ))}
+          {/* 1:1 Paychain 4-Circle Two-Tone Quick Action Bar (4-col row on mobile, 2x2 balanced card on desktop) */}
+          <div className="paychain-card rounded-[16px] px-4 py-4 md:p-5 flex items-center">
+            <div className="w-full grid grid-cols-4 md:grid-cols-2 gap-2 md:gap-4">
+              {quickActions.map((act) => (
+                <button
+                  key={act.label}
+                  type="button"
+                  onClick={act.onClick}
+                  className="flex flex-col md:flex-row items-center md:justify-start gap-2 md:gap-3.5 md:px-3.5 md:py-2.5 md:rounded-xl md:hover:bg-[#f8f9fc] dark:md:hover:bg-white/5 group cursor-pointer transition-colors"
+                >
+                  <div className="w-12 h-12 min-[360px]:w-[54px] min-[360px]:h-[54px] md:w-11 md:h-11 rounded-full bg-[#eef4ff] group-hover:bg-[#e1ebff] active:scale-95 flex items-center justify-center transition-all shrink-0">
+                    <PaychainActionIcon kind={act.kind} />
+                  </div>
+                  <span className="text-[12px] md:text-[13px] font-medium text-[#344054] whitespace-nowrap">
+                    {act.label}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

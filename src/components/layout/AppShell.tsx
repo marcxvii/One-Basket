@@ -107,8 +107,8 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-64 pb-28 md:pb-10">
-        <div className="max-w-4xl mx-auto">{children}</div>
+      <main className="flex-1 md:pl-64 pb-28 md:pb-10 min-w-0">
+        <div className="w-full">{children}</div>
       </main>
 
       {/* Mobile Bottom Nav — 1:1 Paychain Replication (clean white bar, NO white ring around center #6172F3 button, bottom pill indicator) */}

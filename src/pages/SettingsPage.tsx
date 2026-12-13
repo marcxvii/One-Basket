@@ -56,21 +56,21 @@ export function SettingsPage({
 
   return (
     <div className="relative overflow-x-clip space-y-5 pb-4 min-h-screen bg-[#f9fafb]">
-      {/* 1:1 Paychain Profile Backdrop (mobile full-bleed dome, desktop rounded header card) */}
+      {/* 1:1 Paychain Profile Full-Bleed Curved Indigo Backdrop (mobile & desktop unified) */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-[215px] md:top-5 md:inset-x-6 md:h-[146px] md:rounded-[28px] paychain-hero-bg overflow-hidden pointer-events-none"
+        className="absolute top-0 inset-x-0 h-[215px] md:h-[210px] paychain-hero-bg overflow-hidden pointer-events-none"
       >
         <PaychainHeroWaves />
         <PaychainHeroArch top={150} />
       </div>
 
-      <div className="relative z-10 text-white px-6 md:px-11 pt-11 md:pt-12 pb-2">
+      <div className="max-w-4xl mx-auto relative z-10 text-white px-6 pt-11 pb-2">
         <div className="text-[20px] font-semibold tracking-tight">我的与配置</div>
       </div>
 
       {/* Floating Profile Avatar & Local-First Card */}
-      <div className="px-5 sm:px-6 relative z-10 space-y-5">
+      <div className="max-w-4xl mx-auto px-5 sm:px-6 relative z-10 space-y-5">
         <div className="paychain-card rounded-[20px] p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-13 h-13 rounded-full bg-[#eef4ff] text-[#6172f3] border-2 border-white shadow-sm flex items-center justify-center shrink-0">
