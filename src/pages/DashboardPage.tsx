@@ -53,17 +53,17 @@ export function DashboardPage({
 
   return (
     <div className="relative overflow-x-clip pb-6 min-h-screen bg-[#f9fafb]">
-      {/* 1:1 Paychain Hero Backdrop Layer (exact Figma node 4001:1115 + 4001:1116 + 4001:1213) */}
+      {/* 1:1 Paychain Hero Backdrop Layer (mobile full-bleed dome, desktop rounded header card) */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-[360px] paychain-hero-bg overflow-hidden pointer-events-none"
+        className="absolute top-0 inset-x-0 h-[330px] md:top-5 md:inset-x-6 md:h-[255px] md:rounded-[28px] paychain-hero-bg overflow-hidden pointer-events-none"
       >
         <PaychainHeroWaves />
         <PaychainHeroArch top={248} />
       </div>
 
       {/* Header Row */}
-      <div className="relative z-10 text-white pt-11 sm:pt-12 pb-6 px-6">
+      <div className="relative z-10 text-white pt-11 md:pt-12 pb-6 px-6 md:px-12">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <div className="text-[13px] font-medium text-[#c7d7fe]">你好 👋</div>
@@ -87,7 +87,7 @@ export function DashboardPage({
       {/* Content Cards cleanly layered above the seamless dome */}
       <div className="px-5 sm:px-6 relative z-10 space-y-5">
         {/* 1:1 Paychain Holographic Bank-Style Asset Card (h=196px) */}
-        <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 text-white relative overflow-hidden flex flex-col justify-between">
+        <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 md:mx-6 text-white relative overflow-hidden flex flex-col justify-between">
           {/* Subtle diagonal glass sheen */}
           <div
             aria-hidden="true"

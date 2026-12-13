@@ -18,16 +18,30 @@ export function PaychainHeroWaves() {
 }
 
 /**
- * Exact Paychain giant convex #F9FAFB dome (node 4001:1213: 1546px circle at top-[248px]).
- * Placed directly inside the hero backdrop so it seamlessly meets the #F9FAFB page below with ZERO seam.
+ * Responsive Paychain convex dome arch.
+ * Uses a full-width SVG quadratic curve (preserveAspectRatio="none") so it seamlessly meets
+ * the page background at ANY viewport width with ZERO seam and ZERO corner bleed.
+ * On desktop (md+), the hero uses a clean rounded card container instead of a curved mobile arch.
  */
 export function PaychainHeroArch({ top = 248 }: { top?: number }) {
   return (
     <div
       aria-hidden="true"
       style={{ top: `${top}px` }}
-      className="absolute left-1/2 -translate-x-1/2 w-[1546px] h-[1546px] rounded-full bg-[#f9fafb] pointer-events-none select-none"
-    />
+      className="md:hidden absolute inset-x-0 bottom-0 flex flex-col pointer-events-none select-none"
+    >
+      <svg
+        viewBox="0 0 1440 64"
+        preserveAspectRatio="none"
+        className="w-full h-11 shrink-0 block"
+      >
+        <path
+          d="M0,64 Q720,-8 1440,64 L1440,66 L0,66 Z"
+          fill="var(--page-bg, #f9fafb)"
+        />
+      </svg>
+      <div className="flex-1 bg-[var(--page-bg,#f9fafb)] -mt-px" />
+    </div>
   );
 }
 

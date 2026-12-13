@@ -56,16 +56,16 @@ export function SettingsPage({
 
   return (
     <div className="relative overflow-x-clip space-y-5 pb-4 min-h-screen bg-[#f9fafb]">
-      {/* 1:1 Paychain Profile Curved Indigo Backdrop (zero seam) */}
+      {/* 1:1 Paychain Profile Backdrop (mobile full-bleed dome, desktop rounded header card) */}
       <div
         aria-hidden="true"
-        className="absolute top-0 inset-x-0 h-[230px] paychain-hero-bg overflow-hidden pointer-events-none"
+        className="absolute top-0 inset-x-0 h-[215px] md:top-5 md:inset-x-6 md:h-[146px] md:rounded-[28px] paychain-hero-bg overflow-hidden pointer-events-none"
       >
         <PaychainHeroWaves />
         <PaychainHeroArch top={150} />
       </div>
 
-      <div className="relative z-10 text-white px-6 pt-11 pb-2">
+      <div className="relative z-10 text-white px-6 md:px-11 pt-11 md:pt-12 pb-2">
         <div className="text-[20px] font-semibold tracking-tight">我的与配置</div>
       </div>
 

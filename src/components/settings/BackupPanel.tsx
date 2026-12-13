@@ -123,18 +123,18 @@ export function BackupPanel({
           ))}
         </div>
 
-        <form onSubmit={handleAddAccount} className="flex flex-col sm:flex-row gap-2">
+        <form onSubmit={handleAddAccount} className="flex flex-col sm:flex-row gap-2.5">
           <input
             type="text"
             value={newAccName}
             onChange={(e) => setNewAccName(e.target.value)}
             placeholder="新增平台名称，如：天天基金"
-            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            className="flex-1 h-10 px-3.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#6172f3] focus:ring-2 focus:ring-[#6172f3]/15 transition-colors"
           />
           <select
             value={newAccType}
             onChange={(e) => setNewAccType(e.target.value as AccountPlatformType)}
-            className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+            className="h-10 min-w-[144px] px-3.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white"
           >
             {Object.entries(PLATFORM_LABELS).map(([k, label]) => (
               <option key={k} value={k}>
@@ -145,7 +145,7 @@ export function BackupPanel({
           <button
             type="submit"
             disabled={!newAccName.trim()}
-            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] disabled:opacity-40 cursor-pointer"
+            className="h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] disabled:opacity-40 cursor-pointer shrink-0 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             添加平台
