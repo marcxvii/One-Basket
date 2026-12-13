@@ -1,5 +1,6 @@
 import { RefreshCw, ChevronRight, Sparkles, Wifi } from 'lucide-react';
 import type { PriceFeed } from '../types/market';
+import type { PriceSource } from '../services/market/priceService';
 import type { PortfolioSummary } from '../types/valuation';
 import {
   formatCny,
@@ -18,7 +19,7 @@ import {
 interface DashboardPageProps {
   summary: PortfolioSummary;
   feed: PriceFeed;
-  priceSource: 'network' | 'cache' | null;
+  priceSource: PriceSource | null;
   hasHoldings: boolean;
   onQuickAdd: () => void;
   onGoAnalytics: () => void;

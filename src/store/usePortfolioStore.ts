@@ -8,7 +8,7 @@ import type {
   TargetAllocation,
 } from '../types/portfolio';
 import { storageService } from '../services/storage';
-import { loadPriceFeed } from '../services/market/priceService';
+import { loadPriceFeed, type PriceSource } from '../services/market/priceService';
 import { createDemoHoldings } from '../domain/demoData';
 import { generateId } from '../utils/format';
 
@@ -22,7 +22,7 @@ interface PortfolioState {
   quickAddOpen: boolean;
 
   priceFeed: PriceFeed | null;
-  priceSource: 'network' | 'cache' | null;
+  priceSource: PriceSource | null;
 
   accounts: Account[];
   holdings: Holding[];

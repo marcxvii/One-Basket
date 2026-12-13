@@ -1,5 +1,6 @@
 import { Clock, TrendingUp, TrendingDown, Sparkles, Plus } from 'lucide-react';
 import type { PriceFeed } from '../../types/market';
+import type { PriceSource } from '../../services/market/priceService';
 import type { PortfolioSummary } from '../../types/valuation';
 import {
   formatCny,
@@ -11,7 +12,7 @@ import {
 interface SummaryHeaderProps {
   summary: PortfolioSummary;
   feed: PriceFeed;
-  priceSource: 'network' | 'cache' | null;
+  priceSource: PriceSource | null;
   hasHoldings: boolean;
   onAddHolding: () => void;
   onLoadDemo: () => void;
@@ -68,6 +69,11 @@ export function SummaryHeader({
             {priceSource === 'cache' && (
               <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">
                 离线缓存
+              </span>
+            )}
+            {priceSource === 'bundled' && (
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                内置行情
               </span>
             )}
           </div>

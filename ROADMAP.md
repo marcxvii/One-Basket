@@ -4,16 +4,16 @@
 
 ## Phase 3：移动端 & 桌面端跨端封装（核心下一步）
 
-- [ ] **远程静态行情地址配置**：
-  - 在 `priceService.ts` 中支持优先从 GitHub Raw / GitHub Pages 拉取最新 `prices.json`（如 `https://raw.githubusercontent.com/marcxvii/One-Basket/main/public/prices.json`），失败时依次回退到打包内置 `./prices.json` 与 IndexedDB 本地缓存——确保打包成手机 App / 桌面端后每日自动获取最新行情，无需重新发版。
-- [ ] **Capacitor 封装 Android APK（优先）**：
-  - 初始化 `@capacitor/core`、`@capacitor/cli`、`@capacitor/android`，配置 `webDir: 'dist'`。
-  - 适配原生文件导出/分享（`@capacitor/filesystem` + `@capacitor/share`），解决 WebView 下 `<a download>` 导出 JSON 备份的兼容性问题。
-  - 配置 Android App 图标、启动页与状态栏颜色（`#6172F3`）。
+- [x] **远程静态行情地址配置**：
+  - 在 `priceService.ts` 中支持优先从 GitHub Raw / jsDelivr CDN 拉取最新 `prices.json`（含 `VITE_REMOTE_PRICE_URL` 覆盖与 6s 超时），失败时择新回退到打包内置 `./prices.json` 与 IndexedDB 本地缓存——确保打包成手机 App / 桌面端后每日自动获取最新行情，无需重新发版。
+- [x] **Capacitor 封装 Android APK（优先）**：
+  - 初始化 `@capacitor/core`、`@capacitor/cli`、`@capacitor/android`，配置 `webDir: 'dist'` 与 `capacitor.config.ts`。
+  - 适配原生文件导出/分享（`src/services/platform/backupExport.ts`，基于 `@capacitor/filesystem` + `@capacitor/share`，支持失败回退设备文档目录），解决 WebView 下 `<a download>` 导出 JSON 备份的兼容性问题。
+  - 配置 Android App 图标（自适应前/背景 + 多分辨率 mipmap）、启动页与状态栏颜色（`#6172F3`，含冷启动主题与 `nativeInit.ts`），并补充 `.github/workflows/build-android-apk.yml` 云端自动出包。
 - [ ] **Tauri 封装 Windows / macOS 桌面端（按需）**：
-  - 初始化 Tauri v2，指向 `../dist`，复用同一套静态构建产物。
-- [ ] **PWA 支持（网页端即装即用）**：
-  - 补充 `manifest.webmanifest` 与多尺寸 App 图标，支持手机浏览器「添加到主屏幕」。
+  - 初始化 Tauri v2，指向 `../dist`，复用同一套静态构建产物（本机暂未安装 Rust 工具链，按需再启用）。
+- [x] **PWA 支持（网页端即装即用）**：
+  - 补充 `public/manifest.webmanifest` 与多尺寸 App 图标（`192/512/maskable/apple-touch-icon/svg`）及 `index.html` 元信息，支持手机浏览器「添加到主屏幕」。
 
 ## Phase 4：本地离线识图（OCR）接入
 

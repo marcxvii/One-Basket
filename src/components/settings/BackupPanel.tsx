@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Download, Upload, Plus, Trash2, Sparkles, AlertTriangle } from 'lucide-react';
 import type { Account, AccountPlatformType, BackupPayload } from '../../types/portfolio';
 import { PLATFORM_LABELS } from '../../constants/platforms';
+import { exportBackupFile } from '../../services/platform/backupExport';
 
 interface BackupPanelProps {
   accounts: Account[];
@@ -45,18 +46,13 @@ export function BackupPanel({
   };
 
   const handleExport = async () => {
-    const payload = await onExportBackup();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    a.href = url;
-    a.download = `one-basket-backup-${dateTag}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showNotice('ok', 'JSON 备份文件已导出');
+    try {
+      const payload = await onExportBackup();
+      const result = await exportBackupFile(payload);
+      showNotice('ok', result.message);
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : '导出备份失败');
+    }
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {

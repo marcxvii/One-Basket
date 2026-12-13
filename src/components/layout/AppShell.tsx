@@ -95,7 +95,12 @@ export function AppShell({ children }: AppShellProps) {
           <div className="flex items-center gap-1.5 text-[11px] text-[#667085] px-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>
-              纯本机存储{priceSource === 'cache' ? ' · 离线缓存' : ' · 零云端'}
+              纯本机存储
+              {priceSource === 'cache'
+                ? ' · 离线缓存'
+                : priceSource === 'bundled'
+                  ? ' · 内置行情'
+                  : ' · 远程行情'}
             </span>
           </div>
         </div>

@@ -6,6 +6,7 @@
 
 - **Phase 1（前端 MVP + 本地存储 + 移动端优先交互 + Paychain 视觉复刻）**：✅ **已完成**
 - **Phase 2（零 Key 真实行情抓取脚本 + GitHub Actions 定时更新）**：✅ **已完成并实测跑通**
+- **Phase 3（远程静态行情 + PWA + Capacitor Android 封装与自动出包）**：✅ **核心已完成**（Tauri 桌面端按需待启用）
 - **GitHub 仓库接入**：✅ 已推送至 `https://github.com/marcxvii/One-Basket.git`（分支 `main`）
 
 ---
@@ -38,6 +39,14 @@
   - `196px` 虹彩毛玻璃资产卡、4 枚双色填充快捷入口图标、`#6172F3` vs `#FDE272` 对比柱状图；
   - 移动端底部 4 Tab + 无白边中央悬浮 `#6172F3` 记账圆钮，桌面端自适应左侧导航栏。
 - **OCR 扩展预留**：`src/types/ocr.ts`（`ParsedHolding[]`、`OcrProvider`）与 `src/services/ocr/ocrAdapter.ts` 已就位，添加与校准入口均已保留「截图导入（开发中）」占位。
+
+### 5. Phase 3 跨端与移动端封装能力
+- **远程静态行情与三级回退**（`src/services/market/priceService.ts`）：优先从 GitHub Raw / jsDelivr CDN（支持 `VITE_REMOTE_PRICE_URL` 覆盖）拉取最新 `prices.json`，超时/离线时自动比对 IndexedDB 缓存与打包内置 `./prices.json` 的 `updatedAt`，择新展示，确保移动端 App 每日自动更新行情且离线不倒退。
+- **PWA 即装即用**（`public/manifest.webmanifest`、`public/icons/`、`scripts/generate-icons.mjs`）：完整配置 Paychain `#6172F3` 主题色、多尺寸 PNG/SVG/maskable/apple-touch 图标。
+- **Capacitor Android 原生封装**（`capacitor.config.ts`、`android/`、`src/services/platform/`）：
+  - 原生备份导出/分享（`backupExport.ts`）：在 Android WebView 下通过 `@capacitor/filesystem` + `@capacitor/share` 唤起系统分享/保存面板，失败自动回退写入设备文档目录；Web/PWA 保持浏览器下载。
+  - 原生状态栏与启动页（`nativeInit.ts` + `android/app/src/main/res/values/{colors,styles}.xml`）：冷启动与运行期统一 `#6172F3` 状态栏与品牌启动页，并通过 `@capacitor/assets` 生成全套 61 份 Android 图标与启动图。
+  - 云端自动打包（`.github/workflows/build-android-apk.yml`）：推送或手动触发即可构建 `app-debug.apk` 并上传为 GitHub Actions Artifact。
 
 ---
 
