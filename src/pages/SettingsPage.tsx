@@ -45,7 +45,7 @@ export function SettingsPage({
       <div className="relative paychain-hero-bg text-white px-6 pt-11 pb-24 overflow-hidden">
         <PaychainHeroWaves />
         <div className="relative z-10 text-[20px] font-semibold tracking-tight">我的与配置</div>
-        <PaychainHeroArch fill="#f8f9fc" />
+        <PaychainHeroArch fill="#f9fafb" />
       </div>
 
       {/* Floating Profile Avatar & Local-First Card */}

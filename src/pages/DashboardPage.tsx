@@ -75,8 +75,8 @@ export function DashboardPage({
           </button>
         </div>
 
-        {/* Gentle upward white arch behind the card (exact Paychain silhouette) */}
-        <PaychainHeroArch fill="#f8f9fc" />
+        {/* Gentle upward white arch behind the card (exact Paychain silhouette, zero seam) */}
+        <PaychainHeroArch fill="#f9fafb" />
       </div>
 
       {/* Content overlapping the hero arch */}

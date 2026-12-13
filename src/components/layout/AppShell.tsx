@@ -35,7 +35,7 @@ export function AppShell({ children }: AppShellProps) {
   const priceSource = usePortfolioStore((s) => s.priceSource);
 
   return (
-    <div className="min-h-screen bg-[#f8f9fc] text-[#101828] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#f9fafb] text-[#101828] flex flex-col md:flex-row">
       {/* Desktop Sidebar (Paychain Light Theme) */}
       <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-[#eaecf0] z-20">
         <div className="px-5 py-5 border-b border-[#f2f4f7] flex items-center gap-3">

@@ -53,7 +53,7 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fc] flex flex-col">
+    <div className="min-h-screen bg-[#f9fafb] flex flex-col">
       {/* 1:1 Paychain Curved Hero with Wave Lines & Gentle White Arch */}
       <div className="relative paychain-hero-bg text-white px-6 pt-12 pb-28 overflow-hidden text-center">
         <PaychainHeroWaves />
@@ -66,7 +66,7 @@ export function OnboardingFlow({
             本地优先 · 个人多平台基金与 ETF 资产看板
           </p>
         </div>
-        <PaychainHeroArch fill="#f8f9fc" />
+        <PaychainHeroArch fill="#f9fafb" />
       </div>
 
       {/* Main Floating Paychain Card */}

@@ -15,7 +15,7 @@
 @layer base {
   html,
   body {
-    background-color: #f8f9fc;
+    background-color: #f9fafb;
     color: #101828;
     font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -34,9 +34,12 @@
   padding-top: max(1.5rem, env(safe-area-inset-top));
 }
 
-/* Paychain solid #6172F3 hero base */
+/* Paychain luminous scattered radial gradient hero (#6172F3 base with airy top-center & top-right bloom) */
 .paychain-hero-bg {
-  background-color: #6172f3;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(164, 186, 255, 0.45) 0%, rgba(97, 114, 243, 0) 48%),
+    radial-gradient(circle at 22% 8%, rgba(132, 152, 255, 0.4) 0%, rgba(97, 114, 243, 0) 52%),
+    radial-gradient(ellipse 110% 90% at 50% 100%, #5263ee 0%, #6172f3 55%, #6d7ef6 100%);
 }
 
 /* Exact Paychain holographic frosted bank card mesh */

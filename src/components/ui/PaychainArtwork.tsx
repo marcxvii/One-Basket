@@ -1,41 +1,32 @@
 import type { BenchmarkId } from '../../types/market';
+import heroWavesSvg from '../../assets/paychain/hero-waves.svg';
 
 /**
- * Exact Paychain hero concentric diagonal arcs (top-right subtle white waves)
+ * Exact Paychain Figma hero radiating wave lines asset (downloaded locally from Figma node 4001:1116)
  */
 export function PaychainHeroWaves() {
   return (
-    <svg
+    <img
+      src={heroWavesSvg}
+      alt=""
       aria-hidden="true"
-      viewBox="0 0 375 260"
-      preserveAspectRatio="none"
-      className="absolute inset-0 w-full h-full pointer-events-none select-none"
-    >
-      <g fill="none" stroke="rgba(255,255,255,0.11)" strokeWidth="1.2">
-        <path d="M 190 -30 Q 260 95 410 155" />
-        <path d="M 212 -30 Q 280 90 415 140" />
-        <path d="M 234 -30 Q 298 85 420 125" />
-        <path d="M 256 -30 Q 316 80 425 110" />
-        <path d="M 278 -30 Q 334 75 430 95" />
-        <path d="M 300 -30 Q 352 68 435 80" />
-        <path d="M 322 -30 Q 370 60 440 65" />
-      </g>
-    </svg>
+      className="absolute -inset-x-24 -top-6 w-[calc(100%+12rem)] h-[140%] object-cover pointer-events-none select-none opacity-90"
+    />
   );
 }
 
 /**
- * Exact Paychain convex white dome arch rising gently into the #6172F3 hero behind the card
+ * Seamless Paychain convex #F9FAFB dome arch (extends -bottom-[2px] to guarantee zero subpixel seam line)
  */
-export function PaychainHeroArch({ fill = '#f8f9fc' }: { fill?: string }) {
+export function PaychainHeroArch({ fill = '#f9fafb' }: { fill?: string }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 375 56"
+      viewBox="0 0 375 64"
       preserveAspectRatio="none"
-      className="absolute bottom-0 inset-x-0 w-full h-11 pointer-events-none select-none block"
+      className="absolute -bottom-[2px] inset-x-0 w-full h-14 pointer-events-none select-none block"
     >
-      <path d="M0,56 L0,36 Q187.5,-10 375,36 L375,56 Z" fill={fill} />
+      <path d="M0,64 L0,38 Q187.5,-10 375,38 L375,64 Z" fill={fill} />
     </svg>
   );
 }
