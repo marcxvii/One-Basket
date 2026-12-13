@@ -1,23 +1,19 @@
-import {
-  Plus,
-  Crosshair,
-  Calculator,
-  Download,
-  RefreshCw,
-  ChevronRight,
-  TrendingUp,
-  TrendingDown,
-  Briefcase,
-  Sparkles,
-} from 'lucide-react';
+import { RefreshCw, ChevronRight, Sparkles, Wifi } from 'lucide-react';
 import type { PriceFeed } from '../types/market';
 import type { PortfolioSummary } from '../types/valuation';
 import {
   formatCny,
-  formatDateTime,
   formatSignedCny,
   formatSignedPercent,
 } from '../utils/format';
+import {
+  PaychainHeroWaves,
+  PaychainHeroArch,
+  OneBasketCardLogo,
+  PaychainCardChip,
+  PaychainActionIcon,
+  BenchmarkEmblem,
+} from '../components/ui/PaychainArtwork';
 
 interface DashboardPageProps {
   summary: PortfolioSummary;
@@ -35,7 +31,6 @@ interface DashboardPageProps {
 export function DashboardPage({
   summary,
   feed,
-  priceSource,
   hasHoldings,
   onQuickAdd,
   onGoAnalytics,
@@ -44,112 +39,125 @@ export function DashboardPage({
   onRefreshPrices,
   onLoadDemo,
 }: DashboardPageProps) {
-  const isGain = summary.dailyPnlCny > 0;
-  const isLoss = summary.dailyPnlCny < 0;
-
   const topHoldings = [...summary.holdingValuations]
     .sort((a, b) => b.marketValueCny - a.marketValueCny)
     .slice(0, 6);
 
   const quickActions = [
-    { label: '记一笔', icon: Plus, onClick: onQuickAdd },
-    { label: '一键校准', icon: Crosshair, onClick: onGoHoldings },
-    { label: '定投计算', icon: Calculator, onClick: onGoAnalytics },
-    { label: '备份数据', icon: Download, onClick: onGoSettings },
+    { label: '记一笔', kind: 'add' as const, onClick: onQuickAdd },
+    { label: '一键校准', kind: 'calibrate' as const, onClick: onGoHoldings },
+    { label: '定投计算', kind: 'rebalance' as const, onClick: onGoAnalytics },
+    { label: '备份数据', kind: 'backup' as const, onClick: onGoSettings },
   ];
 
   return (
-    <div className="space-y-4 pb-4">
-      {/* Paychain Curved Indigo Hero Header */}
-      <div className="paychain-hero-bg text-white px-5 pt-5 pb-20 md:rounded-b-[32px] rounded-b-[28px] safe-top">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs text-white/80 font-medium">你好 👋</div>
-            <div className="text-base font-semibold tracking-tight mt-0.5">
+    <div className="pb-6">
+      {/* 1:1 Paychain Hero Header: generous top padding, concentric wave lines, convex white dome arch */}
+      <div className="relative paychain-hero-bg text-white overflow-hidden pt-11 sm:pt-12 pb-36 px-6">
+        <PaychainHeroWaves />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="space-y-0.5">
+            <div className="text-[13px] font-medium text-[#c7d7fe]">你好 👋</div>
+            <div className="text-[20px] font-semibold tracking-tight leading-snug text-white">
               一篮子 One Basket
             </div>
           </div>
 
+          {/* Paychain rounded-square frosted notification/refresh button */}
           <button
             type="button"
             onClick={onRefreshPrices}
             title="刷新静态行情"
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-[14px] border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-xs flex items-center justify-center transition-colors cursor-pointer"
           >
-            <RefreshCw className="w-4 h-4 text-white" />
+            <RefreshCw className="w-[18px] h-[18px] text-white" />
           </button>
         </div>
+
+        {/* Gentle upward white arch behind the card (exact Paychain silhouette) */}
+        <PaychainHeroArch fill="#f8f9fc" />
       </div>
 
-      {/* Floating Paychain Holographic Glass Asset Card */}
-      <div className="px-4 sm:px-6 -mt-16 space-y-4">
-        <div className="paychain-asset-card rounded-[20px] p-5 sm:p-6 text-white border border-white/25 relative overflow-hidden">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-white/20 backdrop-blur flex items-center justify-center">
-                <Briefcase className="w-3.5 h-3.5 text-white" />
+      {/* Content overlapping the hero arch */}
+      <div className="px-5 sm:px-6 -mt-32 relative z-10 space-y-5">
+        {/* 1:1 Paychain Holographic Bank-Style Asset Card (h=196px) */}
+        <div className="paychain-asset-card rounded-[16px] h-[196px] p-5 text-white relative overflow-hidden flex flex-col justify-between">
+          {/* Subtle diagonal glass sheen */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none opacity-35"
+            style={{
+              background:
+                'linear-gradient(125deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0) 68%)',
+            }}
+          />
+
+          {/* Top Row: geometric dot logo + contactless & overlapping circles */}
+          <div className="relative z-10 flex items-center justify-between">
+            <OneBasketCardLogo />
+            <div className="flex items-center gap-2.5">
+              <Wifi className="w-4 h-4 text-white/75 rotate-90" />
+              <div className="flex items-center">
+                <span className="w-5 h-5 rounded-full bg-white/55" />
+                <span className="w-5 h-5 rounded-full bg-white/35 -ml-2" />
               </div>
-              <span className="text-xs font-medium text-white/90">总资产估值 (CNY)</span>
             </div>
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur font-medium">
-              {priceSource === 'cache' ? '离线缓存' : '纯本地存储'}
-            </span>
           </div>
 
-          <div className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">
-            {formatCny(summary.totalValueCny)}
+          {/* Middle Row: Monospaced daily PnL line (matching card number slot) */}
+          <div className="relative z-10 pt-2">
+            <div className="text-[13px] font-medium text-white/85 tracking-wide tabular-nums">
+              今日预估 &nbsp;{formatSignedCny(summary.dailyPnlCny)} &nbsp;(
+              {formatSignedPercent(summary.dailyChangePercent)})
+            </div>
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 tabular-nums font-medium">
-              <span className="text-white/80">今日预估</span>
-              {isGain && <TrendingUp className="w-3.5 h-3.5" />}
-              {isLoss && <TrendingDown className="w-3.5 h-3.5" />}
-              <span>{formatSignedCny(summary.dailyPnlCny)}</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px]">
-                {formatSignedPercent(summary.dailyChangePercent)}
-              </span>
+          {/* Bottom Row: Balance label + crisp amount on left, EMV chip on right */}
+          <div className="relative z-10 flex items-end justify-between">
+            <div>
+              <div className="text-[11px] text-white/70 font-medium">
+                总资产估值 (CNY) · USD {feed.fxRates['USD/CNY'].rate.toFixed(2)}
+              </div>
+              <div className="text-[24px] sm:text-[26px] font-semibold tracking-tight leading-tight tabular-nums mt-0.5">
+                {formatCny(summary.totalValueCny)}
+              </div>
             </div>
-            <div className="text-[11px] text-white/80 tabular-nums">
-              USD {feed.fxRates['USD/CNY'].rate.toFixed(2)} · {formatDateTime(feed.updatedAt).slice(5)}
-            </div>
+            <PaychainCardChip />
           </div>
         </div>
 
-        {/* Paychain 4-Circle Quick Action Dock */}
+        {/* 1:1 Paychain 4-Circle Two-Tone Quick Action Bar */}
         <div className="paychain-card rounded-[16px] px-4 py-4">
           <div className="grid grid-cols-4 gap-2">
-            {quickActions.map((act) => {
-              const Icon = act.icon;
-              return (
-                <button
-                  key={act.label}
-                  type="button"
-                  onClick={act.onClick}
-                  className="flex flex-col items-center gap-2 group cursor-pointer"
-                >
-                  <div className="w-13 h-13 rounded-full bg-[#eef4ff] group-hover:bg-[#e0eaff] active:scale-95 text-[#6172f3] flex items-center justify-center transition-all">
-                    <Icon className="w-5 h-5" strokeWidth={2} />
-                  </div>
-                  <span className="text-xs font-medium text-[#344054]">{act.label}</span>
-                </button>
-              );
-            })}
+            {quickActions.map((act) => (
+              <button
+                key={act.label}
+                type="button"
+                onClick={act.onClick}
+                className="flex flex-col items-center gap-2 group cursor-pointer"
+              >
+                <div className="w-[54px] h-[54px] rounded-full bg-[#eef4ff] group-hover:bg-[#e1ebff] active:scale-95 flex items-center justify-center transition-all">
+                  <PaychainActionIcon kind={act.kind} />
+                </div>
+                <span className="text-[12px] font-medium text-[#344054]">{act.label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Empty State or Paychain-Style Holdings List */}
+        {/* 1:1 Paychain Transactions-Style Core Holdings Card */}
         {!hasHoldings ? (
           <div className="paychain-card rounded-[16px] p-6 text-center space-y-3">
             <div className="text-sm font-semibold text-[#101828]">篮子还是空的</div>
             <p className="text-xs text-[#667085] max-w-xs mx-auto">
-              点上方「记一笔」或下方按钮，3 步录入你的第一笔基金或 ETF 持仓。
+              点上方「记一笔」或底部中央加号，3 步装入你的第一笔基金或 ETF。
             </p>
             <div className="flex items-center justify-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={onQuickAdd}
-                className="px-4 py-2.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-xs font-semibold cursor-pointer paychain-fab-shadow"
               >
                 立即记一笔
               </button>
@@ -166,18 +174,18 @@ export function DashboardPage({
         ) : (
           <div className="paychain-card rounded-[16px] px-5 py-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#101828]">核心持仓</h2>
+              <h2 className="text-[16px] font-semibold text-[#101828]">核心持仓</h2>
               <button
                 type="button"
                 onClick={onGoHoldings}
-                className="inline-flex items-center gap-0.5 text-xs font-medium text-[#6172f3] hover:text-[#4a5ce2] cursor-pointer"
+                className="inline-flex items-center gap-0.5 text-[13px] font-normal text-[#101828] hover:text-[#6172f3] transition-colors cursor-pointer"
               >
                 <span>全部持仓</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-4 h-4 text-[#667085]" />
               </button>
             </div>
 
-            <div className="divide-y divide-[#f2f4f7]">
+            <div className="divide-y divide-[#f2f4f7] border-t border-[#f2f4f7]">
               {topHoldings.map((val) => {
                 const meta = feed.benchmarks[val.holding.benchmarkId];
                 const accName =
@@ -194,27 +202,24 @@ export function DashboardPage({
                   <div
                     key={val.holding.id}
                     onClick={onGoHoldings}
-                    className="py-3 flex items-center justify-between gap-3 cursor-pointer active:bg-[#f9fafb]"
+                    className="py-3.5 flex items-center justify-between gap-3 cursor-pointer active:bg-[#f8f9fc]"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-11 h-11 rounded-[12px] border border-[#f2f4f7] bg-[#f9fafb] flex items-center justify-center shrink-0">
-                        <span
-                          className="w-3.5 h-3.5 rounded-full"
-                          style={{ backgroundColor: meta?.color ?? '#6172f3' }}
-                        />
+                      <div className="w-[48px] h-[48px] rounded-[12px] border border-[#f2f4f7] bg-white flex items-center justify-center shrink-0">
+                        <BenchmarkEmblem benchmarkId={val.holding.benchmarkId} />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-[#101828] truncate">
+                        <div className="text-[14px] font-medium text-[#101828] truncate">
                           {val.holding.name}
                         </div>
-                        <div className="text-xs text-[#667085] truncate mt-0.5">
+                        <div className="text-[12px] text-[#667085] truncate mt-0.5">
                           {accName} · {meta?.name ?? val.holding.benchmarkId}
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0 tabular-nums">
-                      <div className="text-sm font-semibold text-[#101828]">
+                      <div className="text-[14px] font-semibold text-[#344054]">
                         {formatCny(val.marketValueCny, 0)}
                       </div>
                       <div className={`text-[11px] font-medium mt-0.5 ${pnlColor}`}>
@@ -224,50 +229,6 @@ export function DashboardPage({
                   </div>
                 );
               })}
-            </div>
-          </div>
-        )}
-
-        {/* Compact Platform Breakdown Strip */}
-        {hasHoldings && (
-          <div className="paychain-card rounded-[16px] px-5 py-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-[#101828]">各平台分布</h2>
-              <button
-                type="button"
-                onClick={onGoAnalytics}
-                className="inline-flex items-center gap-0.5 text-xs font-medium text-[#6172f3] cursor-pointer"
-              >
-                <span>配置偏离分析</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {summary.byAccount
-                .filter((g) => g.holdings.length > 0)
-                .map((g) => {
-                  const pct =
-                    summary.totalValueCny > 0
-                      ? (g.totalValueCny / summary.totalValueCny) * 100
-                      : 0;
-                  return (
-                    <div
-                      key={g.account.id}
-                      onClick={onGoHoldings}
-                      className="p-3 rounded-[14px] border border-[#eaecf0] bg-[#fcfcfd] cursor-pointer hover:border-[#6172f3]/40 transition-colors"
-                    >
-                      <div className="text-xs font-medium text-[#667085] truncate">
-                        {g.account.name}
-                      </div>
-                      <div className="text-sm font-semibold text-[#101828] tabular-nums mt-1">
-                        {formatCny(g.totalValueCny, 0)}
-                      </div>
-                      <div className="text-[11px] text-[#6172f3] font-medium tabular-nums mt-0.5">
-                        占比 {pct.toFixed(1)}% · {g.holdings.length} 笔
-                      </div>
-                    </div>
-                  );
-                })}
             </div>
           </div>
         )}

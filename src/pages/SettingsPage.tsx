@@ -8,6 +8,7 @@ import type {
 } from '../types/portfolio';
 import { TargetConfigForm } from '../components/settings/TargetConfigForm';
 import { BackupPanel } from '../components/settings/BackupPanel';
+import { PaychainHeroWaves, PaychainHeroArch } from '../components/ui/PaychainArtwork';
 
 interface SettingsPageProps {
   accounts: Account[];
@@ -40,13 +41,15 @@ export function SettingsPage({
 }: SettingsPageProps) {
   return (
     <div className="space-y-5 pb-4">
-      {/* Paychain Profile Curved Indigo Header */}
-      <div className="paychain-hero-bg text-white px-5 pt-6 pb-16 md:rounded-b-[32px] rounded-b-[28px] safe-top">
-        <div className="text-base font-semibold tracking-tight">我的与配置</div>
+      {/* 1:1 Paychain Profile Curved Indigo Header */}
+      <div className="relative paychain-hero-bg text-white px-6 pt-11 pb-24 overflow-hidden">
+        <PaychainHeroWaves />
+        <div className="relative z-10 text-[20px] font-semibold tracking-tight">我的与配置</div>
+        <PaychainHeroArch fill="#f8f9fc" />
       </div>
 
       {/* Floating Profile Avatar & Local-First Card */}
-      <div className="px-4 sm:px-6 -mt-12 space-y-5">
+      <div className="px-5 sm:px-6 -mt-16 relative z-10 space-y-5">
         <div className="paychain-card rounded-[20px] p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-13 h-13 rounded-full bg-[#eef4ff] text-[#6172f3] border-2 border-white shadow-sm flex items-center justify-center shrink-0">

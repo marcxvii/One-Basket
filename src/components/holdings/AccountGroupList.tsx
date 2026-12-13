@@ -7,6 +7,7 @@ import {
   formatSignedCny,
   formatSignedPercent,
 } from '../../utils/format';
+import { BenchmarkEmblem } from '../ui/PaychainArtwork';
 
 interface AccountGroupListProps {
   accountSummaries: AccountSummary[];
@@ -100,36 +101,37 @@ export function AccountGroupList({
                       key={holding.id}
                       className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: benchmarkMeta?.color ?? '#64748b' }}
-                          />
-                          <span className="text-sm font-medium text-slate-900 truncate">
-                            {holding.name}
-                          </span>
-                          {holding.code && (
-                            <span className="text-[11px] font-mono text-slate-400">
-                              {holding.code}
-                            </span>
-                          )}
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
-                            {kindBadge}
-                          </span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-[44px] h-[44px] rounded-[12px] border border-[#f2f4f7] bg-white flex items-center justify-center shrink-0">
+                          <BenchmarkEmblem benchmarkId={holding.benchmarkId} />
                         </div>
-
-                        <div className="text-xs text-slate-500 tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                          <span>份额 {formatNumber(holding.shares, 4)}</span>
-                          <span>
-                            单价 {holding.currency === 'USD' ? '$' : '¥'}
-                            {formatNumber(val.unitPrice, 4)}
-                          </span>
-                          {holding.kind === 'otc_fund' && holding.otcAnchor?.fxAffected && (
-                            <span className="text-[11px] text-slate-400">
-                              含{holding.otcAnchor.fxPair}汇率
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm font-medium text-[#101828] truncate">
+                              {holding.name}
                             </span>
-                          )}
+                            {holding.code && (
+                              <span className="text-[11px] font-mono text-[#98a2b3]">
+                                {holding.code}
+                              </span>
+                            )}
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#eef4ff] text-[#6172f3] font-medium">
+                              {kindBadge}
+                            </span>
+                          </div>
+
+                          <div className="text-xs text-[#667085] tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            <span>份额 {formatNumber(holding.shares, 4)}</span>
+                            <span>
+                              单价 {holding.currency === 'USD' ? '$' : '¥'}
+                              {formatNumber(val.unitPrice, 4)}
+                            </span>
+                            {holding.kind === 'otc_fund' && holding.otcAnchor?.fxAffected && (
+                              <span className="text-[11px] text-[#98a2b3]">
+                                含{holding.otcAnchor.fxPair}汇率
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
 

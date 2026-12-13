@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import {
   Home,
   BarChart3,
-  Wallet,
-  User,
+  CreditCard,
+  UserCircle2,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -21,8 +21,8 @@ const LEFT_NAV: { id: ActiveTab; label: string; icon: typeof Home }[] = [
 ];
 
 const RIGHT_NAV: { id: ActiveTab; label: string; icon: typeof Home }[] = [
-  { id: 'holdings', label: '持仓', icon: Wallet },
-  { id: 'settings', label: '我的', icon: User },
+  { id: 'holdings', label: '持仓', icon: CreditCard },
+  { id: 'settings', label: '我的', icon: UserCircle2 },
 ];
 
 const ALL_NAV = [...LEFT_NAV, ...RIGHT_NAV];
@@ -35,7 +35,7 @@ export function AppShell({ children }: AppShellProps) {
   const priceSource = usePortfolioStore((s) => s.priceSource);
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] text-[#101828] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#f8f9fc] text-[#101828] flex flex-col md:flex-row">
       {/* Desktop Sidebar (Paychain Light Theme) */}
       <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-[#eaecf0] z-20">
         <div className="px-5 py-5 border-b border-[#f2f4f7] flex items-center gap-3">
@@ -73,7 +73,7 @@ export function AppShell({ children }: AppShellProps) {
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#eef4ff] text-[#6172f3]'
-                    : 'text-[#475467] hover:bg-[#f9fafb] hover:text-[#101828]'
+                    : 'text-[#475467] hover:bg-[#f8f9fc] hover:text-[#101828]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" strokeWidth={active ? 2.25 : 1.8} />
@@ -87,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => void refreshPrices()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#eaecf0] text-xs font-medium text-[#344054] hover:bg-[#f9fafb] transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#eaecf0] text-xs font-medium text-[#344054] hover:bg-[#f8f9fc] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#6172f3]" />
             刷新静态行情
@@ -102,13 +102,13 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 md:pl-64 pb-24 md:pb-10">
+      <main className="flex-1 md:pl-64 pb-28 md:pb-10">
         <div className="max-w-4xl mx-auto">{children}</div>
       </main>
 
-      {/* Mobile Bottom Tab Bar with Floating Center #6172F3 FAB (Paychain Style) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#f2f4f7] safe-bottom">
-        <div className="grid grid-cols-5 items-center h-16 max-w-md mx-auto px-2 relative">
+      {/* Mobile Bottom Nav — 1:1 Paychain Replication (clean white bar, NO white ring around center #6172F3 button, bottom pill indicator) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white shadow-[0_-6px_24px_rgba(16,24,40,0.06)] safe-bottom">
+        <div className="grid grid-cols-5 items-center h-[68px] max-w-md mx-auto px-2 relative">
           {LEFT_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -116,26 +116,33 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 key={item.id}
                 type="button"
+                aria-label={item.label}
+                title={item.label}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
-                }`}
+                className="relative h-full flex flex-col items-center justify-center cursor-pointer"
               >
-                <Icon className="w-5 h-5" strokeWidth={active ? 2.25 : 1.75} />
-                <span>{item.label}</span>
+                <Icon
+                  className={`w-[22px] h-[22px] transition-colors ${
+                    active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
+                  }`}
+                  strokeWidth={active ? 2.2 : 1.75}
+                />
+                {active && (
+                  <span className="absolute bottom-0 w-9 h-[3.5px] rounded-t-full bg-[#6172f3]" />
+                )}
               </button>
             );
           })}
 
-          {/* Center Floating Action Button */}
+          {/* Pure #6172F3 Floating Center Button — ZERO white outer border, matching Paychain 1:1 */}
           <div className="flex justify-center">
             <button
               type="button"
               onClick={() => setQuickAddOpen(true)}
               aria-label="记一笔持仓"
-              className="-mt-7 w-13 h-13 rounded-full bg-[#6172f3] active:scale-95 text-white flex items-center justify-center paychain-fab-shadow border-4 border-white transition-transform cursor-pointer"
+              className="-mt-9 w-[58px] h-[58px] rounded-full bg-[#6172f3] hover:bg-[#5263ee] active:scale-95 text-white flex items-center justify-center paychain-fab-shadow transition-transform cursor-pointer"
             >
-              <Plus className="w-6 h-6" strokeWidth={2.5} />
+              <Plus className="w-7 h-7" strokeWidth={2.4} />
             </button>
           </div>
 
@@ -146,13 +153,20 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 key={item.id}
                 type="button"
+                aria-label={item.label}
+                title={item.label}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
-                }`}
+                className="relative h-full flex flex-col items-center justify-center cursor-pointer"
               >
-                <Icon className="w-5 h-5" strokeWidth={active ? 2.25 : 1.75} />
-                <span>{item.label}</span>
+                <Icon
+                  className={`w-[22px] h-[22px] transition-colors ${
+                    active ? 'text-[#6172f3]' : 'text-[#98a2b3]'
+                  }`}
+                  strokeWidth={active ? 2.2 : 1.75}
+                />
+                {active && (
+                  <span className="absolute bottom-0 w-9 h-[3.5px] rounded-t-full bg-[#6172f3]" />
+                )}
               </button>
             );
           })}

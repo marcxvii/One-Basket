@@ -12,6 +12,7 @@ import type { PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, BackupPayload, Holding } from '../../types/portfolio';
 import { GuidedHoldingSteps } from '../holdings/GuidedHoldingSteps';
 import { formatCny } from '../../utils/format';
+import { PaychainHeroWaves, PaychainHeroArch } from '../ui/PaychainArtwork';
 
 interface OnboardingFlowProps {
   accounts: Account[];
@@ -52,22 +53,24 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] flex flex-col">
-      {/* Paychain Curved Indigo Top Hero */}
-      <div className="paychain-hero-bg text-white px-6 pt-10 pb-24 rounded-b-[36px] text-center safe-top">
-        <div className="max-w-md mx-auto space-y-2.5">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center">
+    <div className="min-h-screen bg-[#f8f9fc] flex flex-col">
+      {/* 1:1 Paychain Curved Hero with Wave Lines & Gentle White Arch */}
+      <div className="relative paychain-hero-bg text-white px-6 pt-12 pb-28 overflow-hidden text-center">
+        <PaychainHeroWaves />
+        <div className="relative z-10 max-w-md mx-auto space-y-2.5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center">
             <Briefcase className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">一篮子 One Basket</h1>
-          <p className="text-xs text-white/85">
+          <h1 className="text-[22px] font-bold tracking-tight">一篮子 One Basket</h1>
+          <p className="text-xs text-[#c7d7fe]">
             本地优先 · 个人多平台基金与 ETF 资产看板
           </p>
         </div>
+        <PaychainHeroArch fill="#f8f9fc" />
       </div>
 
       {/* Main Floating Paychain Card */}
-      <div className="flex-1 px-4 -mt-16 pb-8 safe-bottom">
+      <div className="flex-1 px-5 -mt-20 pb-10 relative z-10 safe-bottom">
         <div className="w-full max-w-md mx-auto">
           {stage === 'welcome' && (
             <div className="paychain-card rounded-[24px] p-6 sm:p-7 space-y-6 text-center">
