@@ -55,10 +55,13 @@ jobs:
         run: npm run cap:sync
 
       - name: Decode Android release keystore
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/one-basket-release.p12"
-          echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/one-basket-release.p12" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "${{ runner.temp }}/one-basket-release.p12"
+            echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/one-basket-release.p12" >> "$GITHUB_ENV"
+          fi
 
       - name: Assemble signed Android Release APK
         working-directory: android
