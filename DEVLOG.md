@@ -1,0 +1,52 @@
+# 开发日志（DEVLOG）— 一篮子 One Basket
+
+> 本文档记录项目已完成里程碑、核心架构决策与验证状态，供后续新会话或协同 Agent 快速同步上下文。
+
+## 当前进度总览
+
+- **Phase 1（前端 MVP + 本地存储 + 移动端优先交互 + Paychain 视觉复刻）**：✅ **已完成**
+- **Phase 2（零 Key 真实行情抓取脚本 + GitHub Actions 定时更新）**：✅ **已完成并实测跑通**
+- **GitHub 仓库接入**：✅ 已推送至 `https://github.com/marcxvii/One-Basket.git`（分支 `main`）
+
+---
+
+## 已交付核心能力
+
+### 1. 纯本地存储与零后端架构
+- **存储引擎**：IndexedDB（Dexie.js v4），封装在独立服务层 `src/services/storage/`（`db.ts`、`storageService.ts`）。
+- **数据表**：`accounts`（金融 App / 平台账户）、`holdings`（持仓，唯一真值为 `shares`）、`targets`（9 大核心分类目标占比）、`meta`（初始化标记与离线行情缓存）。
+- **JSON 备份**：支持一键导出 `one-basket-backup-YYYYMMDD.json` 与一键导入恢复（含 `schemaVersion: 1` 校验）。
+
+### 2. 核心估值与再平衡引擎（纯函数，位于 `src/domain/`）
+- **严格锚定份额，不滚算历史涨跌**（`src/domain/valuation.ts`）：
+  - 场内 ETF：`当前市值(CNY) = shares × latestPrice × fxRate`
+  - 场外指数基金（映射 8 大核心指数）：录入/校准时记录锚点 `OtcFundAnchor(anchorNav, anchorBenchmarkPrice, anchorFxRate)`，任意时刻估值按
+    `estimatedNav = anchorNav × (curIndex / anchorIndex) × (fxAffected ? curFx / anchorFx : 1)` 一步得出；点击「一键校准」直接覆盖 `shares` 并刷新锚点，立即归零跟踪误差。
+  - 现金/货基：`shares × 1 × fxRate`
+- **定投 / 再平衡助手**（`src/domain/rebalance.ts`）：仅买入不卖出模式，按低配缺口权重分配新增资金，使组合平滑逼近目标仓位。
+
+### 3. 精选标的池与 Phase 2 自动化行情
+- **9 大核心分类**：标普500 (`SPX`)、纳指100 (`NDX`)、纳斯达克科技 (`NDXT`)、日经225 (`N225`)、沪深300 (`CSI300`)、中证500 (`CSI500`)、恒生科技 (`HSTECH`)、黄金 (`GOLD`)、现金 (`CASH`)。
+- **主流场内 ETF**：美股 7 只（`VOO / SPY / IVV / SPLG / QQQ / QQQM / QTEC`）+ A 股 20 只（含 `159509` 景顺纳指科技、`513500`、`513100`、`513520`、`510300`、`510500`、`513130`、`518880` 等）。
+- **行情抓取脚本**（`scripts/fetch-prices.mjs`）：零外部依赖（Node 18+ 原生 `fetch`），Frankfurter ECB API 拉取 `USD/CNY`、`HKD/CNY`、`JPY/CNY` 汇率，东方财富 Push2 + Yahoo Finance 双源拉取指数与 ETF 收盘价，单标的异常自动保留旧值。本地实测：`FX=3/3, Assets=35/35`。
+- **定时任务**（`.github/workflows/update-prices.yml`）：工作日 16:00 CST 与次日 05:30 CST 自动更新并提交 `public/prices.json`，支持手动 `workflow_dispatch`。
+
+### 4. 移动端优先体验与 Paychain 视觉体系
+- **首次欢迎引导 + 3 步傻瓜式录入**（`OnboardingFlow.tsx`、`GuidedHoldingSteps.tsx`）：支持按金融 App 类型（支付宝、京东金融、微众银行、国内券商 App、主流基金公司、美股/海外券商）→ 智能推荐产品与指数分类 → 直接输入持有金额自动换算锚定份额。
+- **Paychain 1:1 视觉复刻**：
+  - `#6172F3` 散射渐变 Hero + 本地化原稿 `src/assets/paychain/hero-waves.svg`（842×842 居中散射波纹）+ 无缝 `#F9FAFB` 穹顶过渡；
+  - `196px` 虹彩毛玻璃资产卡、4 枚双色填充快捷入口图标、`#6172F3` vs `#FDE272` 对比柱状图；
+  - 移动端底部 4 Tab + 无白边中央悬浮 `#6172F3` 记账圆钮，桌面端自适应左侧导航栏。
+- **OCR 扩展预留**：`src/types/ocr.ts`（`ParsedHolding[]`、`OcrProvider`）与 `src/services/ocr/ocrAdapter.ts` 已就位，添加与校准入口均已保留「截图导入（开发中）」占位。
+
+---
+
+## 关键提交记录
+
+| Commit | 内容 |
+| --- | --- |
+| `ee2a9c4` | 初始化 Phase 1 移动端优先 MVP 与 Phase 2 实时行情抓取 |
+| `bfb0b9f` | 应用 Paychain Figma 移动金融设计体系与 4 Tab + 悬浮记账按钮 |
+| `73104cd` | 1:1 精修卡片比例、双色金融图标、无白边底部导航与大类徽章 |
+| `51314f5` | 引入原稿 `hero-waves.svg` 与散射渐变 Hero 背景 |
+| `2b6eaeb` | 修复 Hero 底部亚像素细线与 842px 波纹居中坐标（外部 Chrome 实测通过） |
