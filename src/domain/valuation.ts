@@ -121,6 +121,33 @@ export function valuateHolding(
   }
 
   // kind === 'otc_fund'
+  // Priority 1: Official confirmed daily unit NAV (单位净值) by 6-digit fund code (zero tracking drift)
+  const cleanCode = holding.code?.trim();
+  const officialQuote =
+    cleanCode && /^\d{6}$/.test(cleanCode) ? feed.otcNavs?.[cleanCode] : undefined;
+  if (officialQuote && officialQuote.nav > 0) {
+    const unitPrice = officialQuote.nav;
+    const prevUnitPrice =
+      officialQuote.prevNav > 0 ? officialQuote.prevNav : officialQuote.nav;
+    const marketValueCny = holding.shares * unitPrice * holdingFx.rate;
+    const prevValueCny = holding.shares * prevUnitPrice * holdingFx.prevRate;
+    const dailyPnlCny = marketValueCny - prevValueCny;
+    const dailyChangePercent = prevValueCny > 0 ? dailyPnlCny / prevValueCny : 0;
+
+    return {
+      holding,
+      unitPrice,
+      prevUnitPrice,
+      fxRate: holdingFx.rate,
+      marketValueCny,
+      dailyPnlCny,
+      dailyChangePercent,
+      priceAsOf: officialQuote.navDate || undefined,
+      navSource: 'official',
+    };
+  }
+
+  // Priority 2: Fallback to stateless benchmark + FX anchor estimation
   const anchor = holding.otcAnchor;
   const indexAsset = findBenchmarkIndexAsset(feed, anchor?.benchmarkId ?? holding.benchmarkId);
 
@@ -135,6 +162,7 @@ export function valuateHolding(
       marketValueCny,
       dailyPnlCny: 0,
       dailyChangePercent: 0,
+      navSource: 'estimated',
     };
   }
 
@@ -164,6 +192,7 @@ export function valuateHolding(
     dailyPnlCny,
     dailyChangePercent,
     priceAsOf: indexAsset.asOfDate,
+    navSource: 'estimated',
   };
 }
 

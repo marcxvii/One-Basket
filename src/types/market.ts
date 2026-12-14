@@ -59,10 +59,26 @@ export interface BenchmarkMeta {
   color: string;
 }
 
+export interface OtcFundNavQuote {
+  code: string;
+  name: string;
+  benchmarkId: BenchmarkId;
+  /** Official confirmed unit NAV (单位净值 dwjz), never intraday estimate */
+  nav: number;
+  prevNav: number;
+  changePercent: number;
+  /** Official NAV date YYYY-MM-DD (净值日期) */
+  navDate: string;
+  /** True when fetched directly on-device for a user's 6-digit fund code */
+  isLive?: boolean;
+}
+
 export interface PriceFeed {
   schemaVersion: 1;
   updatedAt: string;
   fxRates: Record<FxPair, FxRateQuote>;
   benchmarks: Record<BenchmarkId, BenchmarkMeta>;
   assets: MarketAsset[];
+  /** Official daily confirmed NAV map keyed by 6-digit OTC fund code */
+  otcNavs?: Record<string, OtcFundNavQuote>;
 }

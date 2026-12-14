@@ -102,6 +102,43 @@ describe('valuation engine', () => {
     const calVal = valuateHolding(calibrated, feed, assetMap);
     expect(calVal.unitPrice).toBeCloseTo(2.5, 6);
     expect(calVal.marketValueCny).toBeCloseTo(3000, 4);
+    expect(calVal.navSource).toBe('estimated');
+  });
+
+  it('prefers official confirmed daily NAV over benchmark estimation when 6-digit OTC code is present', () => {
+    const feed = createMockFeed();
+    feed.otcNavs = {
+      '050025': {
+        code: '050025',
+        name: '博时标普500ETF联接A',
+        benchmarkId: 'SPX',
+        nav: 5.1106,
+        prevNav: 5.2588,
+        changePercent: -0.028181,
+        navDate: '2026-12-10',
+      },
+    };
+    const assetMap = new Map(feed.assets.map((a) => [a.id, a]));
+
+    const holding: Holding = {
+      id: 'h_otc_official',
+      accountId: 'a1',
+      kind: 'otc_fund',
+      name: '博时标普500ETF联接A',
+      code: '050025',
+      benchmarkId: 'SPX',
+      shares: 1000,
+      currency: 'CNY',
+      otcAnchor: buildOtcAnchor(feed, 'SPX', true, 2.0),
+      updatedAt: '2026-10-01T00:00:00Z',
+    };
+
+    const val = valuateHolding(holding, feed, assetMap);
+    expect(val.navSource).toBe('official');
+    expect(val.unitPrice).toBeCloseTo(5.1106, 4);
+    expect(val.marketValueCny).toBeCloseTo(5110.6, 2);
+    expect(val.dailyPnlCny).toBeCloseTo(1000 * (5.1106 - 5.2588), 2);
+    expect(val.priceAsOf).toBe('2026-12-10');
   });
 
   it('aggregates portfolio summary across accounts and 9 benchmark deviations', () => {

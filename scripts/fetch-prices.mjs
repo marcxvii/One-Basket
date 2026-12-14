@@ -223,6 +223,97 @@ async function fetchEastmoneyQuote(secid) {
   };
 }
 
+/**
+ * Fetch official confirmed daily unit NAV (单位净值, never intraday estimate)
+ * for a 6-digit Chinese OTC fund code.
+ * Primary: Eastmoney f10/lsjz API; Fallback: pingzhongdata/{code}.js
+ */
+async function fetchOtcFundOfficialNav(code) {
+  // Primary: Eastmoney official historical NAV API
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const url = `https://api.fund.eastmoney.com/f10/lsjz?fundCode=${encodeURIComponent(
+        code
+      )}&pageIndex=1&pageSize=2`;
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': USER_AGENT,
+          Referer: 'https://fundf10.eastmoney.com/',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const list = json?.Data?.LSJZList;
+      if (Array.isArray(list) && list.length > 0) {
+        const latest = list[0];
+        const prev = list[1];
+        const nav = Number(latest?.DWJZ);
+        const prevNav = Number(prev?.DWJZ) || nav;
+        const navDate = String(latest?.FSRQ ?? '').slice(0, 10);
+        if (Number.isFinite(nav) && nav > 0 && /^\d{4}-\d{2}-\d{2}$/.test(navDate)) {
+          const jzzzl = Number(latest?.JZZZL);
+          const changePercent = Number.isFinite(jzzzl)
+            ? roundRate(jzzzl / 100)
+            : prevNav > 0
+              ? roundRate((nav - prevNav) / prevNav)
+              : 0;
+          return {
+            nav: Number(nav.toFixed(4)),
+            prevNav: Number(prevNav.toFixed(4)),
+            changePercent,
+            navDate,
+          };
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    // Fall through to pingzhongdata
+  }
+
+  // Fallback: Eastmoney pingzhongdata JS (contains official Data_netWorthTrend)
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const url = `https://fund.eastmoney.com/pingzhongdata/${encodeURIComponent(code)}.js`;
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, Referer: 'https://fund.eastmoney.com/' },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    const trendMatch = text.match(/var\s+Data_netWorthTrend\s*=\s*(\[[\s\S]*?\]);/);
+    if (!trendMatch) throw new Error('No Data_netWorthTrend');
+    const trend = JSON.parse(trendMatch[1]);
+    if (!Array.isArray(trend) || trend.length === 0) {
+      throw new Error('Empty netWorthTrend');
+    }
+    const latest = trend[trend.length - 1];
+    const prev = trend.length >= 2 ? trend[trend.length - 2] : latest;
+    const nav = Number(latest?.y);
+    const prevNav = Number(prev?.y) || nav;
+    const ts = Number(latest?.x);
+    if (!Number.isFinite(nav) || nav <= 0) throw new Error('Invalid NAV');
+    // Eastmoney timestamps are UTC+8 midnight; shift +8h before ISO date slice
+    const navDate = Number.isFinite(ts)
+      ? new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+    return {
+      nav: Number(nav.toFixed(4)),
+      prevNav: Number(prevNav.toFixed(4)),
+      changePercent: prevNav > 0 ? roundRate((nav - prevNav) / prevNav) : 0,
+      navDate,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function roundPrice(n) {
   if (n >= 100) return Number(n.toFixed(2));
   if (n >= 10) return Number(n.toFixed(3));
@@ -244,6 +335,8 @@ async function main() {
   let fxUpdated = 0;
   let assetsUpdated = 0;
   let assetsKept = 0;
+  let otcUpdated = 0;
+  let otcKept = 0;
 
   console.log('[one-basket] Fetching FX rates...');
   try {
@@ -338,7 +431,32 @@ async function main() {
     await sleep(80);
   }
 
-  if (fxUpdated === 0 && assetsUpdated === 0) {
+  // Fetch official confirmed daily NAVs for built-in OTC funds
+  const otcEntries = Object.values(feed.otcNavs ?? {});
+  if (otcEntries.length > 0) {
+    console.log('[one-basket] Fetching OTC fund official NAVs...');
+    for (const item of otcEntries) {
+      try {
+        const q = await fetchOtcFundOfficialNav(item.code);
+        item.nav = q.nav;
+        item.prevNav = q.prevNav;
+        item.changePercent = q.changePercent;
+        item.navDate = q.navDate;
+        otcUpdated++;
+        console.log(
+          `  ✓ ${item.code} ${item.name}: ${q.nav} (${q.navDate}, ${(
+            q.changePercent * 100
+          ).toFixed(2)}%)`
+        );
+      } catch {
+        otcKept++;
+        console.warn(`  ! Keeping previous NAV for OTC ${item.code}`);
+      }
+      await sleep(80);
+    }
+  }
+
+  if (fxUpdated === 0 && assetsUpdated === 0 && otcUpdated === 0) {
     throw new Error('All market data sources failed; aborting write to preserve existing prices.json');
   }
 
@@ -346,7 +464,7 @@ async function main() {
   await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(feed, null, 2)}\n`, 'utf-8');
 
   console.log(
-    `\n[one-basket] Done. Updated FX=${fxUpdated}/3, Assets=${assetsUpdated}/${feed.assets.length} (kept=${assetsKept}).`
+    `\n[one-basket] Done. Updated FX=${fxUpdated}/3, Assets=${assetsUpdated}/${feed.assets.length} (kept=${assetsKept}), OTC=${otcUpdated}/${otcEntries.length} (kept=${otcKept}).`
   );
 }
 

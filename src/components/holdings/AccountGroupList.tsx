@@ -93,7 +93,9 @@ export function AccountGroupList({
                         ? '美股 ETF'
                         : 'A股 ETF'
                       : holding.kind === 'otc_fund'
-                        ? `场外 · 映射${benchmarkMeta?.name ?? holding.benchmarkId}`
+                        ? val.navSource === 'official'
+                          ? `场外 · 官方净值`
+                          : `场外 · 映射${benchmarkMeta?.name ?? holding.benchmarkId}`
                         : '现金 / 货基';
 
                   return (
@@ -123,14 +125,24 @@ export function AccountGroupList({
                           <div className="text-xs text-[#667085] tabular-nums flex flex-wrap items-center gap-x-3 gap-y-0.5">
                             <span>份额 {formatNumber(holding.shares, 4)}</span>
                             <span>
-                              单价 {holding.currency === 'USD' ? '$' : '¥'}
+                              {holding.kind === 'otc_fund' && val.navSource === 'official'
+                                ? '净值 '
+                                : '单价 '}
+                              {holding.currency === 'USD' ? '$' : '¥'}
                               {formatNumber(val.unitPrice, 4)}
                             </span>
-                            {holding.kind === 'otc_fund' && holding.otcAnchor?.fxAffected && (
-                              <span className="text-[11px] text-[#98a2b3]">
-                                含{holding.otcAnchor.fxPair}汇率
+                            {holding.kind === 'otc_fund' && val.navSource === 'official' && val.priceAsOf && (
+                              <span className="text-[11px] text-emerald-600 font-mono">
+                                {val.priceAsOf.slice(5)}确认
                               </span>
                             )}
+                            {holding.kind === 'otc_fund' &&
+                              val.navSource !== 'official' &&
+                              holding.otcAnchor?.fxAffected && (
+                                <span className="text-[11px] text-[#98a2b3]">
+                                  含{holding.otcAnchor.fxPair}汇率
+                                </span>
+                              )}
                           </div>
                         </div>
                       </div>

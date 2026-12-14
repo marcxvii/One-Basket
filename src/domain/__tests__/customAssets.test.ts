@@ -5,6 +5,7 @@ import {
   buildCustomEtfAsset,
   mergePriceFeedWithCustomAssets,
 } from '../customAssets';
+import { parsePingzhongDataScript } from '../../services/market/otcNavService';
 import { valuateHolding } from '../valuation';
 
 const baseFeed: PriceFeed = {
@@ -114,5 +115,39 @@ describe('customAssets domain', () => {
     );
     // 10 shares * $90 * 7.0 USD/CNY = 6300 CNY
     expect(val.marketValueCny).toBeCloseTo(6300, 2);
+  });
+
+  it('parses pingzhongdata official confirmed NAV and merges newer live OTC NAVs into feed', () => {
+    const sampleScript = `
+      var fS_name = "天弘纳斯达克100指数发起(QDII)D";
+      var fS_code = "022525";
+      var Data_netWorthTrend = [{"x":1765296000000,"y":1.8225},{"x":1765382400000,"y":1.7657}];
+    `;
+    const parsed = parsePingzhongDataScript('022525', sampleScript, 'NDX');
+    expect(parsed).not.toBeNull();
+    expect(parsed?.name).toBe('天弘纳斯达克100指数发起(QDII)D');
+    expect(parsed?.nav).toBeCloseTo(1.7657, 4);
+    expect(parsed?.prevNav).toBeCloseTo(1.8225, 4);
+    expect(parsed?.isLive).toBe(true);
+
+    const feedWithOtc = {
+      ...baseFeed,
+      otcNavs: {
+        '022525': {
+          code: '022525',
+          name: '天弘纳斯达克100指数D',
+          benchmarkId: 'NDX' as const,
+          nav: 1.7,
+          prevNav: 1.7,
+          changePercent: 0,
+          navDate: '2025-12-01',
+        },
+      },
+    };
+    const merged = mergePriceFeedWithCustomAssets(feedWithOtc, [], {
+      '022525': parsed!,
+    });
+    expect(merged.otcNavs?.['022525']?.nav).toBeCloseTo(1.7657, 4);
+    expect(merged.otcNavs?.['022525']?.name).toBe('天弘纳斯达克100指数D');
   });
 });

@@ -7,7 +7,7 @@ import {
   type ThemeMode,
 } from '../services/platform/themeService';
 
-const APP_VERSION = 'v0.3.0';
+const APP_VERSION = 'v0.3.1';
 const RELEASES_API = 'https://api.github.com/repos/marcxvii/One-Basket/releases/latest';
 const RELEASES_PAGE = 'https://github.com/marcxvii/One-Basket/releases';
 import type { MarketAsset, PriceFeed } from '../types/market';

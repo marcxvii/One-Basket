@@ -77,6 +77,9 @@
   - 支持在设置页「自选 ETF 标的池」及添加持仓向导第 2 步内联新增/编辑/删除 A股/美股自选 ETF，纯本地 IndexedDB 存储并纳入 JSON 备份，自动与内置 `PriceFeed` 合并参与估值、定投、再平衡与 OCR 匹配。
 - **Android 原生离线 OCR（ML Kit）升级**（`NativeOcrPlugin.java`、`MainActivity.java`、`nativeOcrBridge.ts`、`ocrAdapter.ts`）：
   - 集成 `com.google.mlkit:text-recognition-chinese:16.0.1` 离线打包模型（免首次下载、无需 GMS），支持按视觉行坐标重构多列持仓截图；Android 端优先调用原生 ML Kit 引擎，失败或 Web/PWA 端自动回退本地 Tesseract WASM。
+- **场外基金每日官方确认净值（方案 1 + 方案 2 结合）**（`scripts/fetch-prices.mjs`、`public/prices.json`、`src/services/market/otcNavService.ts`、`src/domain/valuation.ts`）：
+  - 内置 52 只全市场美股标普500 / 纳指100 / 纳指科技场外基金（人民币 A/C/D 类，实测 52/52 每日官方净值拉通），GitHub Actions 定时更新写入 `prices.json`；
+  - 客户端支持任意 6 位场外基金代码直拉官方确认单位净值（Android 走 `CapacitorHttp` 无跨域，Web 走序列化 `pingzhongdata` JSONP），零盘中预估、零后端；有官方净值时直算 `shares × officialNav` 并标注确认日期，无代码或离线时自动回退指数+汇率锚定估算。
 
 ---
 

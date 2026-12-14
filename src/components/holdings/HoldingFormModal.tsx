@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ScanLine, Search } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, Holding, HoldingKind } from '../../types/portfolio';
@@ -23,12 +23,23 @@ export function HoldingFormModal({
   onClose,
   onSave,
 }: HoldingFormModalProps) {
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, []);
+
   // Adding a new holding uses the foolproof 3-step Mobile-First Guided Wizard
   if (!initialHolding) {
     return (
-      <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-none">
         <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[92vh] flex flex-col">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <h3 className="font-semibold text-base text-slate-900">添加持仓</h3>
             <button
               type="button"
@@ -38,7 +49,7 @@ export function HoldingFormModal({
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="p-5 overflow-y-auto safe-bottom">
+          <div className="p-5 overflow-y-auto overscroll-contain safe-bottom">
             <GuidedHoldingSteps
               accounts={accounts}
               feed={feed}
@@ -241,9 +252,9 @@ function EditHoldingModal({
   const otcBenchmarks = BENCHMARK_ORDER.filter((b) => b !== 'CASH');
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-none">
       <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
           <h3 className="font-semibold text-base text-slate-900">编辑持仓</h3>
           <div className="flex items-center gap-2">
             <input
@@ -272,7 +283,7 @@ function EditHoldingModal({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto safe-bottom">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto overscroll-contain safe-bottom">
           {ocrStatus && (
             <div className="p-3 rounded-xl bg-[#eef4ff] border border-[#6172f3]/20 text-xs text-[#3538cd]">
               {ocrStatus}

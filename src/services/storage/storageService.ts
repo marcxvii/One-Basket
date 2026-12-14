@@ -1,5 +1,10 @@
 import { db } from './db';
-import { BENCHMARK_ORDER, type MarketAsset, type PriceFeed } from '../../types/market';
+import {
+  BENCHMARK_ORDER,
+  type MarketAsset,
+  type OtcFundNavQuote,
+  type PriceFeed,
+} from '../../types/market';
 import type {
   Account,
   AssetSnapshot,
@@ -12,6 +17,7 @@ import type {
 
 const META_KEY_SEEDED = 'initialized_v1';
 const META_KEY_CACHED_PRICES = 'cached_price_feed_v1';
+const META_KEY_CACHED_OTC_NAVS = 'cached_otc_navs_v1';
 
 export const DEFAULT_ACCOUNTS: Account[] = [
   {
@@ -146,6 +152,20 @@ export const storageService = {
   async getCachedPriceFeed(): Promise<PriceFeed | null> {
     const rec = await db.meta.get(META_KEY_CACHED_PRICES);
     return (rec?.value as PriceFeed | undefined) ?? null;
+  },
+
+  // Client-fetched official OTC fund NAV cache
+  async saveCachedOtcNavs(navs: Record<string, OtcFundNavQuote>): Promise<void> {
+    await db.meta.put({
+      key: META_KEY_CACHED_OTC_NAVS,
+      value: navs,
+      updatedAt: new Date().toISOString(),
+    });
+  },
+
+  async getCachedOtcNavs(): Promise<Record<string, OtcFundNavQuote>> {
+    const rec = await db.meta.get(META_KEY_CACHED_OTC_NAVS);
+    return (rec?.value as Record<string, OtcFundNavQuote> | undefined) ?? {};
   },
 
   // Daily Net-Worth Snapshots

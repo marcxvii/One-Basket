@@ -73,6 +73,7 @@ export function HoldingsPage({
     const now = Date.now();
     return summary.holdingValuations.filter((v) => {
       if (v.holding.kind !== 'otc_fund') return false;
+      if (v.navSource === 'official') return false;
       const refIso = v.holding.otcAnchor?.anchoredAt ?? v.holding.updatedAt;
       const ts = Date.parse(refIso);
       return Number.isFinite(ts) && now - ts > thresholdMs;

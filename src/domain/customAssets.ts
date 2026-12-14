@@ -1,4 +1,9 @@
-import type { BenchmarkId, MarketAsset, PriceFeed } from '../types/market';
+import type {
+  BenchmarkId,
+  MarketAsset,
+  OtcFundNavQuote,
+  PriceFeed,
+} from '../types/market';
 
 export interface CustomEtfInput {
   code: string;
@@ -49,35 +54,69 @@ export function buildCustomEtfAsset(
 }
 
 /**
- * Merge built-in PriceFeed with user-defined local custom ETFs.
- * Built-in assets always take precedence if a matching id or same (venue, code) is later added officially.
+ * Merge built-in PriceFeed with user-defined local custom ETFs and client-fetched live OTC NAVs.
+ * - Built-in ETFs always take precedence if a matching id or (venue, code) exists officially.
+ * - For OTC fund NAVs, whichever quote has a valid nav (>0) and newer navDate wins.
  */
 export function mergePriceFeedWithCustomAssets(
   baseFeed: PriceFeed,
-  customAssets: MarketAsset[]
+  customAssets: MarketAsset[],
+  liveOtcNavs?: Record<string, OtcFundNavQuote>
 ): PriceFeed {
-  if (!customAssets || customAssets.length === 0) return baseFeed;
+  let nextAssets = baseFeed.assets;
 
-  const builtInIds = new Set(baseFeed.assets.map((a) => a.id));
-  const builtInVenueCodes = new Set(
-    baseFeed.assets
-      .filter((a) => a.type === 'etf')
-      .map((a) => `${a.venue}:${a.code.toUpperCase()}`)
-  );
+  if (customAssets && customAssets.length > 0) {
+    const builtInIds = new Set(baseFeed.assets.map((a) => a.id));
+    const builtInVenueCodes = new Set(
+      baseFeed.assets
+        .filter((a) => a.type === 'etf')
+        .map((a) => `${a.venue}:${a.code.toUpperCase()}`)
+    );
 
-  const extra: MarketAsset[] = [];
-  for (const item of customAssets) {
-    const key = `${item.venue}:${item.code.toUpperCase()}`;
-    if (builtInIds.has(item.id) || builtInVenueCodes.has(key)) {
-      continue;
+    const extra: MarketAsset[] = [];
+    for (const item of customAssets) {
+      const key = `${item.venue}:${item.code.toUpperCase()}`;
+      if (builtInIds.has(item.id) || builtInVenueCodes.has(key)) {
+        continue;
+      }
+      extra.push({ ...item, isCustom: true });
     }
-    extra.push({ ...item, isCustom: true });
+
+    if (extra.length > 0) {
+      nextAssets = [...baseFeed.assets, ...extra];
+    }
   }
 
-  if (extra.length === 0) return baseFeed;
+  let nextOtcNavs = baseFeed.otcNavs;
+  if (liveOtcNavs && Object.keys(liveOtcNavs).length > 0) {
+    const merged: Record<string, OtcFundNavQuote> = { ...(baseFeed.otcNavs ?? {}) };
+    for (const [code, live] of Object.entries(liveOtcNavs)) {
+      if (!live || !(live.nav > 0)) continue;
+      const existing = merged[code];
+      if (
+        !existing ||
+        !(existing.nav > 0) ||
+        (live.navDate && (!existing.navDate || live.navDate >= existing.navDate))
+      ) {
+        merged[code] = {
+          ...existing,
+          ...live,
+          // Keep curated Chinese display name & benchmarkId if already in built-in catalog
+          name: existing?.name || live.name,
+          benchmarkId: existing?.benchmarkId ?? live.benchmarkId,
+        };
+      }
+    }
+    nextOtcNavs = merged;
+  }
+
+  if (nextAssets === baseFeed.assets && nextOtcNavs === baseFeed.otcNavs) {
+    return baseFeed;
+  }
 
   return {
     ...baseFeed,
-    assets: [...baseFeed.assets, ...extra],
+    assets: nextAssets,
+    otcNavs: nextOtcNavs,
   };
 }

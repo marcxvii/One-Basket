@@ -10,6 +10,8 @@ export interface HoldingValuation {
   dailyPnlCny: number;
   dailyChangePercent: number;
   priceAsOf?: string;
+  /** For OTC funds: 'official' when valued by confirmed daily NAV, 'estimated' when anchored to benchmark */
+  navSource?: 'official' | 'estimated';
 }
 
 export interface AccountSummary {

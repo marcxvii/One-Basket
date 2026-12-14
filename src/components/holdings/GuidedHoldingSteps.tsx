@@ -9,7 +9,7 @@ import {
   Search,
   Plus,
 } from 'lucide-react';
-import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
+import { BENCHMARK_ORDER, type BenchmarkId, type OtcFundNavQuote, type PriceFeed } from '../../types/market';
 import type {
   Account,
   AccountPlatformType,
@@ -24,6 +24,7 @@ import {
 } from '../../constants/platforms';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
 import { buildCustomEtfAsset } from '../../domain/customAssets';
+import { fetchOfficialOtcFundNav, normalizeOtcCode } from '../../services/market/otcNavService';
 import { formatLocalDate } from '../../domain/dca';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
@@ -90,6 +91,15 @@ export function GuidedHoldingSteps({
   const existingHoldings = usePortfolioStore((s) => s.holdings);
   const saveDcaPlan = usePortfolioStore((s) => s.saveDcaPlan);
   const saveCustomAsset = usePortfolioStore((s) => s.saveCustomAsset);
+  const saveLiveOtcNav = usePortfolioStore((s) => s.saveLiveOtcNav);
+
+  // OTC official NAV search, benchmark/share-class filters & live 6-digit code lookup in Step 2
+  const [otcSearch, setOtcSearch] = useState('');
+  const [otcBenchmarkFilter, setOtcBenchmarkFilter] = useState<BenchmarkId | 'ALL'>('ALL');
+  const [otcShareClassFilter, setOtcShareClassFilter] = useState<'ALL' | 'A' | 'C' | 'D'>('ALL');
+  const [otcLookupLoading, setOtcLookupLoading] = useState(false);
+  const [otcLookupError, setOtcLookupError] = useState<string | null>(null);
+  const [selectedOtcQuote, setSelectedOtcQuote] = useState<OtcFundNavQuote | null>(null);
 
   // Quick inline custom ETF creator in Step 2
   const [quickCustomOpen, setQuickCustomOpen] = useState(false);
@@ -200,12 +210,81 @@ export function GuidedHoldingSteps({
 
   const handlePickOtcBenchmark = (b: BenchmarkId) => {
     setSelectedBenchmark(b);
+    setSelectedOtcQuote(null);
     const meta = feed.benchmarks[b];
     setFxAffected(Boolean(meta?.defaultFxPair));
     setCustomName(`${meta?.name ?? b}指数基金`);
+    setFundCode('');
     setAnchorNavInput('1');
+    setInputMode('amount');
     setStep(3);
   };
+
+  const handlePickOtcFundQuote = (quote: OtcFundNavQuote) => {
+    setSelectedBenchmark(quote.benchmarkId);
+    setSelectedOtcQuote(quote);
+    const meta = feed.benchmarks[quote.benchmarkId];
+    setFxAffected(Boolean(meta?.defaultFxPair));
+    setCustomName(quote.name);
+    setFundCode(quote.code);
+    setAnchorNavInput(quote.nav > 0 ? String(quote.nav) : '1');
+    setInputMode('amount');
+    setStep(3);
+  };
+
+  const handleLookupOtcCode = async () => {
+    const code = normalizeOtcCode(otcSearch);
+    if (!code) {
+      setOtcLookupError('请输入 6 位数字基金代码（如 050025）');
+      return;
+    }
+    setOtcLookupLoading(true);
+    setOtcLookupError(null);
+    try {
+      const existing = feed.otcNavs?.[code];
+      if (existing && existing.nav > 0) {
+        handlePickOtcFundQuote(existing);
+        return;
+      }
+      const fetched = await fetchOfficialOtcFundNav(code, selectedBenchmark);
+      if (!fetched) {
+        setOtcLookupError(`未查询到 ${code} 的官方净值，请检查代码或直接点选下方指数分类`);
+        return;
+      }
+      await saveLiveOtcNav(fetched);
+      handlePickOtcFundQuote(fetched);
+    } finally {
+      setOtcLookupLoading(false);
+    }
+  };
+
+  const availableOtcBenchmarks = useMemo(() => {
+    const set = new Set(Object.values(feed.otcNavs ?? {}).map((item) => item.benchmarkId));
+    return BENCHMARK_ORDER.filter((b) => set.has(b));
+  }, [feed]);
+
+  const builtInOtcList = useMemo(() => {
+    const all = Object.values(feed.otcNavs ?? {});
+    const q = otcSearch.trim().toLowerCase();
+    return all.filter((item) => {
+      if (otcBenchmarkFilter !== 'ALL' && item.benchmarkId !== otcBenchmarkFilter) {
+        return false;
+      }
+      if (otcShareClassFilter !== 'ALL') {
+        const suffixMatch = item.name.trim().match(/([ACD])$/i);
+        const shareClass = suffixMatch?.[1]?.toUpperCase();
+        if (shareClass !== otcShareClassFilter) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      return (
+        item.code.includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        (feed.benchmarks[item.benchmarkId]?.name.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [feed, otcSearch, otcBenchmarkFilter, otcShareClassFilter]);
 
   const handlePickEtf = (assetId: string) => {
     setSelectedAssetId(assetId);
@@ -214,6 +293,7 @@ export function GuidedHoldingSteps({
       setCustomName(asset.name);
       setFundCode(asset.code);
     }
+    setInputMode('shares');
     setStep(3);
   };
 
@@ -254,6 +334,7 @@ export function GuidedHoldingSteps({
     setQuickCustomCode('');
     setQuickCustomName('');
     setQuickCustomPrice('');
+    setInputMode('shares');
     setStep(3);
   };
 
@@ -261,6 +342,7 @@ export function GuidedHoldingSteps({
     setProductChoice('cash');
     setEntryMode('single');
     setCustomName(currentPreset.cashDefaultName);
+    setInputMode('amount');
     setStep(3);
   };
 
@@ -416,7 +498,13 @@ export function GuidedHoldingSteps({
         </div>
         <span className="font-medium text-slate-500">
           第 {step} / 3 步 ·{' '}
-          {step === 1 ? '选金融 App' : step === 2 ? '选产品分类' : '填持有金额'}
+          {step === 1
+            ? '选金融 App'
+            : step === 2
+              ? '选产品分类'
+              : inputMode === 'shares'
+                ? '填持有股数'
+                : '填持有金额'}
         </span>
       </div>
 
@@ -577,35 +665,171 @@ export function GuidedHoldingSteps({
             })}
           </div>
 
-          {/* OTC Fund: 8 Core Index Category Cards */}
+          {/* OTC Fund: Built-in US OTC Official NAV Pool + 6-digit Live Lookup + 8 Core Index Categories */}
           {productChoice === 'otc_fund' && (
-            <div className="space-y-2">
-              <div className="text-xs font-medium text-slate-600">
-                点选该基金跟踪的指数分类：
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {otcBenchmarks.map((b) => {
-                  const meta = feed.benchmarks[b];
-                  return (
+            <div className="space-y-3">
+              {/* Search built-in S&P500/NDX/NDXT A/C/D OTC funds or lookup any 6-digit code */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-600">
+                    搜美股场外基金（A/C/D）或输 6 位代码查官方净值：
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="relative flex-1">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={otcSearch}
+                      onChange={(e) => {
+                        setOtcSearch(e.target.value);
+                        setOtcLookupError(null);
+                      }}
+                      placeholder="搜代码/公司，如 050025 / 270042 / 022525 / 天弘"
+                      className="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                    />
+                  </div>
+                  {normalizeOtcCode(otcSearch) && (
                     <button
-                      key={b}
                       type="button"
-                      onClick={() => handlePickOtcBenchmark(b)}
-                      className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-900 active:scale-[0.99] transition-all cursor-pointer"
+                      disabled={otcLookupLoading}
+                      onClick={() => void handleLookupOtcCode()}
+                      className="px-3 py-2 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-xs font-semibold shrink-0 disabled:opacity-50 cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: meta?.color ?? '#64748b' }}
-                        />
-                        <span className="text-sm font-medium text-slate-800 truncate">
-                          {meta?.name ?? b}
-                        </span>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                      {otcLookupLoading ? '查询中…' : '查官方净值'}
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+                {otcLookupError && (
+                  <div className="text-[11px] text-rose-600">{otcLookupError}</div>
+                )}
+
+                {/* Benchmark Category Pills (标普500 / 纳指100 / 纳斯达克科技) */}
+                {availableOtcBenchmarks.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setOtcBenchmarkFilter('ALL')}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 cursor-pointer ${
+                          otcBenchmarkFilter === 'ALL'
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-100 text-slate-600'
+                        }`}
+                      >
+                        全部指数
+                      </button>
+                      {availableOtcBenchmarks.map((b) => (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => setOtcBenchmarkFilter(b)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 cursor-pointer ${
+                            otcBenchmarkFilter === b
+                              ? 'bg-slate-900 text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {feed.benchmarks[b]?.name ?? b}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Share Class Filter Pills (A / C / D) */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        {(
+                          [
+                            { id: 'ALL', label: '全部份额' },
+                            { id: 'A', label: 'A类' },
+                            { id: 'C', label: 'C类' },
+                            { id: 'D', label: 'D类' },
+                          ] as const
+                        ).map((cls) => (
+                          <button
+                            key={cls.id}
+                            type="button"
+                            onClick={() => setOtcShareClassFilter(cls.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors ${
+                              otcShareClassFilter === cls.id
+                                ? 'bg-[#6172f3] text-white'
+                                : 'bg-[#eef4ff]/70 text-[#6172f3] hover:bg-[#eef4ff]'
+                            }`}
+                          >
+                            {cls.label}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                        共 {builtInOtcList.length} 只
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {availableOtcBenchmarks.length > 0 && (
+                  <div className="max-h-44 overflow-y-auto overscroll-contain divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white">
+                    {builtInOtcList.map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => handlePickOtcFundQuote(item)}
+                        className="w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-50 active:bg-slate-100 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-slate-900 truncate">
+                            {item.name}
+                          </div>
+                          <div className="text-[11px] text-slate-400 font-mono">
+                            {item.code} · {feed.benchmarks[item.benchmarkId]?.name}
+                            {item.navDate ? ` · ${item.navDate.slice(5)}净值` : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                            {item.nav > 0 ? `¥${item.nav.toFixed(4)}` : '估算'}
+                          </span>
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
+                        </div>
+                      </button>
+                    ))}
+                    {builtInOtcList.length === 0 && (
+                      <div className="px-3.5 py-4 text-center text-xs text-slate-400">
+                        当前筛选条件下暂无内置基金，可直接输入 6 位代码查询官方净值
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 pt-0.5">
+                <div className="text-xs font-medium text-slate-600">
+                  或直接按跟踪指数录入（指数+汇率估算）：
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {otcBenchmarks.map((b) => {
+                    const meta = feed.benchmarks[b];
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => handlePickOtcBenchmark(b)}
+                        className="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-900 active:scale-[0.99] transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: meta?.color ?? '#64748b' }}
+                          />
+                          <span className="text-sm font-medium text-slate-800 truncate">
+                            {meta?.name ?? b}
+                          </span>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
@@ -829,6 +1053,19 @@ export function GuidedHoldingSteps({
             </div>
           )}
 
+          {productChoice === 'otc_fund' && selectedOtcQuote && selectedOtcQuote.nav > 0 && (
+            <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[11px] text-emerald-700 flex items-center justify-between gap-2">
+              <span>
+                已匹配官方确认净值 <strong>¥{selectedOtcQuote.nav.toFixed(4)}</strong>
+              </span>
+              {selectedOtcQuote.navDate && (
+                <span className="font-mono text-emerald-600/80">
+                  {selectedOtcQuote.navDate}
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Entry Mode Switch: Single Holding vs Auto DCA (hidden for cash) */}
           {productChoice !== 'cash' && (
             <div className="grid grid-cols-2 gap-1 p-1 bg-[#f2f4f7] rounded-xl text-xs">
@@ -985,7 +1222,30 @@ export function GuidedHoldingSteps({
             </div>
           )}
 
-          {/* Big Mobile-friendly Amount Input */}
+          {/* ETF Share-First Guidance Banner */}
+          {(productChoice === 'cn_etf' || productChoice === 'us_etf') && (
+            <div className="px-3 py-2.5 rounded-xl bg-[#eef4ff]/70 border border-[#6172f3]/20 text-[11px] text-[#3538cd] leading-relaxed space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold">
+                  为什么场内 ETF 推荐直接填股数？
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setInputMode((m) => (m === 'shares' ? 'amount' : 'shares'))
+                  }
+                  className="text-[11px] font-medium text-[#6172f3] underline shrink-0 cursor-pointer"
+                >
+                  {inputMode === 'shares' ? '改按金额填' : '改回填股数（推荐）'}
+                </button>
+              </div>
+              <p className="text-[#475467]">
+                场内 ETF 盘中价格每秒波动，而软件每日收盘后更新行情。直接填券商里显示的<strong>持仓股数</strong>，不受盘中涨跌影响，每日收盘估值才最准。
+              </p>
+            </div>
+          )}
+
+          {/* Big Mobile-friendly Amount or Shares Input */}
           {inputMode === 'amount' ? (
             <div className="space-y-2.5">
               <label className="block text-xs font-medium text-slate-600">
@@ -1029,18 +1289,28 @@ export function GuidedHoldingSteps({
           ) : (
             <div className="space-y-2">
               <label className="block text-xs font-medium text-slate-600">
-                当前持有份额
+                {productChoice === 'cn_etf' || productChoice === 'us_etf'
+                  ? isDcaEnabled
+                    ? '目前已持有的股数（刚开始定投可留空）'
+                    : '当前持有股数（看券商里的持仓股数）'
+                  : '当前持有份额'}
               </label>
               <input
                 type="number"
                 inputMode="decimal"
                 step="any"
                 min="0"
-                autoFocus
+                autoFocus={!isDcaEnabled}
                 value={sharesInput}
                 onChange={(e) => setSharesInput(e.target.value)}
-                placeholder="输入准确持有份额"
-                className="w-full px-4 py-3 rounded-2xl border border-slate-300 text-xl font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900/15"
+                placeholder={
+                  productChoice === 'cn_etf'
+                    ? '例如 1000（A股通常为 100 股的整数倍）'
+                    : productChoice === 'us_etf'
+                      ? '例如 20（填券商里的持有股数）'
+                      : '输入准确持有份额'
+                }
+                className="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-2xl font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900"
                 required={!isDcaEnabled}
               />
             </div>
@@ -1052,9 +1322,13 @@ export function GuidedHoldingSteps({
               <span>保存后即按计划自动定投入账</span>
             ) : (
               <>
-                <span>约 {formatNumber(computed.shares, 2)} 份</span>
                 <span>
-                  当前金额 <strong className="text-slate-900">{formatCny(computed.valueCny)}</strong>
+                  {productChoice === 'cn_etf' || productChoice === 'us_etf'
+                    ? `参考收盘价 ${computed.currency === 'USD' ? '$' : '¥'}${computed.unitPriceOrig} · ${formatNumber(computed.shares, 2)} 股`
+                    : `约 ${formatNumber(computed.shares, 2)} 份`}
+                </span>
+                <span>
+                  约合估值 <strong className="text-slate-900">{formatCny(computed.valueCny)}</strong>
                 </span>
               </>
             )}
@@ -1125,7 +1399,19 @@ export function GuidedHoldingSteps({
                         <input
                           type="text"
                           value={fundCode}
-                          onChange={(e) => setFundCode(e.target.value)}
+                          onChange={(e) => {
+                            const nextCode = e.target.value;
+                            setFundCode(nextCode);
+                            const normalized = normalizeOtcCode(nextCode);
+                            const matched = normalized ? feed.otcNavs?.[normalized] : undefined;
+                            if (matched && matched.nav > 0) {
+                              setSelectedOtcQuote(matched);
+                              setAnchorNavInput(String(matched.nav));
+                              if (!customName.trim() || customName.endsWith('指数基金')) {
+                                setCustomName(matched.name);
+                              }
+                            }
+                          }}
                           placeholder="如 050025"
                           className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                         />
