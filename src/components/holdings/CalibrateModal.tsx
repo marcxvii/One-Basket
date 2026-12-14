@@ -3,7 +3,11 @@ import { X, Crosshair, ScanLine } from 'lucide-react';
 import type { PriceFeed } from '../../types/market';
 import type { Holding } from '../../types/portfolio';
 import type { HoldingValuation } from '../../types/valuation';
-import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
+import {
+  buildOtcAnchor,
+  computeCostBasisFromReturn,
+  getFxRate,
+} from '../../domain/valuation';
 import { formatCny, formatNumber } from '../../utils/format';
 import { ocrProvider } from '../../services/ocr/ocrAdapter';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
@@ -27,6 +31,9 @@ export function CalibrateModal({
   const [sharesValue, setSharesValue] = useState(String(holding.shares));
   const [amountValue, setAmountValue] = useState(valuation.marketValueCny.toFixed(2));
   const [otcNavValue, setOtcNavValue] = useState(valuation.unitPrice.toFixed(4));
+  const [returnPctInput, setReturnPctInput] = useState(
+    valuation.returnPercent !== undefined ? valuation.returnPercent.toFixed(2) : ''
+  );
   const [ocrStatus, setOcrStatus] = useState<string | null>(null);
   const [ocrLoading, setOcrLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -101,9 +108,17 @@ export function CalibrateModal({
 
     setSaving(true);
     try {
+      const parsedRet =
+        returnPctInput.trim() !== '' ? Number(returnPctInput) : NaN;
+      const nextCostBasis =
+        holding.kind !== 'cash' && Number.isFinite(parsedRet)
+          ? computeCostBasisFromReturn(preview.valueCny, parsedRet)
+          : holding.costBasisCny;
+
       const updated: Holding = {
         ...holding,
         shares: preview.shares,
+        costBasisCny: nextCostBasis,
         otcAnchor:
           holding.kind === 'otc_fund'
             ? buildOtcAnchor(
@@ -214,6 +229,24 @@ export function CalibrateModal({
                 onChange={(e) => setOtcNavValue(e.target.value)}
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm tabular-nums"
               />
+            </div>
+          )}
+
+          {holding.kind !== 'cash' && (
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl border border-slate-200 bg-white">
+              <span className="text-xs text-slate-600">当前盈利率（选填）</span>
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={returnPctInput}
+                  onChange={(e) => setReturnPctInput(e.target.value)}
+                  placeholder="如 -6.5"
+                  className="w-20 h-8 px-2 rounded-lg border border-slate-200 text-xs font-semibold text-right tabular-nums"
+                />
+                <span className="text-xs text-slate-500">%</span>
+              </div>
             </div>
           )}
 

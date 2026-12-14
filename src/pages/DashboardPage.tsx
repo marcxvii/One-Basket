@@ -1,11 +1,17 @@
 import { useMemo, useState } from 'react';
 import { RefreshCw, ChevronRight, Sparkles, Wifi, Repeat } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../types/market';
-import type { DcaPlan } from '../types/portfolio';
+import type { DcaPlan, TradeRule } from '../types/portfolio';
 import type { PriceSource } from '../services/market/priceService';
 import type { HoldingValuation, PortfolioSummary } from '../types/valuation';
+import {
+  computeCategoryReturnStats,
+  evaluateTradeRules,
+} from '../domain/signals';
 import { formatCny } from '../utils/format';
 import { formatDcaFrequency } from '../components/holdings/DcaPlanModal';
+import { SignalRadarCard } from '../components/dashboard/SignalRadarCard';
+import { TradeRuleModal } from '../components/dashboard/TradeRuleModal';
 import {
   PaychainHeroWaves,
   PaychainHeroArch,
@@ -20,6 +26,7 @@ interface DashboardPageProps {
   feed: PriceFeed;
   priceSource: PriceSource | null;
   dcaPlans: DcaPlan[];
+  tradeRules: TradeRule[];
   hasHoldings: boolean;
   onQuickAdd: () => void;
   onGoAnalytics: () => void;
@@ -27,6 +34,9 @@ interface DashboardPageProps {
   onGoSettings: () => void;
   onRefreshPrices: () => void;
   onLoadDemo: () => void;
+  onSaveTradeRule: (rule: TradeRule) => Promise<void>;
+  onToggleTradeRule: (ruleId: string, enabled: boolean) => Promise<void>;
+  onDeleteTradeRule: (ruleId: string) => Promise<void>;
 }
 
 type DashboardFilter = 'ALL' | 'DCA' | BenchmarkId;
@@ -35,6 +45,7 @@ export function DashboardPage({
   summary,
   feed,
   dcaPlans,
+  tradeRules,
   hasHoldings,
   onQuickAdd,
   onGoAnalytics,
@@ -42,8 +53,17 @@ export function DashboardPage({
   onGoSettings,
   onRefreshPrices,
   onLoadDemo,
+  onSaveTradeRule,
+  onToggleTradeRule,
+  onDeleteTradeRule,
 }: DashboardPageProps) {
   const [filter, setFilter] = useState<DashboardFilter>('ALL');
+  const [ruleModalOpen, setRuleModalOpen] = useState(false);
+
+  const evaluatedSignals = useMemo(
+    () => evaluateTradeRules(tradeRules, summary, feed),
+    [tradeRules, summary, feed]
+  );
 
   const activeDcaPlans = useMemo(
     () => dcaPlans.filter((p) => p.enabled),
@@ -86,6 +106,11 @@ export function DashboardPage({
       const totalCny = items.reduce((s, item) => s + item.marketValueCny, 0);
       const percent =
         summary.totalValueCny > 0 ? (totalCny / summary.totalValueCny) * 100 : 0;
+      const returnStats = computeCategoryReturnStats(
+        benchmarkId,
+        summary.holdingValuations,
+        feed
+      );
       return {
         benchmarkId,
         name: feed.benchmarks[benchmarkId]?.name ?? benchmarkId,
@@ -93,9 +118,10 @@ export function DashboardPage({
         items,
         totalCny,
         percent,
+        returnStats,
       };
     });
-  }, [summary.holdingValuations, summary.totalValueCny, feed.benchmarks]);
+  }, [summary.holdingValuations, summary.totalValueCny, feed]);
 
   // If active filter becomes empty (e.g. user deleted last plan or category), gracefully fall back to ALL
   const effectiveFilter: DashboardFilter =
@@ -177,8 +203,18 @@ export function DashboardPage({
           <div className="text-[14px] font-semibold text-[#344054]">
             {formatCny(val.marketValueCny, 0)}
           </div>
-          <div className="text-[11px] text-[#667085] mt-0.5">
-            占比 {weightPct.toFixed(1)}%
+          <div className="text-[11px] text-[#667085] mt-0.5 flex items-center justify-end gap-1.5">
+            {val.returnPercent !== undefined && (
+              <span
+                className={`font-semibold ${
+                  val.returnPercent >= 0 ? 'text-rose-500' : 'text-emerald-600'
+                }`}
+              >
+                {val.returnPercent >= 0 ? '+' : ''}
+                {val.returnPercent.toFixed(1)}%
+              </span>
+            )}
+            <span>占比 {weightPct.toFixed(1)}%</span>
           </div>
         </div>
       </div>
@@ -290,6 +326,15 @@ export function DashboardPage({
             </div>
           </div>
         </div>
+
+        {/* Buy / Sell Timing Signal Radar */}
+        {hasHoldings && (
+          <SignalRadarCard
+            signals={evaluatedSignals}
+            feed={feed}
+            onOpenSettings={() => setRuleModalOpen(true)}
+          />
+        )}
 
         {/* Full Portfolio Holdings & DCA Plans with Category Filters */}
         {!hasHoldings ? (
@@ -436,8 +481,8 @@ export function DashboardPage({
               <div className="space-y-4 pt-1">
                 {visibleGroups.map((group) => (
                   <div key={group.benchmarkId} className="space-y-1">
-                    <div className="flex items-center justify-between px-1 pb-1 border-b border-[#f2f4f7]">
-                      <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center justify-between gap-2 px-1 pb-1 border-b border-[#f2f4f7]">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: group.color }}
@@ -448,8 +493,29 @@ export function DashboardPage({
                         <span className="text-[11px] text-[#98a2b3]">
                           {group.items.length} 笔
                         </span>
+                        {group.returnStats.hasCostBasis &&
+                          group.returnStats.returnPercent !== undefined && (
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded font-semibold tabular-nums ${
+                                group.returnStats.returnPercent >= 0
+                                  ? 'bg-rose-50 text-rose-600'
+                                  : 'bg-emerald-50 text-emerald-700'
+                              }`}
+                            >
+                              盈利率 {group.returnStats.returnPercent >= 0 ? '+' : ''}
+                              {group.returnStats.returnPercent.toFixed(1)}%
+                            </span>
+                          )}
+                        {group.returnStats.hasCostBasis &&
+                          group.returnStats.linkedFutures &&
+                          group.returnStats.projectedReturnPercent !== undefined && (
+                            <span className="text-[10px] text-[#667085] tabular-nums">
+                              期指预估 {group.returnStats.projectedReturnPercent >= 0 ? '+' : ''}
+                              {group.returnStats.projectedReturnPercent.toFixed(1)}%
+                            </span>
+                          )}
                       </div>
-                      <div className="text-xs font-semibold text-[#344054] tabular-nums">
+                      <div className="text-xs font-semibold text-[#344054] tabular-nums shrink-0">
                         {formatCny(group.totalCny, 0)}
                         <span className="ml-1.5 text-[11px] font-normal text-[#667085]">
                           {group.percent.toFixed(1)}%
@@ -467,6 +533,17 @@ export function DashboardPage({
           </div>
         )}
       </div>
+
+      {ruleModalOpen && (
+        <TradeRuleModal
+          rules={tradeRules}
+          feed={feed}
+          onSaveRule={onSaveTradeRule}
+          onToggleRule={onToggleTradeRule}
+          onDeleteRule={onDeleteTradeRule}
+          onClose={() => setRuleModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

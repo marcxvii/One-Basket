@@ -314,6 +314,134 @@ async function fetchOtcFundOfficialNav(code) {
   }
 }
 
+async function fetchMarketSignals() {
+  const signals = {};
+
+  // 1. Live US Index Futures (ES & NQ) via Sina Finance (primary) with Yahoo fallback
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch('https://hq.sinajs.cn/list=hf_ES,hf_NQ', {
+        headers: { 'User-Agent': USER_AGENT, Referer: 'https://finance.sina.com.cn/' },
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const text = await res.text();
+        for (const [varName, key, symbol, name] of [
+          ['hf_ES', 'esFutures', 'ES', '标普期指'],
+          ['hf_NQ', 'nqFutures', 'NQ', '纳指期指'],
+        ]) {
+          const m = text.match(new RegExp(`var\\s+hq_str_${varName}\\s*=\\s*"([^"]+)"`));
+          if (m) {
+            const p = m[1].split(',');
+            const value = Number(p[0]);
+            const prevClose = Number(p[7]) || Number(p[8]) || value;
+            if (Number.isFinite(value) && value > 0) {
+              signals[key] = {
+                symbol,
+                name,
+                value: Number(value.toFixed(2)),
+                prevClose: Number(prevClose.toFixed(2)),
+                changePercent:
+                  prevClose > 0 ? roundRate((value - prevClose) / prevClose) : 0,
+                updatedAt: p[12] ? `${p[12]} ${p[6] || ''}`.trim() : new Date().toISOString().slice(0, 10),
+              };
+            }
+          }
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    // Fallback below
+  }
+
+  if (!signals.esFutures) {
+    try {
+      const q = await fetchYahooQuote('ES=F');
+      signals.esFutures = {
+        symbol: 'ES',
+        name: '标普期指',
+        value: q.price,
+        prevClose: q.prevClose,
+        changePercent: q.changePercent,
+        updatedAt: q.asOfDate,
+      };
+    } catch {
+      // keep previous
+    }
+  }
+  if (!signals.nqFutures) {
+    try {
+      const q = await fetchYahooQuote('NQ=F');
+      signals.nqFutures = {
+        symbol: 'NQ',
+        name: '纳指期指',
+        value: q.price,
+        prevClose: q.prevClose,
+        changePercent: q.changePercent,
+        updatedAt: q.asOfDate,
+      };
+    } catch {
+      // keep previous
+    }
+  }
+
+  // 2. CBOE VIX via Eastmoney -> Yahoo -> Tencent fallback
+  try {
+    const q = await fetchEastmoneyQuote('100.VIX');
+    signals.vix = {
+      symbol: 'VIX',
+      name: 'VIX 恐慌指数',
+      value: q.price,
+      prevClose: q.prevClose,
+      changePercent: q.changePercent,
+      updatedAt: q.asOfDate,
+    };
+  } catch {
+    try {
+      const q = await fetchYahooQuote('^VIX');
+      signals.vix = {
+        symbol: 'VIX',
+        name: 'VIX 恐慌指数',
+        value: q.price,
+        prevClose: q.prevClose,
+        changePercent: q.changePercent,
+        updatedAt: q.asOfDate,
+      };
+    } catch {
+      try {
+        const res = await fetch('https://qt.gtimg.cn/q=us.VIX', {
+          headers: { 'User-Agent': USER_AGENT },
+        });
+        if (res.ok) {
+          const text = await res.text();
+          const p = text.split('~');
+          const value = Number(p[3]);
+          const prevClose = Number(p[4]) || value;
+          if (Number.isFinite(value) && value > 0) {
+            signals.vix = {
+              symbol: 'VIX',
+              name: 'VIX 恐慌指数',
+              value: Number(value.toFixed(2)),
+              prevClose: Number(prevClose.toFixed(2)),
+              changePercent:
+                prevClose > 0 ? roundRate((value - prevClose) / prevClose) : 0,
+              updatedAt: p[30] || new Date().toISOString().slice(0, 10),
+            };
+          }
+        }
+      } catch {
+        // keep previous
+      }
+    }
+  }
+
+  return signals;
+}
+
 function roundPrice(n) {
   if (n >= 100) return Number(n.toFixed(2));
   if (n >= 10) return Number(n.toFixed(3));
@@ -456,7 +584,22 @@ async function main() {
     }
   }
 
-  if (fxUpdated === 0 && assetsUpdated === 0 && otcUpdated === 0) {
+  // Fetch market signals (VIX + US Index Futures ES / NQ)
+  console.log('[one-basket] Fetching market signals (VIX / ES / NQ)...');
+  const fetchedSignals = await fetchMarketSignals();
+  feed.marketSignals = {
+    ...(feed.marketSignals ?? {}),
+    ...fetchedSignals,
+  };
+  for (const q of Object.values(fetchedSignals)) {
+    console.log(
+      `  ✓ ${q.symbol.padEnd(4)} ${q.name}: ${q.value} (${(
+        q.changePercent * 100
+      ).toFixed(2)}%)`
+    );
+  }
+
+  if (fxUpdated === 0 && assetsUpdated === 0 && otcUpdated === 0 && Object.keys(fetchedSignals).length === 0) {
     throw new Error('All market data sources failed; aborting write to preserve existing prices.json');
   }
 

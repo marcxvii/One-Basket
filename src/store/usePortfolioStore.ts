@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import type { MarketAsset, OtcFundNavQuote, PriceFeed } from '../types/market';
+import type {
+  MarketAsset,
+  MarketSignals,
+  OtcFundNavQuote,
+  PriceFeed,
+} from '../types/market';
 import type {
   Account,
   AccountPlatformType,
@@ -9,6 +14,7 @@ import type {
   DcaPlan,
   Holding,
   TargetAllocation,
+  TradeRule,
 } from '../types/portfolio';
 import { storageService } from '../services/storage';
 import { loadPriceFeed, type PriceSource } from '../services/market/priceService';
@@ -16,6 +22,7 @@ import {
   fetchOfficialOtcFundNavBatch,
   normalizeOtcCode,
 } from '../services/market/otcNavService';
+import { fetchLiveMarketSignals } from '../services/market/signalService';
 import { createDemoHoldings } from '../domain/demoData';
 import { executeDueDcaPlans } from '../domain/dca';
 import { mergePriceFeedWithCustomAssets } from '../domain/customAssets';
@@ -35,7 +42,9 @@ interface PortfolioState {
   priceFeed: PriceFeed | null;
   priceSource: PriceSource | null;
   customAssets: MarketAsset[];
+  tradeRules: TradeRule[];
   liveOtcNavs: Record<string, OtcFundNavQuote>;
+  liveSignals: MarketSignals | null;
 
   accounts: Account[];
   holdings: Holding[];
@@ -62,8 +71,12 @@ interface PortfolioState {
   saveTargets: (targets: TargetAllocation[]) => Promise<void>;
   saveCustomAsset: (asset: MarketAsset) => Promise<void>;
   deleteCustomAsset: (assetId: string) => Promise<void>;
+  saveTradeRule: (rule: TradeRule) => Promise<void>;
+  toggleTradeRule: (ruleId: string, enabled: boolean) => Promise<void>;
+  deleteTradeRule: (ruleId: string) => Promise<void>;
   saveLiveOtcNav: (quote: OtcFundNavQuote) => Promise<void>;
   syncHeldOtcNavs: (forceAll?: boolean) => Promise<void>;
+  refreshMarketSignals: () => Promise<void>;
   recordTodaySnapshot: (totalValueCny: number, dailyPnlCny: number) => Promise<void>;
   saveDcaPlan: (plan: DcaPlan) => Promise<void>;
   toggleDcaPlan: (planId: string, enabled: boolean) => Promise<void>;
@@ -85,7 +98,9 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   priceFeed: null,
   priceSource: null,
   customAssets: [],
+  tradeRules: [],
   liveOtcNavs: {},
+  liveSignals: null,
 
   accounts: [],
   holdings: [],
@@ -115,6 +130,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       let dcaPlans = snapshot.dcaPlans;
       let dcaExecutions = snapshot.dcaExecutions;
       const customAssets = snapshot.customAssets;
+      const tradeRules = snapshot.tradeRules;
       const mergedFeed = mergePriceFeedWithCustomAssets(
         priceRes.feed,
         customAssets,
@@ -161,6 +177,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         dcaPlans,
         dcaExecutions,
         customAssets,
+        tradeRules,
         liveOtcNavs: cachedOtcNavs,
         dcaAutoNotice,
         rawPriceFeed: priceRes.feed,
@@ -168,8 +185,9 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         priceSource: priceRes.source,
       });
 
-      // Silently fetch official daily NAVs for any held 6-digit OTC funds missing from prices.json
+      // Silently fetch official daily NAVs & live VIX/futures signals in background
       void get().syncHeldOtcNavs(false);
+      void get().refreshMarketSignals();
     } catch (err) {
       set({
         loading: false,
@@ -181,18 +199,22 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   refreshPrices: async () => {
     try {
       const priceRes = await loadPriceFeed();
-      const { customAssets, liveOtcNavs } = get();
+      const { customAssets, liveOtcNavs, liveSignals } = get();
       set({
         rawPriceFeed: priceRes.feed,
         priceFeed: mergePriceFeedWithCustomAssets(
           priceRes.feed,
           customAssets,
-          liveOtcNavs
+          liveOtcNavs,
+          liveSignals
         ),
         priceSource: priceRes.source,
         error: null,
       });
-      await get().syncHeldOtcNavs(true);
+      await Promise.all([
+        get().syncHeldOtcNavs(true),
+        get().refreshMarketSignals(),
+      ]);
     } catch (err) {
       set({ error: err instanceof Error ? err.message : '行情刷新失败' });
     }
@@ -323,11 +345,51 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     await storageService.deleteCustomAsset(assetId);
     const nextCustomAssets = get().customAssets.filter((a) => a.id !== assetId);
     const rawFeed = get().rawPriceFeed;
-    const liveOtcNavs = get().liveOtcNavs;
+    const { liveOtcNavs, liveSignals } = get();
     set({
       customAssets: nextCustomAssets,
       priceFeed: rawFeed
-        ? mergePriceFeedWithCustomAssets(rawFeed, nextCustomAssets, liveOtcNavs)
+        ? mergePriceFeedWithCustomAssets(rawFeed, nextCustomAssets, liveOtcNavs, liveSignals)
+        : get().priceFeed,
+    });
+  },
+
+  saveTradeRule: async (rule) => {
+    await storageService.upsertTradeRule(rule);
+    const existing = get().tradeRules;
+    const exists = existing.some((r) => r.id === rule.id);
+    set({
+      tradeRules: exists
+        ? existing.map((r) => (r.id === rule.id ? rule : r))
+        : [...existing, rule],
+    });
+  },
+
+  toggleTradeRule: async (ruleId, enabled) => {
+    const target = get().tradeRules.find((r) => r.id === ruleId);
+    if (!target) return;
+    await get().saveTradeRule({ ...target, enabled });
+  },
+
+  deleteTradeRule: async (ruleId) => {
+    await storageService.deleteTradeRule(ruleId);
+    set({ tradeRules: get().tradeRules.filter((r) => r.id !== ruleId) });
+  },
+
+  refreshMarketSignals: async () => {
+    const fetched = await fetchLiveMarketSignals();
+    if (!fetched) return;
+    const { rawPriceFeed, customAssets, liveOtcNavs, liveSignals } = get();
+    const mergedSignals: MarketSignals = { ...(liveSignals ?? {}), ...fetched };
+    set({
+      liveSignals: mergedSignals,
+      priceFeed: rawPriceFeed
+        ? mergePriceFeedWithCustomAssets(
+            rawPriceFeed,
+            customAssets,
+            liveOtcNavs,
+            mergedSignals
+          )
         : get().priceFeed,
     });
   },
@@ -511,8 +573,14 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       dcaPlans: snapshot.dcaPlans,
       dcaExecutions: snapshot.dcaExecutions,
       customAssets: snapshot.customAssets,
+      tradeRules: snapshot.tradeRules,
       priceFeed: rawFeed
-        ? mergePriceFeedWithCustomAssets(rawFeed, snapshot.customAssets, liveOtcNavs)
+        ? mergePriceFeedWithCustomAssets(
+            rawFeed,
+            snapshot.customAssets,
+            liveOtcNavs,
+            get().liveSignals
+          )
         : get().priceFeed,
       dcaAutoNotice: null,
     });

@@ -22,7 +22,11 @@ import {
   PRODUCT_CHOICE_META,
   type ProductChoice,
 } from '../../constants/platforms';
-import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
+import {
+  buildOtcAnchor,
+  computeCostBasisFromReturn,
+  getFxRate,
+} from '../../domain/valuation';
 import { buildCustomEtfAsset } from '../../domain/customAssets';
 import { fetchOfficialOtcFundNav, normalizeOtcCode } from '../../services/market/otcNavService';
 import { formatLocalDate } from '../../domain/dca';
@@ -80,6 +84,7 @@ export function GuidedHoldingSteps({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [inputMode, setInputMode] = useState<'amount' | 'shares'>('amount');
   const [sharesInput, setSharesInput] = useState<string>('');
+  const [returnPctInput, setReturnPctInput] = useState<string>('');
   const [anchorNavInput, setAnchorNavInput] = useState<string>('1');
   const [fxAffected, setFxAffected] = useState<boolean>(true);
   const [ocrStatus, setOcrStatus] = useState<string | null>(null);
@@ -403,6 +408,13 @@ export function GuidedHoldingSteps({
       const now = new Date().toISOString();
       let holding: Holding;
 
+      const parsedReturnPct =
+        returnPctInput.trim() !== '' ? Number(returnPctInput) : NaN;
+      const derivedCostBasis =
+        productChoice !== 'cash' && Number.isFinite(parsedReturnPct)
+          ? computeCostBasisFromReturn(computed.valueCny, parsedReturnPct)
+          : undefined;
+
       if ((productChoice === 'cn_etf' || productChoice === 'us_etf') && selectedAsset) {
         holding = {
           id: generateId('hld'),
@@ -414,6 +426,7 @@ export function GuidedHoldingSteps({
           benchmarkId: selectedAsset.benchmarkId,
           shares: computed.shares,
           currency: selectedAsset.currency,
+          costBasisCny: derivedCostBasis,
           updatedAt: now,
         };
       } else if (productChoice === 'otc_fund') {
@@ -430,6 +443,7 @@ export function GuidedHoldingSteps({
           otcAnchor: buildOtcAnchor(feed, selectedBenchmark, fxAffected, nav),
           shares: computed.shares,
           currency: 'CNY',
+          costBasisCny: derivedCostBasis,
           updatedAt: now,
         };
       } else {
@@ -466,6 +480,7 @@ export function GuidedHoldingSteps({
       // Reset amount for quick continuous entry
       setAmountInput('');
       setSharesInput('');
+      setReturnPctInput('');
       onCompleted?.(holding);
     } finally {
       setSubmitting(false);
@@ -1313,6 +1328,32 @@ export function GuidedHoldingSteps({
                 className="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-2xl font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900"
                 required={!isDcaEnabled}
               />
+            </div>
+          )}
+
+          {/* Optional Current Return % Input (for category return tracking & sell targets) */}
+          {productChoice !== 'cash' && (
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-slate-700">
+                  当前盈利率（选填）
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  填后可按大类汇总盈利率并触发卖出提醒
+                </div>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={returnPctInput}
+                  onChange={(e) => setReturnPctInput(e.target.value)}
+                  placeholder="如 -8.5"
+                  className="w-20 h-8 px-2.5 rounded-lg border border-slate-200 text-xs font-semibold text-right tabular-nums"
+                />
+                <span className="text-xs text-slate-500 font-medium">%</span>
+              </div>
             </div>
           )}
 

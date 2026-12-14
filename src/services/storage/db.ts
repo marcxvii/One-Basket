@@ -7,6 +7,7 @@ import type {
   DcaPlan,
   Holding,
   TargetAllocation,
+  TradeRule,
 } from '../../types/portfolio';
 
 export interface MetaRecord {
@@ -23,6 +24,7 @@ class OneBasketDB extends Dexie {
   dcaPlans!: EntityTable<DcaPlan, 'id'>;
   dcaExecutions!: EntityTable<DcaExecution, 'id'>;
   customAssets!: EntityTable<MarketAsset, 'id'>;
+  tradeRules!: EntityTable<TradeRule, 'id'>;
   meta!: EntityTable<MetaRecord, 'key'>;
 
   constructor() {
@@ -57,6 +59,17 @@ class OneBasketDB extends Dexie {
       dcaPlans: 'id, targetHoldingId, enabled',
       dcaExecutions: 'id, planId, date, targetHoldingId, benchmarkId',
       customAssets: 'id, code, venue, benchmarkId',
+      meta: 'key',
+    });
+    this.version(5).stores({
+      accounts: 'id, sortOrder, platformType',
+      holdings: 'id, accountId, kind, benchmarkId, assetId',
+      targets: 'benchmarkId',
+      snapshots: 'date',
+      dcaPlans: 'id, targetHoldingId, enabled',
+      dcaExecutions: 'id, planId, date, targetHoldingId, benchmarkId',
+      customAssets: 'id, code, venue, benchmarkId',
+      tradeRules: 'id, side, enabled, benchmarkId',
       meta: 'key',
     });
   }

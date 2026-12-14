@@ -33,6 +33,7 @@ export function App() {
     dcaPlans,
     dcaExecutions,
     customAssets,
+    tradeRules,
     dcaAutoNotice,
     setActiveTab,
     setQuickAddOpen,
@@ -47,6 +48,9 @@ export function App() {
     saveTargets,
     saveCustomAsset,
     deleteCustomAsset,
+    saveTradeRule,
+    toggleTradeRule,
+    deleteTradeRule,
     recordTodaySnapshot,
     saveDcaPlan,
     toggleDcaPlan,
@@ -164,6 +168,7 @@ export function App() {
           feed={priceFeed}
           priceSource={priceSource}
           dcaPlans={dcaPlans}
+          tradeRules={tradeRules}
           hasHoldings={holdings.length > 0}
           onQuickAdd={() => setQuickAddOpen(true)}
           onGoAnalytics={() => setActiveTab('analytics')}
@@ -171,6 +176,9 @@ export function App() {
           onGoSettings={() => setActiveTab('settings')}
           onRefreshPrices={() => void refreshPrices()}
           onLoadDemo={() => void loadDemoData()}
+          onSaveTradeRule={saveTradeRule}
+          onToggleTradeRule={toggleTradeRule}
+          onDeleteTradeRule={deleteTradeRule}
         />
       )}
 

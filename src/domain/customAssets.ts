@@ -1,6 +1,7 @@
 import type {
   BenchmarkId,
   MarketAsset,
+  MarketSignals,
   OtcFundNavQuote,
   PriceFeed,
 } from '../types/market';
@@ -61,7 +62,8 @@ export function buildCustomEtfAsset(
 export function mergePriceFeedWithCustomAssets(
   baseFeed: PriceFeed,
   customAssets: MarketAsset[],
-  liveOtcNavs?: Record<string, OtcFundNavQuote>
+  liveOtcNavs?: Record<string, OtcFundNavQuote>,
+  liveSignals?: MarketSignals | null
 ): PriceFeed {
   let nextAssets = baseFeed.assets;
 
@@ -110,7 +112,16 @@ export function mergePriceFeedWithCustomAssets(
     nextOtcNavs = merged;
   }
 
-  if (nextAssets === baseFeed.assets && nextOtcNavs === baseFeed.otcNavs) {
+  const nextSignals =
+    liveSignals && Object.keys(liveSignals).length > 0
+      ? { ...(baseFeed.marketSignals ?? {}), ...liveSignals }
+      : baseFeed.marketSignals;
+
+  if (
+    nextAssets === baseFeed.assets &&
+    nextOtcNavs === baseFeed.otcNavs &&
+    nextSignals === baseFeed.marketSignals
+  ) {
     return baseFeed;
   }
 
@@ -118,5 +129,6 @@ export function mergePriceFeedWithCustomAssets(
     ...baseFeed,
     assets: nextAssets,
     otcNavs: nextOtcNavs,
+    marketSignals: nextSignals,
   };
 }

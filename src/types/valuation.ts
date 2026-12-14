@@ -9,6 +9,11 @@ export interface HoldingValuation {
   marketValueCny: number;
   dailyPnlCny: number;
   dailyChangePercent: number;
+  /** Optional invested cost basis & cumulative profit/return % */
+  costBasisCny?: number;
+  profitCny?: number;
+  /** Cumulative return in percentage points (e.g. -5.2 means -5.2%) */
+  returnPercent?: number;
   priceAsOf?: string;
   /** For OTC funds: 'official' when valued by confirmed daily NAV, 'estimated' when anchored to benchmark */
   navSource?: 'official' | 'estimated';

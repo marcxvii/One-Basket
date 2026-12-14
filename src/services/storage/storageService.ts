@@ -13,6 +13,7 @@ import type {
   DcaPlan,
   Holding,
   TargetAllocation,
+  TradeRule,
 } from '../../types/portfolio';
 
 const META_KEY_SEEDED = 'initialized_v1';
@@ -63,6 +64,7 @@ export interface PortfolioSnapshot {
   dcaPlans: DcaPlan[];
   dcaExecutions: DcaExecution[];
   customAssets: MarketAsset[];
+  tradeRules: TradeRule[];
 }
 
 export const storageService = {
@@ -90,16 +92,25 @@ export const storageService = {
 
   async loadAll(): Promise<PortfolioSnapshot> {
     await this.ensureInitialized();
-    const [accounts, holdings, rawTargets, snapshots, dcaPlans, dcaExecutions, customAssets] =
-      await Promise.all([
-        db.accounts.orderBy('sortOrder').toArray(),
-        db.holdings.toArray(),
-        db.targets.toArray(),
-        db.snapshots.orderBy('date').toArray(),
-        db.dcaPlans.toArray(),
-        db.dcaExecutions.orderBy('date').toArray(),
-        db.customAssets.toArray(),
-      ]);
+    const [
+      accounts,
+      holdings,
+      rawTargets,
+      snapshots,
+      dcaPlans,
+      dcaExecutions,
+      customAssets,
+      tradeRules,
+    ] = await Promise.all([
+      db.accounts.orderBy('sortOrder').toArray(),
+      db.holdings.toArray(),
+      db.targets.toArray(),
+      db.snapshots.orderBy('date').toArray(),
+      db.dcaPlans.toArray(),
+      db.dcaExecutions.orderBy('date').toArray(),
+      db.customAssets.toArray(),
+      db.tradeRules.toArray(),
+    ]);
 
     const targetMap = new Map(rawTargets.map((t) => [t.benchmarkId, t.targetPercent]));
     const targets: TargetAllocation[] = BENCHMARK_ORDER.map((benchmarkId) => ({
@@ -107,7 +118,16 @@ export const storageService = {
       targetPercent: targetMap.get(benchmarkId) ?? 0,
     }));
 
-    return { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions, customAssets };
+    return {
+      accounts,
+      holdings,
+      targets,
+      snapshots,
+      dcaPlans,
+      dcaExecutions,
+      customAssets,
+      tradeRules,
+    };
   },
 
   // Accounts
@@ -197,6 +217,15 @@ export const storageService = {
     await db.customAssets.delete(assetId);
   },
 
+  // Buy/Sell Strategy Rules
+  async upsertTradeRule(rule: TradeRule): Promise<void> {
+    await db.tradeRules.put(rule);
+  },
+
+  async deleteTradeRule(ruleId: string): Promise<void> {
+    await db.tradeRules.delete(ruleId);
+  },
+
   async applyDcaBatch(
     updatedHoldings: Holding[],
     updatedPlans: DcaPlan[],
@@ -241,6 +270,7 @@ export const storageService = {
       dcaPlans,
       dcaExecutions,
       customAssets,
+      tradeRules,
     } = await this.loadAll();
     return {
       schemaVersion: 1,
@@ -253,6 +283,7 @@ export const storageService = {
       dcaPlans,
       dcaExecutions,
       customAssets,
+      tradeRules,
     };
   },
 
@@ -277,6 +308,7 @@ export const storageService = {
         db.dcaPlans,
         db.dcaExecutions,
         db.customAssets,
+        db.tradeRules,
         db.meta,
       ],
       async () => {
@@ -287,6 +319,7 @@ export const storageService = {
         await db.dcaPlans.clear();
         await db.dcaExecutions.clear();
         await db.customAssets.clear();
+        await db.tradeRules.clear();
 
         if (payload.accounts.length > 0) {
           await db.accounts.bulkPut(payload.accounts);
@@ -313,6 +346,9 @@ export const storageService = {
           await db.customAssets.bulkPut(
             payload.customAssets.map((a) => ({ ...a, isCustom: true }))
           );
+        }
+        if (Array.isArray(payload.tradeRules) && payload.tradeRules.length > 0) {
+          await db.tradeRules.bulkPut(payload.tradeRules);
         }
         await db.meta.put({
           key: META_KEY_SEEDED,

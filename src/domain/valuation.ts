@@ -67,6 +67,37 @@ export function buildOtcAnchor(
 }
 
 /**
+ * Derive total invested costBasisCny from current market value and user-entered return % (e.g. -8.5 for -8.5%).
+ */
+export function computeCostBasisFromReturn(
+  currentValueCny: number,
+  returnPercent: number
+): number | undefined {
+  if (!Number.isFinite(currentValueCny) || currentValueCny <= 0) return undefined;
+  if (!Number.isFinite(returnPercent) || returnPercent <= -99.9) return undefined;
+  const denom = 1 + returnPercent / 100;
+  if (denom <= 0) return undefined;
+  return Number((currentValueCny / denom).toFixed(2));
+}
+
+function attachReturnMetrics(
+  base: HoldingValuation
+): HoldingValuation {
+  const cost = base.holding.costBasisCny;
+  if (typeof cost === 'number' && Number.isFinite(cost) && cost > 0) {
+    const profitCny = base.marketValueCny - cost;
+    const returnPercent = (profitCny / cost) * 100;
+    return {
+      ...base,
+      costBasisCny: cost,
+      profitCny,
+      returnPercent,
+    };
+  }
+  return base;
+}
+
+/**
  * Core share-anchored valuation (never rolls historical changes):
  * - ETF:      marketValueCny = shares * latestPrice * fxRate
  * - OTC Fund: estimatedNav   = anchorNav * (curIdx / anchorIdx) * (fxAffected ? curFx / anchorFx : 1)
@@ -108,7 +139,7 @@ export function valuateHolding(
     const dailyPnlCny = marketValueCny - prevValueCny;
     const dailyChangePercent = prevValueCny > 0 ? dailyPnlCny / prevValueCny : 0;
 
-    return {
+    return attachReturnMetrics({
       holding,
       unitPrice,
       prevUnitPrice,
@@ -117,7 +148,7 @@ export function valuateHolding(
       dailyPnlCny,
       dailyChangePercent,
       priceAsOf: asset?.asOfDate,
-    };
+    });
   }
 
   // kind === 'otc_fund'
@@ -134,7 +165,7 @@ export function valuateHolding(
     const dailyPnlCny = marketValueCny - prevValueCny;
     const dailyChangePercent = prevValueCny > 0 ? dailyPnlCny / prevValueCny : 0;
 
-    return {
+    return attachReturnMetrics({
       holding,
       unitPrice,
       prevUnitPrice,
@@ -144,7 +175,7 @@ export function valuateHolding(
       dailyChangePercent,
       priceAsOf: officialQuote.navDate || undefined,
       navSource: 'official',
-    };
+    });
   }
 
   // Priority 2: Fallback to stateless benchmark + FX anchor estimation
@@ -154,7 +185,7 @@ export function valuateHolding(
   if (!anchor || !indexAsset || anchor.anchorBenchmarkPrice <= 0) {
     const fallbackNav = anchor?.anchorNav ?? 1;
     const marketValueCny = holding.shares * fallbackNav * holdingFx.rate;
-    return {
+    return attachReturnMetrics({
       holding,
       unitPrice: fallbackNav,
       prevUnitPrice: fallbackNav,
@@ -163,7 +194,7 @@ export function valuateHolding(
       dailyPnlCny: 0,
       dailyChangePercent: 0,
       navSource: 'estimated',
-    };
+    });
   }
 
   const fxPair = anchor.fxAffected ? (anchor.fxPair ?? feed.benchmarks[anchor.benchmarkId]?.defaultFxPair) : undefined;
@@ -183,7 +214,7 @@ export function valuateHolding(
   const dailyPnlCny = marketValueCny - prevValueCny;
   const dailyChangePercent = prevValueCny > 0 ? dailyPnlCny / prevValueCny : 0;
 
-  return {
+  return attachReturnMetrics({
     holding,
     unitPrice,
     prevUnitPrice,
@@ -193,7 +224,7 @@ export function valuateHolding(
     dailyChangePercent,
     priceAsOf: indexAsset.asOfDate,
     navSource: 'estimated',
-  };
+  });
 }
 
 export function computePortfolioSummary(

@@ -2,7 +2,11 @@ import { useMemo, useRef, useState } from 'react';
 import { X, ScanLine, Search } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, Holding, HoldingKind } from '../../types/portfolio';
-import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
+import {
+  buildOtcAnchor,
+  computeCostBasisFromReturn,
+  getFxRate,
+} from '../../domain/valuation';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { GuidedHoldingSteps } from './GuidedHoldingSteps';
@@ -102,6 +106,28 @@ function EditHoldingModal({
     String(initialHolding.otcAnchor?.anchorNav ?? 1)
   );
   const [sharesInput, setSharesInput] = useState<string>(String(initialHolding.shares));
+  const [returnPctInput, setReturnPctInput] = useState<string>(() => {
+    if (
+      typeof initialHolding.costBasisCny === 'number' &&
+      initialHolding.costBasisCny > 0
+    ) {
+      const initVal =
+        initialHolding.kind === 'etf'
+          ? initialHolding.shares *
+            (etfAssets.find((a) => a.id === initialHolding.assetId)?.price ?? 0) *
+            getFxRate(feed, initialHolding.currency).rate
+          : initialHolding.kind === 'otc_fund'
+            ? initialHolding.shares *
+              ((initialHolding.code && feed.otcNavs?.[initialHolding.code]?.nav) ||
+                initialHolding.otcAnchor?.anchorNav ||
+                1)
+            : initialHolding.shares;
+      if (initVal > 0) {
+        return (((initVal - initialHolding.costBasisCny) / initialHolding.costBasisCny) * 100).toFixed(2);
+      }
+    }
+    return '';
+  });
   const [note, setNote] = useState(initialHolding.note ?? '');
   const [ocrStatus, setOcrStatus] = useState<string | null>(null);
   const [ocrLoading, setOcrLoading] = useState(false);
@@ -191,6 +217,13 @@ function EditHoldingModal({
       const now = new Date().toISOString();
       let holding: Holding;
 
+      const parsedRet =
+        returnPctInput.trim() !== '' ? Number(returnPctInput) : NaN;
+      const nextCostBasis =
+        kind !== 'cash' && Number.isFinite(parsedRet)
+          ? computeCostBasisFromReturn(computedCny, parsedRet)
+          : undefined;
+
       if (kind === 'etf' && selectedAsset) {
         holding = {
           id: initialHolding.id ?? generateId('hld'),
@@ -202,6 +235,7 @@ function EditHoldingModal({
           benchmarkId: selectedAsset.benchmarkId,
           shares,
           currency: selectedAsset.currency,
+          costBasisCny: nextCostBasis,
           note: note.trim() || undefined,
           updatedAt: now,
         };
@@ -217,6 +251,7 @@ function EditHoldingModal({
           otcAnchor: buildOtcAnchor(feed, otcBenchmark, fxAffected, nav),
           shares,
           currency: 'CNY',
+          costBasisCny: nextCostBasis,
           note: note.trim() || undefined,
           updatedAt: now,
         };
@@ -434,6 +469,24 @@ function EditHoldingModal({
               {formatNumber(Number(sharesInput) || 0, 4)} 份）
             </div>
           </div>
+
+          {kind !== 'cash' && (
+            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50">
+              <span className="text-xs text-slate-600">当前盈利率（选填）</span>
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  value={returnPctInput}
+                  onChange={(e) => setReturnPctInput(e.target.value)}
+                  placeholder="如 -8.5"
+                  className="w-20 h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-right tabular-nums"
+                />
+                <span className="text-xs text-slate-500">%</span>
+              </div>
+            </div>
+          )}
 
           <input
             type="text"

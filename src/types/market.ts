@@ -73,6 +73,21 @@ export interface OtcFundNavQuote {
   isLive?: boolean;
 }
 
+export interface MarketSignalQuote {
+  symbol: string;
+  name: string;
+  value: number;
+  prevClose: number;
+  changePercent: number;
+  updatedAt: string;
+}
+
+export interface MarketSignals {
+  vix?: MarketSignalQuote;
+  esFutures?: MarketSignalQuote;
+  nqFutures?: MarketSignalQuote;
+}
+
 export interface PriceFeed {
   schemaVersion: 1;
   updatedAt: string;
@@ -81,4 +96,6 @@ export interface PriceFeed {
   assets: MarketAsset[];
   /** Official daily confirmed NAV map keyed by 6-digit OTC fund code */
   otcNavs?: Record<string, OtcFundNavQuote>;
+  /** Real-time / latest sentiment & US index futures signals (VIX, ES, NQ) */
+  marketSignals?: MarketSignals;
 }

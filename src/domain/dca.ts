@@ -123,6 +123,9 @@ export function executeDueDcaPlans(
     for (const date of dueDates) {
       const addedShares = Number((plan.amountCny / unitPriceCny).toFixed(6));
       target.shares = Number((target.shares + addedShares).toFixed(6));
+      if (typeof target.costBasisCny === 'number' && target.costBasisCny > 0) {
+        target.costBasisCny = Number((target.costBasisCny + plan.amountCny).toFixed(2));
+      }
       target.updatedAt = nowIso;
       changedHoldingIds.add(target.id);
 

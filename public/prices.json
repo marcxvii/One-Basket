@@ -1134,5 +1134,31 @@
       "changePercent": -0.030937,
       "navDate": "2026-12-10"
     }
+  },
+  "marketSignals": {
+    "esFutures": {
+      "symbol": "ES",
+      "name": "标普期指",
+      "value": 7117.62,
+      "prevClose": 7068.75,
+      "changePercent": 0.006914,
+      "updatedAt": "2026-12-14 17:18:09"
+    },
+    "nqFutures": {
+      "symbol": "NQ",
+      "name": "纳指期指",
+      "value": 26477.65,
+      "prevClose": 26322.5,
+      "changePercent": 0.005894,
+      "updatedAt": "2026-12-14 17:18:10"
+    },
+    "vix": {
+      "symbol": "VIX",
+      "name": "VIX 恐慌指数",
+      "value": 21.67,
+      "prevClose": 21.67,
+      "changePercent": 0,
+      "updatedAt": "2026-11-30 09:30:00"
+    }
   }
 }

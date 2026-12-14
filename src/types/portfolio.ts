@@ -48,6 +48,8 @@ export interface Holding {
   /** Single source of truth for quantity */
   shares: number;
   currency: Currency;
+  /** Optional total invested cost in CNY (auto-derived from user-entered return % and updated by DCA) */
+  costBasisCny?: number;
   note?: string;
   updatedAt: string;
 }
@@ -102,6 +104,38 @@ export interface DcaExecution {
   executedAt: string;
 }
 
+export type TradeRuleSide = 'buy' | 'sell';
+export type TradeRuleMetric =
+  | 'category_return'
+  | 'vix'
+  | 'index_price'
+  | 'index_change';
+export type TradeRuleOperator = 'gte' | 'lte';
+export type TradeActionTag =
+  | 'all_sell'
+  | 'half_sell'
+  | 'batch_sell'
+  | 'light_buy'
+  | 'batch_buy'
+  | 'heavy_buy';
+
+export interface TradeRule {
+  id: string;
+  name: string;
+  side: TradeRuleSide;
+  metric: TradeRuleMetric;
+  benchmarkId?: BenchmarkId;
+  operator: TradeRuleOperator;
+  /** Percentage points (e.g. -5 for -5%) for return/change, or raw index level for vix/index_price */
+  threshold: number;
+  actionTag: TradeActionTag;
+  /** Blend live US futures (ES/NQ) into projected return for US-linked categories */
+  includeFutures?: boolean;
+  enabled: boolean;
+  note?: string;
+  createdAt: string;
+}
+
 export interface BackupPayload {
   schemaVersion: 1;
   appName: 'one-basket';
@@ -113,4 +147,5 @@ export interface BackupPayload {
   dcaPlans?: DcaPlan[];
   dcaExecutions?: DcaExecution[];
   customAssets?: MarketAsset[];
+  tradeRules?: TradeRule[];
 }
