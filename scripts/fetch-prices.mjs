@@ -45,13 +45,25 @@ const SYMBOL_MAP = {
   ETF_US_QQQM: { eastmoney: '105.QQQM', yahoo: 'QQQM' },
   ETF_US_QTEC: { eastmoney: '105.QTEC', yahoo: 'QTEC' },
 
-  // China A-share ETFs
+  // China A-share ETFs — S&P 500
   ETF_CN_513500: { eastmoney: '1.513500', yahoo: '513500.SS' },
   ETF_CN_159612: { eastmoney: '0.159612', yahoo: '159612.SZ' },
   ETF_CN_513650: { eastmoney: '1.513650', yahoo: '513650.SS' },
+  ETF_CN_159655: { eastmoney: '0.159655', yahoo: '159655.SZ' },
+  // China A-share ETFs — Nasdaq 100
   ETF_CN_513100: { eastmoney: '1.513100', yahoo: '513100.SS' },
   ETF_CN_159941: { eastmoney: '0.159941', yahoo: '159941.SZ' },
   ETF_CN_513300: { eastmoney: '1.513300', yahoo: '513300.SS' },
+  ETF_CN_159632: { eastmoney: '0.159632', yahoo: '159632.SZ' },
+  ETF_CN_159659: { eastmoney: '0.159659', yahoo: '159659.SZ' },
+  ETF_CN_159660: { eastmoney: '0.159660', yahoo: '159660.SZ' },
+  ETF_CN_159501: { eastmoney: '0.159501', yahoo: '159501.SZ' },
+  ETF_CN_159513: { eastmoney: '0.159513', yahoo: '159513.SZ' },
+  ETF_CN_513110: { eastmoney: '1.513110', yahoo: '513110.SS' },
+  ETF_CN_513390: { eastmoney: '1.513390', yahoo: '513390.SS' },
+  ETF_CN_513870: { eastmoney: '1.513870', yahoo: '513870.SS' },
+  ETF_CN_159696: { eastmoney: '0.159696', yahoo: '159696.SZ' },
+  // China A-share ETFs — Nasdaq Tech & Others
   ETF_CN_159509: { eastmoney: '0.159509', yahoo: '159509.SZ' },
   ETF_CN_513520: { eastmoney: '1.513520', yahoo: '513520.SS' },
   ETF_CN_513880: { eastmoney: '1.513880', yahoo: '513880.SS' },
@@ -67,6 +79,26 @@ const SYMBOL_MAP = {
   ETF_CN_159934: { eastmoney: '0.159934', yahoo: '159934.SZ' },
   ETF_CN_159937: { eastmoney: '0.159937', yahoo: '159937.SZ' },
 };
+
+function resolveSymbolSpec(asset) {
+  if (SYMBOL_MAP[asset.id]) return SYMBOL_MAP[asset.id];
+  // Auto-derive fetch spec for any extra CN/US ETF added to public/prices.json
+  if (asset.type === 'etf' && asset.venue === 'CN' && /^\d{6}$/.test(asset.code)) {
+    const isShanghai = asset.code.startsWith('5') || asset.code.startsWith('6');
+    return {
+      eastmoney: `${isShanghai ? '1' : '0'}.${asset.code}`,
+      yahoo: `${asset.code}.${isShanghai ? 'SS' : 'SZ'}`,
+    };
+  }
+  if (asset.type === 'etf' && asset.venue === 'US' && /^[A-Z0-9.-]{1,10}$/i.test(asset.code)) {
+    const ticker = asset.code.toUpperCase();
+    return {
+      eastmoney: `107.${ticker}`,
+      yahoo: ticker,
+    };
+  }
+  return null;
+}
 
 async function fetchJson(url, timeoutMs = 10000) {
   const controller = new AbortController();
@@ -247,7 +279,7 @@ async function main() {
 
   console.log('[one-basket] Fetching indices & ETFs...');
   for (const asset of feed.assets) {
-    const spec = SYMBOL_MAP[asset.id];
+    const spec = resolveSymbolSpec(asset);
     if (!spec) continue;
 
     let quote = null;

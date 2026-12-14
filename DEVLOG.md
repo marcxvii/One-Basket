@@ -69,6 +69,15 @@
 - **文案去 AI 化与界面瘦身**：精简全站冗余介绍与重复入口，合并设置页顶部个人与外观切换卡片，底部新增轻量 GitHub Releases 版本检查。
 - **本地自动定投引擎与底仓/定投区分分析**（`src/domain/dca.ts`、Dexie v3、`DcaPlanModal.tsx`）：支持新建每工作日/每天/每周定投计划（如每工作日 ¥120 场外基金并自动扣减关联现金持仓），每次打开自动补齐到期定投（严格幂等防重复扣款、支持流水一键撤销并纳入 JSON 备份）；走势图与配比分析自动区分「原有底仓」与「累计定投」。
 
+### 9. Phase 7 标的池扩展与本地自选 ETF
+- **内置标的池与主流基金公司扩充**：
+  - `public/prices.json` 与 `scripts/fetch-prices.mjs` 新增华夏标普ETF（`159655`）及 9 只主流 A 股纳指100 ETF（`159632`、`159659`、`159660`、`159501`、`159513`、`513110`、`513390`、`513870`、`159696`），抓取脚本支持自动推导新追加的 CN/US ETF 行情源；
+  - `src/constants/platforms.ts` 主流基金公司新增内置南方、大成、嘉实、摩根、博时、招商、万家、建信、华泰柏瑞、宝盈、天弘、国泰、汇添富共 13 家基金公司，并同步更新 `holdingParser.ts` OCR 规则。
+- **本地自选 ETF 扩展**（`src/domain/customAssets.ts`、Dexie v4、`CustomAssetPanel.tsx`、`GuidedHoldingSteps.tsx`）：
+  - 支持在设置页「自选 ETF 标的池」及添加持仓向导第 2 步内联新增/编辑/删除 A股/美股自选 ETF，纯本地 IndexedDB 存储并纳入 JSON 备份，自动与内置 `PriceFeed` 合并参与估值、定投、再平衡与 OCR 匹配。
+- **Android 原生离线 OCR（ML Kit）升级**（`NativeOcrPlugin.java`、`MainActivity.java`、`nativeOcrBridge.ts`、`ocrAdapter.ts`）：
+  - 集成 `com.google.mlkit:text-recognition-chinese:16.0.1` 离线打包模型（免首次下载、无需 GMS），支持按视觉行坐标重构多列持仓截图；Android 端优先调用原生 ML Kit 引擎，失败或 Web/PWA 端自动回退本地 Tesseract WASM。
+
 ---
 
 ## 关键提交记录

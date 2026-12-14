@@ -1,4 +1,4 @@
-import type { BenchmarkId, Currency, FxPair } from './market';
+import type { BenchmarkId, Currency, FxPair, MarketAsset } from './market';
 
 export type AccountPlatformType =
   | 'alipay'
@@ -112,4 +112,5 @@ export interface BackupPayload {
   snapshots?: AssetSnapshot[];
   dcaPlans?: DcaPlan[];
   dcaExecutions?: DcaExecution[];
+  customAssets?: MarketAsset[];
 }

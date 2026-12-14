@@ -1,5 +1,5 @@
 import { db } from './db';
-import { BENCHMARK_ORDER, type PriceFeed } from '../../types/market';
+import { BENCHMARK_ORDER, type MarketAsset, type PriceFeed } from '../../types/market';
 import type {
   Account,
   AssetSnapshot,
@@ -56,6 +56,7 @@ export interface PortfolioSnapshot {
   snapshots: AssetSnapshot[];
   dcaPlans: DcaPlan[];
   dcaExecutions: DcaExecution[];
+  customAssets: MarketAsset[];
 }
 
 export const storageService = {
@@ -83,7 +84,7 @@ export const storageService = {
 
   async loadAll(): Promise<PortfolioSnapshot> {
     await this.ensureInitialized();
-    const [accounts, holdings, rawTargets, snapshots, dcaPlans, dcaExecutions] =
+    const [accounts, holdings, rawTargets, snapshots, dcaPlans, dcaExecutions, customAssets] =
       await Promise.all([
         db.accounts.orderBy('sortOrder').toArray(),
         db.holdings.toArray(),
@@ -91,6 +92,7 @@ export const storageService = {
         db.snapshots.orderBy('date').toArray(),
         db.dcaPlans.toArray(),
         db.dcaExecutions.orderBy('date').toArray(),
+        db.customAssets.toArray(),
       ]);
 
     const targetMap = new Map(rawTargets.map((t) => [t.benchmarkId, t.targetPercent]));
@@ -99,7 +101,7 @@ export const storageService = {
       targetPercent: targetMap.get(benchmarkId) ?? 0,
     }));
 
-    return { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions };
+    return { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions, customAssets };
   },
 
   // Accounts
@@ -166,6 +168,15 @@ export const storageService = {
     await db.dcaPlans.delete(planId);
   },
 
+  // Custom local ETFs
+  async upsertCustomAsset(asset: MarketAsset): Promise<void> {
+    await db.customAssets.put({ ...asset, isCustom: true });
+  },
+
+  async deleteCustomAsset(assetId: string): Promise<void> {
+    await db.customAssets.delete(assetId);
+  },
+
   async applyDcaBatch(
     updatedHoldings: Holding[],
     updatedPlans: DcaPlan[],
@@ -202,8 +213,15 @@ export const storageService = {
 
   // JSON Backup Export & Import
   async exportBackup(): Promise<BackupPayload> {
-    const { accounts, holdings, targets, snapshots, dcaPlans, dcaExecutions } =
-      await this.loadAll();
+    const {
+      accounts,
+      holdings,
+      targets,
+      snapshots,
+      dcaPlans,
+      dcaExecutions,
+      customAssets,
+    } = await this.loadAll();
     return {
       schemaVersion: 1,
       appName: 'one-basket',
@@ -214,6 +232,7 @@ export const storageService = {
       snapshots,
       dcaPlans,
       dcaExecutions,
+      customAssets,
     };
   },
 
@@ -237,6 +256,7 @@ export const storageService = {
         db.snapshots,
         db.dcaPlans,
         db.dcaExecutions,
+        db.customAssets,
         db.meta,
       ],
       async () => {
@@ -246,6 +266,7 @@ export const storageService = {
         await db.snapshots.clear();
         await db.dcaPlans.clear();
         await db.dcaExecutions.clear();
+        await db.customAssets.clear();
 
         if (payload.accounts.length > 0) {
           await db.accounts.bulkPut(payload.accounts);
@@ -267,6 +288,11 @@ export const storageService = {
           payload.dcaExecutions.length > 0
         ) {
           await db.dcaExecutions.bulkPut(payload.dcaExecutions);
+        }
+        if (Array.isArray(payload.customAssets) && payload.customAssets.length > 0) {
+          await db.customAssets.bulkPut(
+            payload.customAssets.map((a) => ({ ...a, isCustom: true }))
+          );
         }
         await db.meta.put({
           key: META_KEY_SEEDED,

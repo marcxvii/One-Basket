@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PriceFeed } from '../types/market';
+import type { MarketAsset, PriceFeed } from '../types/market';
 import type {
   Account,
   AccountPlatformType,
@@ -14,6 +14,7 @@ import { storageService } from '../services/storage';
 import { loadPriceFeed, type PriceSource } from '../services/market/priceService';
 import { createDemoHoldings } from '../domain/demoData';
 import { executeDueDcaPlans } from '../domain/dca';
+import { mergePriceFeedWithCustomAssets } from '../domain/customAssets';
 import { getFxRate } from '../domain/valuation';
 import { generateId } from '../utils/format';
 
@@ -26,8 +27,10 @@ interface PortfolioState {
   activeTab: ActiveTab;
   quickAddOpen: boolean;
 
+  rawPriceFeed: PriceFeed | null;
   priceFeed: PriceFeed | null;
   priceSource: PriceSource | null;
+  customAssets: MarketAsset[];
 
   accounts: Account[];
   holdings: Holding[];
@@ -52,6 +55,8 @@ interface PortfolioState {
   clearAllHoldings: () => Promise<void>;
 
   saveTargets: (targets: TargetAllocation[]) => Promise<void>;
+  saveCustomAsset: (asset: MarketAsset) => Promise<void>;
+  deleteCustomAsset: (assetId: string) => Promise<void>;
   recordTodaySnapshot: (totalValueCny: number, dailyPnlCny: number) => Promise<void>;
   saveDcaPlan: (plan: DcaPlan) => Promise<void>;
   toggleDcaPlan: (planId: string, enabled: boolean) => Promise<void>;
@@ -69,8 +74,10 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   activeTab: 'dashboard',
   quickAddOpen: false,
 
+  rawPriceFeed: null,
   priceFeed: null,
   priceSource: null,
+  customAssets: [],
 
   accounts: [],
   holdings: [],
@@ -98,6 +105,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       let snapshots = snapshot.snapshots;
       let dcaPlans = snapshot.dcaPlans;
       let dcaExecutions = snapshot.dcaExecutions;
+      const customAssets = snapshot.customAssets;
+      const mergedFeed = mergePriceFeedWithCustomAssets(priceRes.feed, customAssets);
       let dcaAutoNotice: string | null = null;
 
       if (dcaPlans.length > 0 && holdings.length > 0) {
@@ -105,7 +114,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           dcaPlans,
           holdings,
           dcaExecutions,
-          priceRes.feed
+          mergedFeed
         );
         if (batch.newExecutions.length > 0) {
           await storageService.applyDcaBatch(
@@ -138,8 +147,10 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         snapshots,
         dcaPlans,
         dcaExecutions,
+        customAssets,
         dcaAutoNotice,
-        priceFeed: priceRes.feed,
+        rawPriceFeed: priceRes.feed,
+        priceFeed: mergedFeed,
         priceSource: priceRes.source,
       });
     } catch (err) {
@@ -153,7 +164,13 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   refreshPrices: async () => {
     try {
       const priceRes = await loadPriceFeed();
-      set({ priceFeed: priceRes.feed, priceSource: priceRes.source, error: null });
+      const customAssets = get().customAssets;
+      set({
+        rawPriceFeed: priceRes.feed,
+        priceFeed: mergePriceFeedWithCustomAssets(priceRes.feed, customAssets),
+        priceSource: priceRes.source,
+        error: null,
+      });
     } catch (err) {
       set({ error: err instanceof Error ? err.message : '行情刷新失败' });
     }
@@ -260,6 +277,35 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   saveTargets: async (targets) => {
     await storageService.saveTargets(targets);
     set({ targets });
+  },
+
+  saveCustomAsset: async (asset) => {
+    const normalized: MarketAsset = { ...asset, isCustom: true };
+    await storageService.upsertCustomAsset(normalized);
+    const existing = get().customAssets;
+    const exists = existing.some((a) => a.id === normalized.id);
+    const nextCustomAssets = exists
+      ? existing.map((a) => (a.id === normalized.id ? normalized : a))
+      : [...existing, normalized];
+    const rawFeed = get().rawPriceFeed;
+    set({
+      customAssets: nextCustomAssets,
+      priceFeed: rawFeed
+        ? mergePriceFeedWithCustomAssets(rawFeed, nextCustomAssets)
+        : get().priceFeed,
+    });
+  },
+
+  deleteCustomAsset: async (assetId) => {
+    await storageService.deleteCustomAsset(assetId);
+    const nextCustomAssets = get().customAssets.filter((a) => a.id !== assetId);
+    const rawFeed = get().rawPriceFeed;
+    set({
+      customAssets: nextCustomAssets,
+      priceFeed: rawFeed
+        ? mergePriceFeedWithCustomAssets(rawFeed, nextCustomAssets)
+        : get().priceFeed,
+    });
   },
 
   saveDcaPlan: async (plan) => {
@@ -382,6 +428,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   importBackup: async (payload) => {
     await storageService.importBackup(payload);
     const snapshot = await storageService.loadAll();
+    const rawFeed = get().rawPriceFeed;
     set({
       accounts: snapshot.accounts,
       holdings: snapshot.holdings,
@@ -389,6 +436,10 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       snapshots: snapshot.snapshots,
       dcaPlans: snapshot.dcaPlans,
       dcaExecutions: snapshot.dcaExecutions,
+      customAssets: snapshot.customAssets,
+      priceFeed: rawFeed
+        ? mergePriceFeedWithCustomAssets(rawFeed, snapshot.customAssets)
+        : get().priceFeed,
       dcaAutoNotice: null,
     });
   },

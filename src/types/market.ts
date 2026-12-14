@@ -41,6 +41,8 @@ export interface MarketAsset {
   prevClose: number;
   changePercent: number;
   asOfDate: string;
+  /** True when user-defined locally in IndexedDB */
+  isCustom?: boolean;
 }
 
 export interface FxRateQuote {

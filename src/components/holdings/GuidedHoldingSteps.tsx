@@ -7,6 +7,7 @@ import {
   ScanLine,
   Check,
   Search,
+  Plus,
 } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
 import type {
@@ -22,6 +23,7 @@ import {
   type ProductChoice,
 } from '../../constants/platforms';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
+import { buildCustomEtfAsset } from '../../domain/customAssets';
 import { formatLocalDate } from '../../domain/dca';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
@@ -87,6 +89,15 @@ export function GuidedHoldingSteps({
   // Integrated Auto-DCA mode in Step 3
   const existingHoldings = usePortfolioStore((s) => s.holdings);
   const saveDcaPlan = usePortfolioStore((s) => s.saveDcaPlan);
+  const saveCustomAsset = usePortfolioStore((s) => s.saveCustomAsset);
+
+  // Quick inline custom ETF creator in Step 2
+  const [quickCustomOpen, setQuickCustomOpen] = useState(false);
+  const [quickCustomCode, setQuickCustomCode] = useState('');
+  const [quickCustomName, setQuickCustomName] = useState('');
+  const [quickCustomBenchmark, setQuickCustomBenchmark] = useState<BenchmarkId>('CSI300');
+  const [quickCustomPrice, setQuickCustomPrice] = useState('');
+  const [quickCustomError, setQuickCustomError] = useState<string | null>(null);
   const cashHoldings = useMemo(
     () => existingHoldings.filter((h) => h.kind === 'cash'),
     [existingHoldings]
@@ -203,6 +214,46 @@ export function GuidedHoldingSteps({
       setCustomName(asset.name);
       setFundCode(asset.code);
     }
+    setStep(3);
+  };
+
+  const handleQuickAddCustomEtf = async () => {
+    const venue: 'CN' | 'US' = productChoice === 'us_etf' ? 'US' : 'CN';
+    const cleanCode = quickCustomCode.trim().toUpperCase();
+    const cleanName = quickCustomName.trim();
+    const price = Number(quickCustomPrice);
+    if (!cleanCode) {
+      setQuickCustomError('请输入 ETF 代码');
+      return;
+    }
+    if (venue === 'CN' && !/^\d{6}$/.test(cleanCode)) {
+      setQuickCustomError('A股 ETF 代码应为 6 位数字');
+      return;
+    }
+    if (!cleanName) {
+      setQuickCustomError('请输入标的简称');
+      return;
+    }
+    if (!Number.isFinite(price) || price <= 0) {
+      setQuickCustomError('请输入有效的当前单价');
+      return;
+    }
+    setQuickCustomError(null);
+    const asset = buildCustomEtfAsset({
+      code: cleanCode,
+      name: cleanName,
+      venue,
+      benchmarkId: quickCustomBenchmark,
+      price,
+    });
+    await saveCustomAsset(asset);
+    setSelectedAssetId(asset.id);
+    setCustomName(asset.name);
+    setFundCode(asset.code);
+    setQuickCustomOpen(false);
+    setQuickCustomCode('');
+    setQuickCustomName('');
+    setQuickCustomPrice('');
     setStep(3);
   };
 
@@ -415,7 +466,7 @@ export function GuidedHoldingSteps({
           {currentPreset.quickSubNames && (
             <div className="space-y-2 pt-1">
               <div className="text-xs text-slate-500">常用具体名称（点选或自定义）：</div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                 {currentPreset.quickSubNames.map((sub) => (
                   <button
                     key={sub}
@@ -610,8 +661,13 @@ export function GuidedHoldingSteps({
                     className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 active:bg-slate-100 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">
-                        {asset.name}
+                      <div className="text-xs font-semibold text-slate-900 truncate flex items-center gap-1.5">
+                        <span className="truncate">{asset.name}</span>
+                        {asset.isCustom && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#eef4ff] text-[#6172f3] font-medium shrink-0">
+                            自选
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-slate-400 font-mono">
                         {asset.code} · {feed.benchmarks[asset.benchmarkId]?.name}
@@ -626,7 +682,92 @@ export function GuidedHoldingSteps({
                     </div>
                   </button>
                 ))}
+                {filteredEtfs.length === 0 && (
+                  <div className="px-3.5 py-4 text-center text-xs text-slate-400">
+                    未找到匹配的内置 ETF，可在下方添加为本地自选
+                  </div>
+                )}
               </div>
+
+              {/* Quick inline custom ETF creation */}
+              {!quickCustomOpen ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickCustomCode(etfSearch.trim());
+                    setQuickCustomOpen(true);
+                    setQuickCustomError(null);
+                  }}
+                  className="w-full py-2 px-3 rounded-xl border border-dashed border-[#6172f3]/40 bg-[#eef4ff]/40 hover:bg-[#eef4ff] text-xs font-medium text-[#6172f3] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  找不到想要的 ETF？添加本地自选 ETF
+                </button>
+              ) : (
+                <div className="p-3 rounded-xl border border-[#6172f3]/30 bg-[#eef4ff]/40 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#101828]">
+                    <span>
+                      添加本地自选 {productChoice === 'us_etf' ? '美股' : 'A股'} ETF
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuickCustomOpen(false)}
+                      className="text-[11px] font-normal text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      收起
+                    </button>
+                  </div>
+                  {quickCustomError && (
+                    <div className="text-[11px] text-rose-600">{quickCustomError}</div>
+                  )}
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={quickCustomCode}
+                      onChange={(e) => setQuickCustomCode(e.target.value)}
+                      placeholder={productChoice === 'us_etf' ? '代码如 TLT' : '代码如 512890'}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono uppercase"
+                    />
+                    <input
+                      type="text"
+                      value={quickCustomName}
+                      onChange={(e) => setQuickCustomName(e.target.value)}
+                      placeholder="简称如 红利低波ETF"
+                      className="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={quickCustomBenchmark}
+                      onChange={(e) => setQuickCustomBenchmark(e.target.value as BenchmarkId)}
+                      className="h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs"
+                    >
+                      {otcBenchmarks.map((b) => (
+                        <option key={b} value={b}>
+                          归属：{feed.benchmarks[b]?.name ?? b}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min="0.0001"
+                      value={quickCustomPrice}
+                      onChange={(e) => setQuickCustomPrice(e.target.value)}
+                      placeholder={`当前价(${productChoice === 'us_etf' ? 'USD' : 'CNY'})`}
+                      className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs tabular-nums"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickAddCustomEtf()}
+                    className="w-full py-2 rounded-lg bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    保存自选并继续录入
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

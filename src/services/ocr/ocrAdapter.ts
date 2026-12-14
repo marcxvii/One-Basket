@@ -5,6 +5,10 @@ import type {
   ParsedHolding,
 } from '../../types/ocr';
 import { parseHoldingsFromText } from './holdingParser';
+import {
+  isNativeAndroidOcrAvailable,
+  recognizeTextWithNativeMlKit,
+} from './nativeOcrBridge';
 
 type TesseractWorker = Awaited<
   ReturnType<(typeof import('tesseract.js'))['createWorker']>
@@ -137,4 +141,55 @@ class TesseractLocalOcrProvider implements OcrProvider {
   }
 }
 
-export const ocrProvider = new TesseractLocalOcrProvider();
+/**
+ * Hybrid local offline OCR provider:
+ * - On native Android APK: uses bundled Google ML Kit Chinese+Latin Text Recognition
+ *   (sub-second, zero language pack download, 100% offline, zero GMS required).
+ * - On Web / PWA / Desktop (or if native bridge unexpectedly fails): falls back to
+ *   local Tesseract.js WASM recognition.
+ */
+class HybridLocalOcrProvider implements OcrProvider {
+  private readonly tesseract = new TesseractLocalOcrProvider();
+
+  get id(): string {
+    return isNativeAndroidOcrAvailable()
+      ? 'mlkit-android-native'
+      : this.tesseract.id;
+  }
+
+  get label(): string {
+    return isNativeAndroidOcrAvailable()
+      ? 'Android 原生离线识图（ML Kit）'
+      : this.tesseract.label;
+  }
+
+  readonly isAvailable = true;
+
+  async recognizeText(
+    file: File | Blob,
+    onProgress?: (progress: OcrProgress) => void
+  ): Promise<string> {
+    if (isNativeAndroidOcrAvailable()) {
+      try {
+        onProgress?.({ status: '正在调用 Android ML Kit 原生离线识图…', progress: 0.25 });
+        const text = await recognizeTextWithNativeMlKit(file);
+        onProgress?.({ status: '原生识别完成，正在匹配标的与金额…', progress: 1 });
+        return text;
+      } catch (err) {
+        console.warn('[one-basket] Native ML Kit OCR failed, falling back to WASM:', err);
+        onProgress?.({ status: '原生引擎暂不可用，自动切换本地 WASM 识图…', progress: 0.1 });
+      }
+    }
+    return this.tesseract.recognizeText(file, onProgress);
+  }
+
+  async parseScreenshot(
+    file: File | Blob,
+    options?: OcrParseOptions
+  ): Promise<ParsedHolding[]> {
+    const rawText = await this.recognizeText(file, options?.onProgress);
+    return parseHoldingsFromText(rawText, options?.feed);
+  }
+}
+
+export const ocrProvider = new HybridLocalOcrProvider();

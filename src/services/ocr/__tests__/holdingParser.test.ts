@@ -87,4 +87,17 @@ describe('OCR holdingParser', () => {
     expect(items[1].matchedAssetId).toBe('etf_voo');
     expect(items[1].shares).toBe(20);
   });
+
+  it('recognizes newly added fund companies and A-share SPX/NDX ETF codes', () => {
+    const sample = `
+      南方基金 持仓明细
+      159655 华夏标普ETF 金额 10,000.00
+      159659 招商纳斯达克100ETF 金额 8,500.00
+    `;
+    const items = parseHoldingsFromText(sample, miniFeed);
+    expect(items).toHaveLength(2);
+    expect(items[0].detectedPlatform).toBe('南方基金');
+    expect(items[0].suggestedBenchmarkId).toBe('SPX');
+    expect(items[1].suggestedBenchmarkId).toBe('NDX');
+  });
 });

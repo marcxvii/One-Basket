@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { MarketAsset } from '../../types/market';
 import type {
   Account,
   AssetSnapshot,
@@ -21,6 +22,7 @@ class OneBasketDB extends Dexie {
   snapshots!: EntityTable<AssetSnapshot, 'date'>;
   dcaPlans!: EntityTable<DcaPlan, 'id'>;
   dcaExecutions!: EntityTable<DcaExecution, 'id'>;
+  customAssets!: EntityTable<MarketAsset, 'id'>;
   meta!: EntityTable<MetaRecord, 'key'>;
 
   constructor() {
@@ -45,6 +47,16 @@ class OneBasketDB extends Dexie {
       snapshots: 'date',
       dcaPlans: 'id, targetHoldingId, enabled',
       dcaExecutions: 'id, planId, date, targetHoldingId, benchmarkId',
+      meta: 'key',
+    });
+    this.version(4).stores({
+      accounts: 'id, sortOrder, platformType',
+      holdings: 'id, accountId, kind, benchmarkId, assetId',
+      targets: 'benchmarkId',
+      snapshots: 'date',
+      dcaPlans: 'id, targetHoldingId, enabled',
+      dcaExecutions: 'id, planId, date, targetHoldingId, benchmarkId',
+      customAssets: 'id, code, venue, benchmarkId',
       meta: 'key',
     });
   }

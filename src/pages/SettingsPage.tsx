@@ -7,10 +7,10 @@ import {
   type ThemeMode,
 } from '../services/platform/themeService';
 
-const APP_VERSION = 'v0.2.1';
+const APP_VERSION = 'v0.3.0';
 const RELEASES_API = 'https://api.github.com/repos/marcxvii/One-Basket/releases/latest';
 const RELEASES_PAGE = 'https://github.com/marcxvii/One-Basket/releases';
-import type { PriceFeed } from '../types/market';
+import type { MarketAsset, PriceFeed } from '../types/market';
 import type {
   Account,
   AccountPlatformType,
@@ -18,15 +18,20 @@ import type {
   TargetAllocation,
 } from '../types/portfolio';
 import { TargetConfigForm } from '../components/settings/TargetConfigForm';
+import { CustomAssetPanel } from '../components/settings/CustomAssetPanel';
 import { BackupPanel } from '../components/settings/BackupPanel';
 import { PaychainHeroWaves, PaychainHeroArch } from '../components/ui/PaychainArtwork';
 
 interface SettingsPageProps {
   accounts: Account[];
   holdingsCount: number;
+  usedAssetIds: Set<string>;
+  customAssets: MarketAsset[];
   targets: TargetAllocation[];
   feed: PriceFeed;
   onSaveTargets: (targets: TargetAllocation[]) => Promise<void>;
+  onSaveCustomAsset: (asset: MarketAsset) => Promise<void>;
+  onDeleteCustomAsset: (assetId: string) => Promise<void>;
   onAddAccount: (name: string, platformType: AccountPlatformType) => Promise<Account>;
   onDeleteAccount: (id: string) => Promise<void>;
   onExportBackup: () => Promise<BackupPayload>;
@@ -39,9 +44,13 @@ interface SettingsPageProps {
 export function SettingsPage({
   accounts,
   holdingsCount,
+  usedAssetIds,
+  customAssets,
   targets,
   feed,
   onSaveTargets,
+  onSaveCustomAsset,
+  onDeleteCustomAsset,
   onAddAccount,
   onDeleteAccount,
   onExportBackup,
@@ -173,6 +182,14 @@ export function SettingsPage({
         )}
 
         <TargetConfigForm targets={targets} feed={feed} onSave={onSaveTargets} />
+
+        <CustomAssetPanel
+          customAssets={customAssets}
+          feed={feed}
+          usedAssetIds={usedAssetIds}
+          onSaveCustomAsset={onSaveCustomAsset}
+          onDeleteCustomAsset={onDeleteCustomAsset}
+        />
 
         <BackupPanel
           accounts={accounts}

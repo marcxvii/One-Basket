@@ -15,12 +15,36 @@ const PLATFORM_PATTERNS: Array<{ pattern: RegExp; label: string }> = [
   { pattern: /富途|富途牛牛|Moomoo/i, label: '富途证券' },
   { pattern: /老虎证券|Tiger/i, label: '老虎证券' },
   { pattern: /雪盈|雪球基金/i, label: '雪球基金' },
+  { pattern: /易方达/i, label: '易方达e钱包' },
+  { pattern: /华夏基金/i, label: '华夏基金管家' },
+  { pattern: /广发基金/i, label: '广发基金' },
+  { pattern: /富国基金/i, label: '富国基金' },
+  { pattern: /南方基金/i, label: '南方基金' },
+  { pattern: /大成基金/i, label: '大成基金' },
+  { pattern: /嘉实基金/i, label: '嘉实基金' },
+  { pattern: /摩根基金|上投摩根/i, label: '摩根基金' },
+  { pattern: /博时基金/i, label: '博时基金' },
+  { pattern: /招商基金/i, label: '招商基金' },
+  { pattern: /万家基金/i, label: '万家基金' },
+  { pattern: /建信基金/i, label: '建信基金' },
+  { pattern: /华泰柏瑞|华泰伯瑞/i, label: '华泰柏瑞基金' },
+  { pattern: /宝盈基金/i, label: '宝盈基金' },
+  { pattern: /天弘基金/i, label: '天弘基金' },
+  { pattern: /国泰基金/i, label: '国泰基金' },
+  { pattern: /汇添富/i, label: '汇添富基金' },
 ];
 
 const BENCHMARK_KEYWORDS: Array<{ benchmarkId: BenchmarkId; pattern: RegExp }> = [
   { benchmarkId: 'NDXT', pattern: /纳指科技|纳斯达克科技|NDXT|159509|QTEC/i },
-  { benchmarkId: 'NDX', pattern: /纳指|纳斯达克|NASDAQ|NDX|QQQ|513100|159941/i },
-  { benchmarkId: 'SPX', pattern: /标普|S&P\s*500|SP500|SPX|VOO|SPY|IVV|SPLG|513500|159612/i },
+  {
+    benchmarkId: 'NDX',
+    pattern:
+      /纳指|纳斯达克|NASDAQ|NDX|QQQ|513100|159941|513300|159632|159659|159660|159501|159513|513110|513390|513870|159696/i,
+  },
+  {
+    benchmarkId: 'SPX',
+    pattern: /标普|S&P\s*500|SP500|SPX|VOO|SPY|IVV|SPLG|513500|159612|513650|159655/i,
+  },
   { benchmarkId: 'N225', pattern: /日经|日本|东证|NIKKEI|N225|513520|513000|159866/i },
   { benchmarkId: 'HSTECH', pattern: /恒生科技|恒科|港股科技|HSTECH|513130|513180|159740/i },
   { benchmarkId: 'CSI300', pattern: /沪深\s*300|300ETF|300指数|CSI300|510300|159919/i },

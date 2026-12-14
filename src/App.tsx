@@ -25,6 +25,7 @@ export function App() {
     snapshots,
     dcaPlans,
     dcaExecutions,
+    customAssets,
     dcaAutoNotice,
     setActiveTab,
     setQuickAddOpen,
@@ -37,6 +38,8 @@ export function App() {
     loadDemoData,
     clearAllHoldings,
     saveTargets,
+    saveCustomAsset,
+    deleteCustomAsset,
     recordTodaySnapshot,
     saveDcaPlan,
     toggleDcaPlan,
@@ -179,9 +182,19 @@ export function App() {
         <SettingsPage
           accounts={accounts}
           holdingsCount={holdings.length}
+          usedAssetIds={
+            new Set(
+              holdings
+                .map((h) => h.assetId)
+                .filter((id): id is string => Boolean(id))
+            )
+          }
+          customAssets={customAssets}
           targets={targets}
           feed={priceFeed}
           onSaveTargets={saveTargets}
+          onSaveCustomAsset={saveCustomAsset}
+          onDeleteCustomAsset={deleteCustomAsset}
           onAddAccount={addAccount}
           onDeleteAccount={deleteAccount}
           onExportBackup={exportBackup}
