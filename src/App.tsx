@@ -2,6 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePortfolioStore } from './store/usePortfolioStore';
 import { computePortfolioSummary } from './domain/valuation';
 import type { Account, AccountPlatformType } from './types/portfolio';
+import {
+  applyOtaUpdate,
+  checkForOtaUpdate,
+  isAndroidOtaSupported,
+  notifyOtaAppReady,
+  type OtaManifest,
+} from './services/platform/otaService';
 import { AppShell } from './components/layout/AppShell';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { HoldingFormModal } from './components/holdings/HoldingFormModal';
@@ -52,10 +59,26 @@ export function App() {
 
   const [inOnboarding, setInOnboarding] = useState<boolean>(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(false);
+  const [otaUpdate, setOtaUpdate] = useState<OtaManifest | null>(null);
+  const [otaApplying, setOtaApplying] = useState<boolean>(false);
 
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
+
+  // Disarm Android OTA rollback watchdog once React mounts, then silently check for hot updates
+  useEffect(() => {
+    if (!isAndroidOtaSupported()) return;
+    void notifyOtaAppReady();
+    const timer = window.setTimeout(() => {
+      void checkForOtaUpdate().then((res) => {
+        if (res.status === 'available') {
+          setOtaUpdate(res.manifest);
+        }
+      });
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (initialized && holdings.length === 0 && !onboardingDismissed) {
@@ -219,6 +242,48 @@ export function App() {
           onClose={() => setQuickAddOpen(false)}
           onSave={upsertHolding}
         />
+      )}
+
+      {/* Subtle Android OTA Hot Update Banner (zero APK reinstall) */}
+      {otaUpdate && (
+        <div className="fixed bottom-24 md:bottom-6 inset-x-4 sm:left-auto sm:right-6 sm:max-w-sm z-40">
+          <div className="paychain-card rounded-2xl border border-[#6172f3]/25 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#101828]">
+                发现新版本 {otaUpdate.appVersion}
+              </div>
+              <div className="text-[11px] text-[#667085] truncate">
+                免重装热更新，点击即刻生效
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={otaApplying}
+                onClick={() => setOtaUpdate(null)}
+                className="px-2 py-1.5 rounded-lg text-[11px] text-[#667085] hover:bg-slate-100 cursor-pointer"
+              >
+                稍后
+              </button>
+              <button
+                type="button"
+                disabled={otaApplying}
+                onClick={async () => {
+                  setOtaApplying(true);
+                  try {
+                    await applyOtaUpdate(otaUpdate);
+                  } catch {
+                    setOtaApplying(false);
+                    setOtaUpdate(null);
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#6172f3] hover:bg-[#4a5ce2] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                {otaApplying ? '更新中…' : '立即更新'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </AppShell>
   );

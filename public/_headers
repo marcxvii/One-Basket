@@ -1,6 +1,12 @@
 /prices.json
   Cache-Control: no-cache, no-store, must-revalidate
 
+/ota/manifest.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/ota/bundle.zip
+  Cache-Control: public, max-age=300
+
 /manifest.webmanifest
   Content-Type: application/manifest+json; charset=utf-8
   Cache-Control: public, max-age=3600

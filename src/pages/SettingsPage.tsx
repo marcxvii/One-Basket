@@ -6,8 +6,14 @@ import {
   setThemeMode,
   type ThemeMode,
 } from '../services/platform/themeService';
+import {
+  applyOtaUpdate,
+  checkForOtaUpdate,
+  isAndroidOtaSupported,
+  type OtaManifest,
+} from '../services/platform/otaService';
 
-const APP_VERSION = 'v0.3.2';
+const APP_VERSION = 'v0.4.0';
 const RELEASES_API = 'https://api.github.com/repos/marcxvii/One-Basket/releases/latest';
 const RELEASES_PAGE = 'https://github.com/marcxvii/One-Basket/releases';
 import type { MarketAsset, PriceFeed } from '../types/market';
@@ -64,8 +70,10 @@ export function SettingsPage({
   );
   const [updateInfo, setUpdateInfo] = useState<{
     checking: boolean;
+    applying?: boolean;
     text?: string;
     url?: string;
+    otaManifest?: OtaManifest;
   }>({ checking: false });
 
   const handleThemeChange = (next: ThemeMode) => {
@@ -75,6 +83,32 @@ export function SettingsPage({
 
   const handleCheckUpdate = async () => {
     setUpdateInfo({ checking: true });
+
+    // On Android native APK, check Cloudflare Pages Web OTA first (zero reinstall)
+    if (isAndroidOtaSupported()) {
+      const ota = await checkForOtaUpdate();
+      if (ota.status === 'available') {
+        setUpdateInfo({
+          checking: false,
+          text: `发现热更新 ${ota.manifest.appVersion}`,
+          otaManifest: ota.manifest,
+        });
+        return;
+      }
+      if (ota.status === 'up_to_date') {
+        setUpdateInfo({ checking: false, text: '已是最新版本' });
+        return;
+      }
+      if (ota.status === 'need_apk') {
+        setUpdateInfo({
+          checking: false,
+          text: `需安装新版 APK (v${ota.manifest.minNativeVersion}+)`,
+          url: RELEASES_PAGE,
+        });
+        return;
+      }
+    }
+
     try {
       const res = await fetch(RELEASES_API, { cache: 'no-store' });
       if (!res.ok) throw new Error();
@@ -91,6 +125,20 @@ export function SettingsPage({
       }
     } catch {
       setUpdateInfo({ checking: false, text: '检查失败，请稍后重试' });
+    }
+  };
+
+  const handleApplyOta = async () => {
+    if (!updateInfo.otaManifest) return;
+    setUpdateInfo((prev) => ({ ...prev, applying: true, text: '正在下载热更新…' }));
+    try {
+      await applyOtaUpdate(updateInfo.otaManifest);
+    } catch {
+      setUpdateInfo({
+        checking: false,
+        applying: false,
+        text: '热更新失败，请稍后重试',
+      });
     }
   };
 
@@ -218,7 +266,16 @@ export function SettingsPage({
           {updateInfo.text && (
             <>
               <span>·</span>
-              {updateInfo.url ? (
+              {updateInfo.otaManifest ? (
+                <button
+                  type="button"
+                  disabled={updateInfo.applying}
+                  onClick={() => void handleApplyOta()}
+                  className="text-emerald-600 font-semibold hover:underline disabled:opacity-50 cursor-pointer"
+                >
+                  {updateInfo.applying ? '正在应用热更新…' : `${updateInfo.text}（点此更新）`}
+                </button>
+              ) : updateInfo.url ? (
                 <a
                   href={updateInfo.url}
                   target="_blank"

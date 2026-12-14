@@ -1,7 +1,7 @@
 {
   "name": "one-basket",
   "private": true,
-  "version": "0.3.2",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "fetch:prices": "node scripts/fetch-prices.mjs",
+    "ota:pack": "node scripts/build-ota-bundle.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:assets": "npx capacitor-assets generate --android --iconBackgroundColor #6172F3 --splashBackgroundColor #6172F3"

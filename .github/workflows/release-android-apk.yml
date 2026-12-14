@@ -96,6 +96,7 @@ jobs:
 
             - 纯本地存储（IndexedDB），零云端上传持仓数据
             - 自动拉取最新远程静态行情（GitHub Raw / jsDelivr 双源 + 离线缓存回退）
+            - 内置 **Android 免安装 Web OTA 热更新**（Cloudflare Pages 静态托管 + SHA-256 校验 + 8 秒防白屏自动回滚，后续前端迭代无需重装 APK）
             - 内置 **Android 原生 ML Kit 中文离线 OCR**（免语言包下载、零截图上传、秒级识图）
             - 扩充 A 股标普/纳指100 场内 ETF 与 18 家主流基金公司预设，支持本地自定义自选 ETF 标的池
             - 支持 Paychain 浅色 / 深色 / 跟随系统暗黑模式与原生 JSON 备份分享
