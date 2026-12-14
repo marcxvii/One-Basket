@@ -6,6 +6,7 @@ import type { HoldingValuation } from '../../types/valuation';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
 import { formatCny, formatNumber } from '../../utils/format';
 import { ocrProvider } from '../../services/ocr/ocrAdapter';
+import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 
 interface CalibrateModalProps {
   valuation: HoldingValuation;
@@ -20,6 +21,7 @@ export function CalibrateModal({
   onClose,
   onConfirm,
 }: CalibrateModalProps) {
+  useLockBodyScroll();
   const { holding } = valuation;
   const [mode, setMode] = useState<'shares' | 'amount'>('shares');
   const [sharesValue, setSharesValue] = useState(String(holding.shares));

@@ -707,7 +707,7 @@ export function GuidedHoldingSteps({
                 {/* Benchmark Category Pills (标普500 / 纳指100 / 纳斯达克科技) */}
                 {availableOtcBenchmarks.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                       <button
                         type="button"
                         onClick={() => setOtcBenchmarkFilter('ALL')}
@@ -848,7 +848,7 @@ export function GuidedHoldingSteps({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 <button
                   type="button"
                   onClick={() => setEtfCategoryFilter('ALL')}

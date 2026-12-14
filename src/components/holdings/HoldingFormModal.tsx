@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { X, ScanLine, Search } from 'lucide-react';
 import { BENCHMARK_ORDER, type BenchmarkId, type PriceFeed } from '../../types/market';
 import type { Account, AccountPlatformType, Holding, HoldingKind } from '../../types/portfolio';
 import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
+import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 import { GuidedHoldingSteps } from './GuidedHoldingSteps';
 
 interface HoldingFormModalProps {
@@ -23,16 +24,7 @@ export function HoldingFormModal({
   onClose,
   onSave,
 }: HoldingFormModalProps) {
-  useEffect(() => {
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
-    };
-  }, []);
+  useLockBodyScroll();
 
   // Adding a new holding uses the foolproof 3-step Mobile-First Guided Wizard
   if (!initialHolding) {

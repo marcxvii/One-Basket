@@ -165,7 +165,7 @@ export function HoldingsPage({
             </span>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-[#101828]">
-                自动定投运行中 · {activeDcaPlans.length} 项
+                正在定投 {activeDcaPlans.length} 项
               </div>
               <div className="text-[11px] text-[#667085] truncate mt-0.5">
                 {activeDcaPlans
@@ -214,7 +214,7 @@ export function HoldingsPage({
       )}
 
       {/* Account Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button
           type="button"
           onClick={() => setSelectedAccountId('ALL')}

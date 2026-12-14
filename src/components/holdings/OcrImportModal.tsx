@@ -23,6 +23,7 @@ import { buildOtcAnchor, getFxRate } from '../../domain/valuation';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
 import { ocrProvider } from '../../services/ocr/ocrAdapter';
 import { parseHoldingsFromText } from '../../services/ocr/holdingParser';
+import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 
 interface EditableOcrRow {
   rowId: string;
@@ -72,6 +73,7 @@ export function OcrImportModal({
   onUpsertHolding,
   onClose,
 }: OcrImportModalProps) {
+  useLockBodyScroll();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const etfAssets = useMemo(
     () => feed.assets.filter((a) => a.type === 'etf'),

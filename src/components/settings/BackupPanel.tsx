@@ -124,12 +124,12 @@ export function BackupPanel({
             value={newAccName}
             onChange={(e) => setNewAccName(e.target.value)}
             placeholder="新增平台名称，如：天天基金"
-            className="flex-1 h-10 px-3.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#6172f3] focus:ring-2 focus:ring-[#6172f3]/15 transition-colors"
+            className="w-full sm:flex-1 h-10 shrink-0 px-3.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#6172f3] focus:ring-2 focus:ring-[#6172f3]/15 transition-colors"
           />
           <select
             value={newAccType}
             onChange={(e) => setNewAccType(e.target.value as AccountPlatformType)}
-            className="h-10 min-w-[144px] px-3.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white"
+            className="w-full sm:w-auto h-10 min-w-[144px] shrink-0 px-3.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white"
           >
             {Object.entries(PLATFORM_LABELS).map(([k, label]) => (
               <option key={k} value={k}>

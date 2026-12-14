@@ -37,8 +37,6 @@ export function AllocationChart({
     目标占比: Number(a.targetPercent.toFixed(2)),
   }));
 
-  const targetSum = allocations.reduce((sum, a) => sum + a.targetPercent, 0);
-
   // Paychain dual stat pills: largest underweight vs largest overweight
   const mostUnder = [...activeRows].sort((a, b) => a.deviationPercent - b.deviationPercent)[0];
   const mostOver = [...activeRows].sort((a, b) => b.deviationPercent - a.deviationPercent)[0];
@@ -67,7 +65,7 @@ export function AllocationChart({
           onClick={onEditTargets}
           className="px-3 py-1.5 rounded-lg bg-[#f2f4f7] hover:bg-[#e5e7eb] text-xs font-semibold text-[#475467] transition-colors cursor-pointer"
         >
-          目标 {targetSum.toFixed(0)}% · 调整
+          调整目标
         </button>
       </div>
 

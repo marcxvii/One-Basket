@@ -140,6 +140,7 @@ export function App() {
           summary={summary}
           feed={priceFeed}
           priceSource={priceSource}
+          dcaPlans={dcaPlans}
           hasHoldings={holdings.length > 0}
           onQuickAdd={() => setQuickAddOpen(true)}
           onGoAnalytics={() => setActiveTab('analytics')}

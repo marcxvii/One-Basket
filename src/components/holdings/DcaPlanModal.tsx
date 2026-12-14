@@ -18,6 +18,7 @@ import type {
 } from '../../types/portfolio';
 import { formatLocalDate } from '../../domain/dca';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
+import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
 
 interface DcaPlanModalProps {
   accounts: Account[];
@@ -61,6 +62,7 @@ export function DcaPlanModal({
   onRevertExecution,
   onClose,
 }: DcaPlanModalProps) {
+  useLockBodyScroll();
   const investHoldings = useMemo(
     () => holdings.filter((h) => h.kind !== 'cash'),
     [holdings]
@@ -123,10 +125,10 @@ export function DcaPlanModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-none">
       <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-[#eef4ff] text-[#6172f3] flex items-center justify-center">
               <Repeat className="w-4 h-4" />
@@ -171,7 +173,7 @@ export function DcaPlanModal({
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto space-y-5 flex-1 safe-bottom">
+        <div className="p-5 overflow-y-auto overscroll-contain space-y-5 flex-1 safe-bottom">
           {tab === 'plans' ? (
             <>
               {/* Active / Paused Plans */}
