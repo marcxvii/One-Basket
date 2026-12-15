@@ -26,6 +26,180 @@ function getIsoWeekday(dateStr: string): number {
   return day === 0 ? 7 : day;
 }
 
+export function isWorkday(dateStr: string): boolean {
+  const wd = getIsoWeekday(dateStr);
+  return wd >= 1 && wd <= 5;
+}
+
+/**
+ * Returns the next workday (Mon-Fri) strictly after fromDateStr.
+ * e.g. Tue -> Wed, Fri -> Mon, Sat -> Mon, Sun -> Mon.
+ */
+export function getNextWorkdayDate(fromDateStr: string = formatLocalDate()): string {
+  let cursor = addDays(fromDateStr, 1);
+  while (!isWorkday(cursor)) {
+    cursor = addDays(cursor, 1);
+  }
+  return cursor;
+}
+
+/**
+ * Canonical key for identifying the same asset within the same account.
+ * Used to avoid creating duplicate zero-share holdings when adding multiple DCA plans.
+ */
+export function getHoldingDedupKey(
+  holding: Pick<Holding, 'accountId' | 'kind' | 'assetId' | 'code' | 'benchmarkId' | 'name'>
+): string {
+  const acc = holding.accountId;
+  if (holding.kind === 'etf') {
+    const idPart =
+      holding.assetId?.trim() ||
+      holding.code?.trim().toUpperCase() ||
+      holding.name.trim().toLowerCase();
+    return `${acc}|etf|${idPart}`;
+  }
+  if (holding.kind === 'otc_fund') {
+    const digits = holding.code?.trim().replace(/\D/g, '') ?? '';
+    if (digits.length === 6) {
+      return `${acc}|otc|${digits}`;
+    }
+    return `${acc}|otc|${holding.benchmarkId}|${holding.name.trim().toLowerCase()}`;
+  }
+  return `${acc}|cash|${holding.name.trim().toLowerCase()}`;
+}
+
+export function findMatchingHolding(
+  holdings: Holding[],
+  candidate: Pick<Holding, 'accountId' | 'kind' | 'assetId' | 'code' | 'benchmarkId' | 'name'>
+): Holding | undefined {
+  const key = getHoldingDedupKey(candidate);
+  const matches = holdings.filter((h) => getHoldingDedupKey(h) === key);
+  if (matches.length === 0) return undefined;
+  return [...matches].sort((a, b) => b.shares - a.shares)[0];
+}
+
+export interface DcaHoldingReconcileResult {
+  deletedHoldingIds: string[];
+  updatedPlans: DcaPlan[];
+  updatedExecutions: DcaExecution[];
+  hasChanges: boolean;
+}
+
+/**
+ * Deduplicates zero-share holdings that share the same account + asset,
+ * redirects any DCA plans/executions pointing to removed duplicates,
+ * and cleans up orphaned zero-share non-cash holdings no longer referenced by any DCA plan.
+ */
+export function reconcileDcaHoldings(
+  holdings: Holding[],
+  plans: DcaPlan[],
+  executions: DcaExecution[]
+): DcaHoldingReconcileResult {
+  const planCountByHolding = new Map<string, { active: number; total: number }>();
+  for (const plan of plans) {
+    const cur = planCountByHolding.get(plan.targetHoldingId) ?? { active: 0, total: 0 };
+    cur.total += 1;
+    if (plan.enabled) cur.active += 1;
+    planCountByHolding.set(plan.targetHoldingId, cur);
+  }
+
+  const groups = new Map<string, Holding[]>();
+  for (const h of holdings) {
+    const key = getHoldingDedupKey(h);
+    const list = groups.get(key) ?? [];
+    list.push(h);
+    groups.set(key, list);
+  }
+
+  const redirectMap = new Map<string, string>();
+  const deletedSet = new Set<string>();
+
+  for (const group of groups.values()) {
+    if (group.length <= 1) continue;
+    // Choose canonical holding: prefer positive shares (largest), then active DCA plans, then any DCA plans
+    const sorted = [...group].sort((a, b) => {
+      if ((a.shares > 0) !== (b.shares > 0)) return b.shares - a.shares;
+      if (a.shares !== b.shares) return b.shares - a.shares;
+      const pa = planCountByHolding.get(a.id) ?? { active: 0, total: 0 };
+      const pb = planCountByHolding.get(b.id) ?? { active: 0, total: 0 };
+      if (pa.active !== pb.active) return pb.active - pa.active;
+      return pb.total - pa.total;
+    });
+
+    const canonical = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      const dup = sorted[i];
+      if (dup.shares <= 0) {
+        redirectMap.set(dup.id, canonical.id);
+        deletedSet.add(dup.id);
+      }
+    }
+  }
+
+  const updatedPlans: DcaPlan[] = [];
+  const effectivePlans: DcaPlan[] = plans.map((plan) => {
+    const nextTarget = redirectMap.get(plan.targetHoldingId) ?? plan.targetHoldingId;
+    const nextCash = plan.sourceCashHoldingId
+      ? redirectMap.get(plan.sourceCashHoldingId) ?? plan.sourceCashHoldingId
+      : undefined;
+    if (
+      nextTarget !== plan.targetHoldingId ||
+      nextCash !== plan.sourceCashHoldingId
+    ) {
+      const next = {
+        ...plan,
+        targetHoldingId: nextTarget,
+        sourceCashHoldingId: nextCash,
+      };
+      updatedPlans.push(next);
+      return next;
+    }
+    return plan;
+  });
+
+  const updatedExecutions: DcaExecution[] = [];
+  for (const ex of executions) {
+    const nextTarget = redirectMap.get(ex.targetHoldingId) ?? ex.targetHoldingId;
+    const nextCash = ex.sourceCashHoldingId
+      ? redirectMap.get(ex.sourceCashHoldingId) ?? ex.sourceCashHoldingId
+      : undefined;
+    if (nextTarget !== ex.targetHoldingId || nextCash !== ex.sourceCashHoldingId) {
+      updatedExecutions.push({
+        ...ex,
+        targetHoldingId: nextTarget,
+        sourceCashHoldingId: nextCash,
+      });
+    }
+  }
+
+  // Clean up orphaned zero-share non-cash holdings with no DCA plans attached
+  const referencedHoldingIds = new Set<string>();
+  for (const plan of effectivePlans) {
+    referencedHoldingIds.add(plan.targetHoldingId);
+    if (plan.sourceCashHoldingId) {
+      referencedHoldingIds.add(plan.sourceCashHoldingId);
+    }
+  }
+
+  for (const h of holdings) {
+    if (deletedSet.has(h.id)) continue;
+    if (h.kind !== 'cash' && h.shares <= 0 && !referencedHoldingIds.has(h.id)) {
+      deletedSet.add(h.id);
+    }
+  }
+
+  const deletedHoldingIds = Array.from(deletedSet);
+  return {
+    deletedHoldingIds,
+    updatedPlans,
+    updatedExecutions,
+    hasChanges:
+      deletedHoldingIds.length > 0 ||
+      updatedPlans.length > 0 ||
+      updatedExecutions.length > 0,
+  };
+}
+
 function isMonthlyMatch(dateStr: string, targetDay: number): boolean {
   const [y, m, d] = dateStr.split('-').map(Number);
   const lastDayOfMonth = new Date(y, m, 0).getDate();

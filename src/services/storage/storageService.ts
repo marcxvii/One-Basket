@@ -248,6 +248,28 @@ export const storageService = {
     );
   },
 
+  async cleanupDcaHoldings(
+    deletedHoldingIds: string[],
+    updatedPlans: DcaPlan[],
+    updatedExecutions: DcaExecution[]
+  ): Promise<void> {
+    await db.transaction(
+      'rw',
+      [db.holdings, db.dcaPlans, db.dcaExecutions],
+      async () => {
+        if (updatedPlans.length > 0) {
+          await db.dcaPlans.bulkPut(updatedPlans);
+        }
+        if (updatedExecutions.length > 0) {
+          await db.dcaExecutions.bulkPut(updatedExecutions);
+        }
+        if (deletedHoldingIds.length > 0) {
+          await db.holdings.bulkDelete(deletedHoldingIds);
+        }
+      }
+    );
+  },
+
   async revertDcaExecution(
     executionId: string,
     updatedHoldings: Holding[]

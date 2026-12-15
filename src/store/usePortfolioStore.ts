@@ -24,7 +24,7 @@ import {
 } from '../services/market/otcNavService';
 import { fetchLiveMarketSignals } from '../services/market/signalService';
 import { createDemoHoldings } from '../domain/demoData';
-import { executeDueDcaPlans } from '../domain/dca';
+import { executeDueDcaPlans, reconcileDcaHoldings } from '../domain/dca';
 import { mergePriceFeedWithCustomAssets } from '../domain/customAssets';
 import { getFxRate } from '../domain/valuation';
 import { generateId } from '../utils/format';
@@ -137,6 +137,25 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         cachedOtcNavs
       );
       let dcaAutoNotice: string | null = null;
+
+      // Reconcile duplicate zero-share holdings & orphaned DCA shells before catch-up
+      if (holdings.length > 0) {
+        const reconciled = reconcileDcaHoldings(holdings, dcaPlans, dcaExecutions);
+        if (reconciled.hasChanges) {
+          await storageService.cleanupDcaHoldings(
+            reconciled.deletedHoldingIds,
+            reconciled.updatedPlans,
+            reconciled.updatedExecutions
+          );
+          const cleaned = await storageService.loadAll();
+          accounts = cleaned.accounts;
+          holdings = cleaned.holdings;
+          targets = cleaned.targets;
+          snapshots = cleaned.snapshots;
+          dcaPlans = cleaned.dcaPlans;
+          dcaExecutions = cleaned.dcaExecutions;
+        }
+      }
 
       if (dcaPlans.length > 0 && holdings.length > 0) {
         const batch = executeDueDcaPlans(
@@ -448,6 +467,21 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     const feed = get().priceFeed;
     let fresh = await storageService.loadAll();
 
+    // Clean up any duplicate/orphaned zero-share holdings (e.g. if plan switched target holding)
+    const reconciled = reconcileDcaHoldings(
+      fresh.holdings,
+      fresh.dcaPlans,
+      fresh.dcaExecutions
+    );
+    if (reconciled.hasChanges) {
+      await storageService.cleanupDcaHoldings(
+        reconciled.deletedHoldingIds,
+        reconciled.updatedPlans,
+        reconciled.updatedExecutions
+      );
+      fresh = await storageService.loadAll();
+    }
+
     let notice = get().dcaAutoNotice;
     if (feed && plan.enabled) {
       const batch = executeDueDcaPlans(
@@ -487,7 +521,25 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   deleteDcaPlan: async (planId) => {
     await storageService.deleteDcaPlan(planId);
-    set({ dcaPlans: get().dcaPlans.filter((p) => p.id !== planId) });
+    let fresh = await storageService.loadAll();
+    const reconciled = reconcileDcaHoldings(
+      fresh.holdings,
+      fresh.dcaPlans,
+      fresh.dcaExecutions
+    );
+    if (reconciled.hasChanges) {
+      await storageService.cleanupDcaHoldings(
+        reconciled.deletedHoldingIds,
+        reconciled.updatedPlans,
+        reconciled.updatedExecutions
+      );
+      fresh = await storageService.loadAll();
+    }
+    set({
+      holdings: fresh.holdings,
+      dcaPlans: fresh.dcaPlans,
+      dcaExecutions: fresh.dcaExecutions,
+    });
   },
 
   revertDcaExecution: async (executionId) => {
@@ -562,7 +614,20 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   importBackup: async (payload) => {
     await storageService.importBackup(payload);
-    const snapshot = await storageService.loadAll();
+    let snapshot = await storageService.loadAll();
+    const reconciled = reconcileDcaHoldings(
+      snapshot.holdings,
+      snapshot.dcaPlans,
+      snapshot.dcaExecutions
+    );
+    if (reconciled.hasChanges) {
+      await storageService.cleanupDcaHoldings(
+        reconciled.deletedHoldingIds,
+        reconciled.updatedPlans,
+        reconciled.updatedExecutions
+      );
+      snapshot = await storageService.loadAll();
+    }
     const rawFeed = get().rawPriceFeed;
     const liveOtcNavs = get().liveOtcNavs;
     set({

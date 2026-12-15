@@ -3,7 +3,10 @@ import type { PriceFeed } from '../../types/market';
 import type { DcaPlan, Holding } from '../../types/portfolio';
 import {
   executeDueDcaPlans,
+  findMatchingHolding,
   getDueExecutionDates,
+  getNextWorkdayDate,
+  reconcileDcaHoldings,
   summarizeDcaExecutions,
 } from '../dca';
 
@@ -154,5 +157,116 @@ describe('DCA local catch-up engine', () => {
       '2026-03-31',
       '2026-04-30',
     ]);
+  });
+
+  it('computes next workday date across weekdays and weekends and defers execution', () => {
+    expect(getNextWorkdayDate('2026-12-15')).toBe('2026-12-16'); // Tue -> Wed
+    expect(getNextWorkdayDate('2026-12-11')).toBe('2026-12-14'); // Fri -> Mon
+    expect(getNextWorkdayDate('2026-12-12')).toBe('2026-12-14'); // Sat -> Mon
+    expect(getNextWorkdayDate('2026-12-13')).toBe('2026-12-14'); // Sun -> Mon
+
+    const plan: DcaPlan = {
+      id: 'dca_next_workday',
+      targetHoldingId: 'h_spx',
+      amountCny: 100,
+      frequency: 'workdays',
+      startDate: getNextWorkdayDate('2026-12-15'),
+      enabled: true,
+      createdAt: '2026-12-15T00:00:00Z',
+    };
+    expect(getDueExecutionDates(plan, '2026-12-15', new Set())).toEqual([]);
+    expect(getDueExecutionDates(plan, '2026-12-16', new Set())).toEqual(['2026-12-16']);
+  });
+
+  it('deduplicates zero-share DCA holdings, redirects plans, and cleans up orphaned shells while keeping zero cash', () => {
+    const holdings: Holding[] = [
+      {
+        id: 'h_real',
+        accountId: 'acc_jd',
+        kind: 'otc_fund',
+        name: '天弘标普500发起D',
+        code: '022523',
+        benchmarkId: 'SPX',
+        shares: 2000,
+        currency: 'CNY',
+        updatedAt: '2026-12-10T00:00:00Z',
+      },
+      {
+        id: 'h_dup_active',
+        accountId: 'acc_jd',
+        kind: 'otc_fund',
+        name: '天弘标普500发起D',
+        code: '022523',
+        benchmarkId: 'SPX',
+        shares: 0,
+        currency: 'CNY',
+        updatedAt: '2026-12-11T00:00:00Z',
+      },
+      {
+        id: 'h_dup_orphan',
+        accountId: 'acc_jd',
+        kind: 'otc_fund',
+        name: '天弘标普500发起D',
+        code: '022523',
+        benchmarkId: 'SPX',
+        shares: 0,
+        currency: 'CNY',
+        updatedAt: '2026-12-12T00:00:00Z',
+      },
+      {
+        id: 'h_orphan_deleted_plan',
+        accountId: 'acc_wb',
+        kind: 'otc_fund',
+        name: '摩根标普500指数C',
+        code: '019305',
+        benchmarkId: 'SPX',
+        shares: 0,
+        currency: 'CNY',
+        updatedAt: '2026-12-12T00:00:00Z',
+      },
+      {
+        id: 'h_cash_zero',
+        accountId: 'acc_jd',
+        kind: 'cash',
+        name: '京东小金库',
+        benchmarkId: 'CASH',
+        shares: 0,
+        currency: 'CNY',
+        updatedAt: '2026-12-12T00:00:00Z',
+      },
+    ];
+
+    // findMatchingHolding prefers positive-share holding in same account
+    const matched = findMatchingHolding(holdings, {
+      accountId: 'acc_jd',
+      kind: 'otc_fund',
+      name: '天弘标普500发起D',
+      code: '022523',
+      benchmarkId: 'SPX',
+    });
+    expect(matched?.id).toBe('h_real');
+
+    const plans: DcaPlan[] = [
+      {
+        id: 'dca_1',
+        targetHoldingId: 'h_dup_active',
+        sourceCashHoldingId: 'h_cash_zero',
+        amountCny: 100,
+        frequency: 'workdays',
+        startDate: '2026-12-16',
+        enabled: true,
+        createdAt: '2026-12-15T00:00:00Z',
+      },
+    ];
+
+    const res = reconcileDcaHoldings(holdings, plans, []);
+    expect(res.hasChanges).toBe(true);
+    expect(res.deletedHoldingIds.sort()).toEqual(
+      ['h_dup_active', 'h_dup_orphan', 'h_orphan_deleted_plan'].sort()
+    );
+    expect(res.updatedPlans).toHaveLength(1);
+    expect(res.updatedPlans[0].targetHoldingId).toBe('h_real');
+    // Zero-balance cash wallet must NOT be deleted
+    expect(res.deletedHoldingIds).not.toContain('h_cash_zero');
   });
 });

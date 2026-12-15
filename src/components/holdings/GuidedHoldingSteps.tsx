@@ -29,7 +29,12 @@ import {
 } from '../../domain/valuation';
 import { buildCustomEtfAsset } from '../../domain/customAssets';
 import { fetchOfficialOtcFundNav, normalizeOtcCode } from '../../services/market/otcNavService';
-import { formatLocalDate } from '../../domain/dca';
+import {
+  findMatchingHolding,
+  formatLocalDate,
+  getNextWorkdayDate,
+  isWorkday,
+} from '../../domain/dca';
 import { usePortfolioStore } from '../../store/usePortfolioStore';
 import { formatCny, formatNumber, generateId } from '../../utils/format';
 
@@ -122,6 +127,9 @@ export function GuidedHoldingSteps({
   const [dcaFrequency, setDcaFrequency] = useState<DcaFrequency>('workdays');
   const [dcaWeekday, setDcaWeekday] = useState<number>(4);
   const [dcaDayOfMonth, setDcaDayOfMonth] = useState<number>(10);
+  const [dcaStartTiming, setDcaStartTiming] = useState<'next_workday' | 'today'>(
+    'next_workday'
+  );
   const [dcaSourceCashId, setDcaSourceCashId] = useState<string>(
     () => existingHoldings.find((h) => h.kind === 'cash')?.id ?? ''
   );
@@ -389,6 +397,53 @@ export function GuidedHoldingSteps({
     }
   }, [productChoice, selectedAsset, anchorNavInput, feed, inputMode, amountInput, sharesInput]);
 
+  const todayStr = formatLocalDate();
+  const nextWorkdayStr = getNextWorkdayDate(todayStr);
+  const todayIsWorkday = isWorkday(todayStr);
+
+  // Detect if the user already has this exact asset in the selected account (avoid duplicate holdings for DCA)
+  const matchedExistingHolding = useMemo(() => {
+    if (productChoice === 'cash') return undefined;
+    const cleanAccName = accountName.trim() || currentPreset.defaultAccountName;
+    const existingAcc = accounts.find((a) => a.name === cleanAccName);
+    if (!existingAcc) return undefined;
+
+    if ((productChoice === 'cn_etf' || productChoice === 'us_etf') && selectedAsset) {
+      return findMatchingHolding(existingHoldings, {
+        accountId: existingAcc.id,
+        kind: 'etf',
+        assetId: selectedAsset.id,
+        code: selectedAsset.code,
+        benchmarkId: selectedAsset.benchmarkId,
+        name: selectedAsset.name,
+      });
+    }
+    if (productChoice === 'otc_fund') {
+      const resolvedName =
+        customName.trim() ||
+        `${feed.benchmarks[selectedBenchmark]?.name ?? selectedBenchmark}指数基金`;
+      return findMatchingHolding(existingHoldings, {
+        accountId: existingAcc.id,
+        kind: 'otc_fund',
+        code: fundCode.trim() || undefined,
+        benchmarkId: selectedBenchmark,
+        name: resolvedName,
+      });
+    }
+    return undefined;
+  }, [
+    accounts,
+    accountName,
+    currentPreset.defaultAccountName,
+    existingHoldings,
+    productChoice,
+    selectedAsset,
+    customName,
+    fundCode,
+    selectedBenchmark,
+    feed.benchmarks,
+  ]);
+
   const isDcaEnabled = entryMode === 'dca' && productChoice !== 'cash';
   const dcaAmountNum = Math.max(0, Number(dcaAmountInput) || 0);
   const canSubmit = isDcaEnabled
@@ -411,7 +466,9 @@ export function GuidedHoldingSteps({
       const parsedReturnPct =
         returnPctInput.trim() !== '' ? Number(returnPctInput) : NaN;
       const derivedCostBasis =
-        productChoice !== 'cash' && Number.isFinite(parsedReturnPct)
+        !isDcaEnabled &&
+        productChoice !== 'cash' &&
+        Number.isFinite(parsedReturnPct)
           ? computeCostBasisFromReturn(computed.valueCny, parsedReturnPct)
           : undefined;
 
@@ -459,18 +516,41 @@ export function GuidedHoldingSteps({
         };
       }
 
-      await onSaveHolding(holding);
+      // In DCA mode, reuse existing holding of same account + asset instead of creating duplicates
+      const existingMatch = isDcaEnabled
+        ? findMatchingHolding(usePortfolioStore.getState().holdings, holding)
+        : undefined;
+
+      let targetHolding: Holding;
+      if (existingMatch) {
+        if (existingMatch.shares <= 0 && computed.shares > 0) {
+          targetHolding = {
+            ...existingMatch,
+            shares: computed.shares,
+            costBasisCny: derivedCostBasis ?? existingMatch.costBasisCny,
+            updatedAt: now,
+          };
+          await onSaveHolding(targetHolding);
+        } else {
+          targetHolding = existingMatch;
+        }
+      } else {
+        targetHolding = holding;
+        await onSaveHolding(targetHolding);
+      }
 
       if (isDcaEnabled && dcaAmountNum > 0) {
+        const startDate =
+          dcaStartTiming === 'today' ? todayStr : nextWorkdayStr;
         const plan: DcaPlan = {
           id: generateId('dca'),
-          targetHoldingId: holding.id,
+          targetHoldingId: targetHolding.id,
           sourceCashHoldingId: dcaSourceCashId || undefined,
           amountCny: Number(dcaAmountNum.toFixed(2)),
           frequency: dcaFrequency,
           weekday: dcaFrequency === 'weekly' ? dcaWeekday : undefined,
           dayOfMonth: dcaFrequency === 'monthly' ? dcaDayOfMonth : undefined,
-          startDate: formatLocalDate(),
+          startDate,
           enabled: true,
           createdAt: now,
         };
@@ -481,7 +561,7 @@ export function GuidedHoldingSteps({
       setAmountInput('');
       setSharesInput('');
       setReturnPctInput('');
-      onCompleted?.(holding);
+      onCompleted?.(targetHolding);
     } finally {
       setSubmitting(false);
     }
@@ -1234,6 +1314,68 @@ export function GuidedHoldingSteps({
                   ))}
                 </select>
               </div>
+
+              <div>
+                <label className="block text-[11px] text-[#475467] font-medium mb-1.5">
+                  首次扣款时间
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDcaStartTiming('next_workday')}
+                    className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                      dcaStartTiming === 'next_workday'
+                        ? 'border-[#6172f3] bg-white ring-1 ring-[#6172f3]/30'
+                        : 'border-slate-200 bg-white/70 hover:bg-white'
+                    }`}
+                  >
+                    <div
+                      className={`text-xs font-semibold ${
+                        dcaStartTiming === 'next_workday'
+                          ? 'text-[#6172f3]'
+                          : 'text-[#344054]'
+                      }`}
+                    >
+                      下个工作日开始
+                    </div>
+                    <div className="text-[10px] text-[#667085] mt-0.5 tabular-nums">
+                      {nextWorkdayStr} 起，今日不扣款
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDcaStartTiming('today')}
+                    className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                      dcaStartTiming === 'today'
+                        ? 'border-[#6172f3] bg-white ring-1 ring-[#6172f3]/30'
+                        : 'border-slate-200 bg-white/70 hover:bg-white'
+                    }`}
+                  >
+                    <div
+                      className={`text-xs font-semibold ${
+                        dcaStartTiming === 'today'
+                          ? 'text-[#6172f3]'
+                          : 'text-[#344054]'
+                      }`}
+                    >
+                      今天定投
+                    </div>
+                    <div className="text-[10px] text-[#667085] mt-0.5 tabular-nums">
+                      {dcaFrequency === 'workdays' && !todayIsWorkday
+                        ? `今日周末，将于 ${nextWorkdayStr} 入账`
+                        : dcaSourceCashId
+                          ? '今日立即扣减现金入账'
+                          : '今日立即记入第一笔'}
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {matchedExistingHolding && (
+                <div className="px-3 py-2 rounded-xl bg-white/90 border border-[#6172f3]/25 text-[11px] text-[#3538cd]">
+                  已检测到「{accountName}」下已有 <strong>{matchedExistingHolding.name}</strong>，本次定投将直接关联该持仓，不重复新建。
+                </div>
+              )}
             </div>
           )}
 
@@ -1260,8 +1402,8 @@ export function GuidedHoldingSteps({
             </div>
           )}
 
-          {/* Big Mobile-friendly Amount or Shares Input */}
-          {inputMode === 'amount' ? (
+          {/* Big Mobile-friendly Amount or Shares Input (skip if DCA reuses an existing positive holding) */}
+          {!(isDcaEnabled && matchedExistingHolding && matchedExistingHolding.shares > 0) && (inputMode === 'amount' ? (
             <div className="space-y-2.5">
               <label className="block text-xs font-medium text-slate-600">
                 {isDcaEnabled
@@ -1329,10 +1471,10 @@ export function GuidedHoldingSteps({
                 required={!isDcaEnabled}
               />
             </div>
-          )}
+          ))}
 
-          {/* Optional Current Return % Input (for category return tracking & sell targets) */}
-          {productChoice !== 'cash' && (
+          {/* Optional Current Return % Input (single holding entry only, hidden in DCA mode) */}
+          {productChoice !== 'cash' && !isDcaEnabled && (
             <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-slate-700">
@@ -1359,8 +1501,14 @@ export function GuidedHoldingSteps({
 
           {/* Friendly Plain-Language Summary */}
           <div className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3.5 py-2.5 tabular-nums text-slate-600">
-            {isDcaEnabled && computed.valueCny === 0 ? (
-              <span>保存后即按计划自动定投入账</span>
+            {isDcaEnabled &&
+            (computed.valueCny === 0 ||
+              (matchedExistingHolding && matchedExistingHolding.shares > 0)) ? (
+              <span>
+                {dcaStartTiming === 'today'
+                  ? '保存后今日立即定投入账'
+                  : `保存后将于下个工作日（${nextWorkdayStr}）开始定投，今日不扣款`}
+              </span>
             ) : (
               <>
                 <span>
