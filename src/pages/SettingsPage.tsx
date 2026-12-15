@@ -13,7 +13,7 @@ import {
   type OtaManifest,
 } from '../services/platform/otaService';
 
-const APP_VERSION = 'v0.4.1';
+const APP_VERSION = 'v0.4.2';
 const RELEASES_API = 'https://api.github.com/repos/marcxvii/One-Basket/releases/latest';
 const RELEASES_PAGE = 'https://github.com/marcxvii/One-Basket/releases';
 import type { MarketAsset, PriceFeed } from '../types/market';
@@ -202,13 +202,13 @@ export function SettingsPage({
           </div>
         </div>
 
-        {/* Web-only Android APK download strip (auto-hidden inside native Android app) */}
+        {/* Mobile Web-only Android APK download strip (desktop sidebar already has one; hidden in native app) */}
         {!Capacitor.isNativePlatform() && (
           <a
             href="https://github.com/marcxvii/One-Basket/releases/latest"
             target="_blank"
             rel="noreferrer"
-            className="paychain-card rounded-[16px] px-4 py-3.5 flex items-center justify-between gap-3 hover:opacity-95 transition-opacity"
+            className="md:hidden paychain-card rounded-[16px] px-4 py-3.5 flex items-center justify-between gap-3 hover:opacity-95 transition-opacity"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-9 h-9 rounded-xl bg-[#eef4ff] text-[#6172f3] flex items-center justify-center shrink-0">

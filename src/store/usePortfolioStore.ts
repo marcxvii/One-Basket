@@ -418,11 +418,11 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     if (!code || !(quote.nav > 0)) return;
     const nextLive = { ...get().liveOtcNavs, [code]: { ...quote, code, isLive: true } };
     await storageService.saveCachedOtcNavs(nextLive);
-    const { rawPriceFeed, customAssets } = get();
+    const { rawPriceFeed, customAssets, liveSignals } = get();
     set({
       liveOtcNavs: nextLive,
       priceFeed: rawPriceFeed
-        ? mergePriceFeedWithCustomAssets(rawPriceFeed, customAssets, nextLive)
+        ? mergePriceFeedWithCustomAssets(rawPriceFeed, customAssets, nextLive, liveSignals)
         : get().priceFeed,
     });
   },
@@ -457,7 +457,12 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     if (base) {
       set({
         liveOtcNavs: nextLive,
-        priceFeed: mergePriceFeedWithCustomAssets(base, customAssets, nextLive),
+        priceFeed: mergePriceFeedWithCustomAssets(
+          base,
+          customAssets,
+          nextLive,
+          get().liveSignals
+        ),
       });
     }
   },

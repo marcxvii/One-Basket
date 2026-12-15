@@ -1,15 +1,24 @@
+import { useMemo } from 'react';
 import { Bell, SlidersHorizontal, TrendingDown, TrendingUp, Clock } from 'lucide-react';
-import type { PriceFeed } from '../../types/market';
-import { ACTION_TAG_META, type EvaluatedSignal } from '../../domain/signals';
+import { BENCHMARK_ORDER, type PriceFeed } from '../../types/market';
+import type { PortfolioSummary } from '../../types/valuation';
+import {
+  ACTION_TAG_META,
+  computeCategoryReturnStats,
+  type EvaluatedSignal,
+} from '../../domain/signals';
+import { formatSignedCny, formatSignedPercent } from '../../utils/format';
 
 interface SignalRadarCardProps {
   signals: EvaluatedSignal[];
+  summary: PortfolioSummary;
   feed: PriceFeed;
   onOpenSettings: () => void;
 }
 
 export function SignalRadarCard({
   signals,
+  summary,
   feed,
   onOpenSettings,
 }: SignalRadarCardProps) {
@@ -20,6 +29,47 @@ export function SignalRadarCard({
 
   const formatPct = (rate: number) =>
     `${rate >= 0 ? '+' : ''}${(rate * 100).toFixed(2)}%`;
+
+  // Per-category return & daily P&L metrics (non-cash categories with holdings)
+  const categoryMetrics = useMemo(() => {
+    const allocMap = new Map(summary.allocations.map((a) => [a.benchmarkId, a]));
+
+    return BENCHMARK_ORDER.filter((b) => b !== 'CASH')
+      .map((benchmarkId) => {
+        const items = summary.holdingValuations.filter(
+          (v) => v.holding.benchmarkId === benchmarkId
+        );
+        if (items.length === 0) return null;
+
+        const stats = computeCategoryReturnStats(
+          benchmarkId,
+          summary.holdingValuations,
+          feed
+        );
+        const dailyPnlCny = items.reduce((s, v) => s + v.dailyPnlCny, 0);
+        const prevTotal = stats.totalValueCny - dailyPnlCny;
+        const dailyChangePercent = prevTotal > 0 ? dailyPnlCny / prevTotal : 0;
+        const cumulativeProfitCny = stats.hasCostBasis
+          ? stats.coveredValueCny - stats.costBasisCny
+          : undefined;
+        const alloc = allocMap.get(benchmarkId);
+
+        return {
+          benchmarkId,
+          name: feed.benchmarks[benchmarkId]?.name ?? benchmarkId,
+          color: feed.benchmarks[benchmarkId]?.color ?? '#64748b',
+          totalValueCny: stats.totalValueCny,
+          hasCostBasis: stats.hasCostBasis,
+          cumulativeProfitCny,
+          returnPercent: stats.returnPercent,
+          dailyPnlCny,
+          dailyChangePercent,
+          deviationPercent: alloc?.targetPercent ? alloc.deviationPercent : undefined,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => b.totalValueCny - a.totalValueCny);
+  }, [summary, feed]);
 
   return (
     <div className="paychain-card rounded-[16px] px-4 py-3.5 sm:px-5 space-y-3">
@@ -87,6 +137,82 @@ export function SignalRadarCard({
               </strong>
             </span>
           )}
+        </div>
+      )}
+
+      {/* Per-category average return / profit & daily performance */}
+      {categoryMetrics.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {categoryMetrics.map((cat) => {
+            const dailyTone =
+              cat.dailyPnlCny > 0
+                ? 'text-rose-500'
+                : cat.dailyPnlCny < 0
+                  ? 'text-emerald-600'
+                  : 'text-[#667085]';
+            const cumTone =
+              cat.cumulativeProfitCny !== undefined
+                ? cat.cumulativeProfitCny >= 0
+                  ? 'text-rose-500'
+                  : 'text-emerald-600'
+                : 'text-[#98a2b3]';
+
+            return (
+              <div
+                key={cat.benchmarkId}
+                className="rounded-xl bg-[#f8f9fc] border border-[#f2f4f7] px-3 py-2.5 space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: cat.color }}
+                    />
+                    <span className="text-xs font-semibold text-[#101828] truncate">
+                      {cat.name}
+                    </span>
+                  </div>
+                  {cat.deviationPercent !== undefined &&
+                    Math.abs(cat.deviationPercent) >= 2 && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium tabular-nums shrink-0 ${
+                          cat.deviationPercent < 0
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        {cat.deviationPercent < 0
+                          ? `低配 ${cat.deviationPercent.toFixed(1)}%`
+                          : `超配 +${cat.deviationPercent.toFixed(1)}%`}
+                      </span>
+                    )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                  <span className="text-[#667085]">持仓收益</span>
+                  {cat.hasCostBasis &&
+                  cat.cumulativeProfitCny !== undefined &&
+                  cat.returnPercent !== undefined ? (
+                    <span className={`font-semibold ${cumTone}`}>
+                      {formatSignedCny(cat.cumulativeProfitCny, 0)} (
+                      {cat.returnPercent >= 0 ? '+' : ''}
+                      {cat.returnPercent.toFixed(2)}%)
+                    </span>
+                  ) : (
+                    <span className="text-[#98a2b3]">未填成本</span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                  <span className="text-[#667085]">当日收益</span>
+                  <span className={`font-medium ${dailyTone}`}>
+                    {formatSignedCny(cat.dailyPnlCny, 0)} (
+                    {formatSignedPercent(cat.dailyChangePercent)})
+                  </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

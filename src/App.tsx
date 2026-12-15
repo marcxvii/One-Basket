@@ -171,9 +171,7 @@ export function App() {
           tradeRules={tradeRules}
           hasHoldings={holdings.length > 0}
           onQuickAdd={() => setQuickAddOpen(true)}
-          onGoAnalytics={() => setActiveTab('analytics')}
           onGoHoldings={() => setActiveTab('holdings')}
-          onGoSettings={() => setActiveTab('settings')}
           onRefreshPrices={() => void refreshPrices()}
           onLoadDemo={() => void loadDemoData()}
           onSaveTradeRule={saveTradeRule}

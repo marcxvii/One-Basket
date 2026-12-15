@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, ScanLine, Clock, Repeat, CheckCircle2 } from 'lucide-react';
+import { ScanLine, Clock, Repeat, CheckCircle2 } from 'lucide-react';
 import type { PriceFeed } from '../types/market';
 import type {
   Account,
@@ -85,11 +85,6 @@ export function HoldingsPage({
     return summary.byAccount.filter((g) => g.account.id === selectedAccountId);
   }, [summary.byAccount, selectedAccountId]);
 
-  const handleOpenAdd = () => {
-    setEditingHolding(undefined);
-    setFormOpen(true);
-  };
-
   const handleOpenEdit = (val: HoldingValuation) => {
     setEditingHolding(val.holding);
     setFormOpen(true);
@@ -107,32 +102,14 @@ export function HoldingsPage({
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-lg font-semibold text-[#101828]">持仓</h1>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDcaOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#eaecf0] bg-white text-[#344054] text-xs font-semibold hover:bg-[#f9fafb] cursor-pointer"
-          >
-            <Repeat className="w-3.5 h-3.5 text-[#6172f3]" />
-            定投{activeDcaPlans.length > 0 ? ` (${activeDcaPlans.length})` : ''}
-          </button>
-          <button
-            type="button"
-            onClick={() => setOcrOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#6172f3]/35 bg-[#eef4ff]/70 text-[#6172f3] text-xs font-semibold hover:bg-[#eef4ff] cursor-pointer"
-          >
-            <ScanLine className="w-3.5 h-3.5" />
-            截图导入
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6172f3] text-white text-xs font-semibold hover:bg-[#4a5ce2] transition-colors cursor-pointer paychain-fab-shadow"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            添加
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOcrOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#6172f3]/35 bg-[#eef4ff]/70 text-[#6172f3] text-xs font-semibold hover:bg-[#eef4ff] cursor-pointer"
+        >
+          <ScanLine className="w-3.5 h-3.5" />
+          截图导入
+        </button>
       </div>
 
       {/* Auto DCA execution notice */}
@@ -152,8 +129,8 @@ export function HoldingsPage({
         </div>
       )}
 
-      {/* Compact Active DCA Summary Strip */}
-      {activeDcaPlans.length > 0 && (
+      {/* Single DCA Management Strip (shown whenever any plans or history exist) */}
+      {(dcaPlans.length > 0 || dcaExecutions.length > 0) && (
         <button
           type="button"
           onClick={() => setDcaOpen(true)}
@@ -165,17 +142,21 @@ export function HoldingsPage({
             </span>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-[#101828]">
-                正在定投 {activeDcaPlans.length} 项
+                {activeDcaPlans.length > 0
+                  ? `正在定投 ${activeDcaPlans.length} 项`
+                  : `定投管理（已暂停 ${dcaPlans.length} 项）`}
               </div>
               <div className="text-[11px] text-[#667085] truncate mt-0.5">
-                {activeDcaPlans
-                  .map((p) => {
-                    const name =
-                      allHoldings.find((h) => h.id === p.targetHoldingId)?.name ??
-                      '持仓';
-                    return `${formatDcaFrequency(p)} ¥${p.amountCny} ${name}`;
-                  })
-                  .join(' · ')}
+                {activeDcaPlans.length > 0
+                  ? activeDcaPlans
+                      .map((p) => {
+                        const name =
+                          allHoldings.find((h) => h.id === p.targetHoldingId)?.name ??
+                          '持仓';
+                        return `${formatDcaFrequency(p)} ¥${p.amountCny} ${name}`;
+                      })
+                      .join(' · ')
+                  : `共 ${dcaExecutions.length} 笔历史入账，点击管理计划`}
               </div>
             </div>
           </div>

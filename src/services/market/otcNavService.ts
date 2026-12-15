@@ -51,8 +51,12 @@ export function parsePingzhongDataScript(
       ? new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10)
       : new Date().toISOString().slice(0, 10);
 
-    const changePercent =
-      prevNav > 0 ? roundRate((nav - prevNav) / prevNav) : 0;
+    const rawEquityReturn = Number(latest?.equityReturn);
+    const changePercent = Number.isFinite(rawEquityReturn)
+      ? roundRate(rawEquityReturn / 100)
+      : prevNav > 0
+        ? roundRate((nav - prevNav) / prevNav)
+        : 0;
 
     return {
       code,
@@ -212,13 +216,20 @@ function fetchOtcNavWebJsonp(
           ? new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10)
           : new Date().toISOString().slice(0, 10);
 
+        const rawEquityReturn = Number(latest?.equityReturn);
+        const changePercent = Number.isFinite(rawEquityReturn)
+          ? roundRate(rawEquityReturn / 100)
+          : prevNav > 0
+            ? roundRate((nav - prevNav) / prevNav)
+            : 0;
+
         finish({
           code,
           name: typeof name === 'string' && name.trim() ? name.trim() : `基金 ${code}`,
           benchmarkId: fallbackBenchmarkId,
           nav: roundNav(nav),
           prevNav: roundNav(prevNav),
-          changePercent: prevNav > 0 ? roundRate((nav - prevNav) / prevNav) : 0,
+          changePercent,
           navDate,
           isLive: true,
         });

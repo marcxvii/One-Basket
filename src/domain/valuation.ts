@@ -161,9 +161,20 @@ export function valuateHolding(
     const prevUnitPrice =
       officialQuote.prevNav > 0 ? officialQuote.prevNav : officialQuote.nav;
     const marketValueCny = holding.shares * unitPrice * holdingFx.rate;
-    const prevValueCny = holding.shares * prevUnitPrice * holdingFx.prevRate;
+    // Prefer official daily return rate (JZZZL / equityReturn) to stay accurate even on dividend days
+    const hasOfficialRate =
+      typeof officialQuote.changePercent === 'number' &&
+      Number.isFinite(officialQuote.changePercent) &&
+      officialQuote.changePercent > -0.99;
+    const prevValueCny = hasOfficialRate
+      ? marketValueCny / (1 + officialQuote.changePercent)
+      : holding.shares * prevUnitPrice * holdingFx.prevRate;
     const dailyPnlCny = marketValueCny - prevValueCny;
-    const dailyChangePercent = prevValueCny > 0 ? dailyPnlCny / prevValueCny : 0;
+    const dailyChangePercent = hasOfficialRate
+      ? officialQuote.changePercent
+      : prevValueCny > 0
+        ? dailyPnlCny / prevValueCny
+        : 0;
 
     return attachReturnMetrics({
       holding,

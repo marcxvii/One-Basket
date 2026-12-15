@@ -4,6 +4,8 @@ on:
   schedule:
     # Monday-Friday 08:00 UTC (16:00 CST, after CN/HK/JP market close)
     - cron: '0 8 * * 1-5'
+    # Monday-Friday 14:30 UTC (22:30 CST, after CN & QDII official OTC fund NAVs publish)
+    - cron: '30 14 * * 1-5'
     # Monday-Friday 21:30 UTC (05:30 CST next day, after US market close)
     - cron: '30 21 * * 1-5'
   workflow_dispatch:
