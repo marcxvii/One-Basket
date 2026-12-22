@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T22:11:35.974Z",
+  "updatedAt": "2026-12-22T02:49:56.091Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.7042,
@@ -90,7 +90,7 @@
       "price": 7349.16,
       "prevClose": 7301.33,
       "changePercent": 0.006551,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_NDX",
@@ -103,7 +103,7 @@
       "price": 27897.92,
       "prevClose": 27826.76,
       "changePercent": 0.002557,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_NDXT",
@@ -116,7 +116,7 @@
       "price": 283.93,
       "prevClose": 285.14,
       "changePercent": -0.004244,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_N225",
@@ -126,10 +126,10 @@
       "venue": "JP",
       "benchmarkId": "N225",
       "currency": "JPY",
-      "price": 61438.76,
-      "prevClose": 60482.35,
-      "changePercent": 0.015813,
-      "asOfDate": "2026-12-21"
+      "price": 61489.32,
+      "prevClose": 61438.76,
+      "changePercent": 0.000823,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_CSI300",
@@ -139,10 +139,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 3987.46,
-      "prevClose": 3990.7,
-      "changePercent": -0.000812,
-      "asOfDate": "2026-12-21"
+      "price": 3980.21,
+      "prevClose": 3987.46,
+      "changePercent": -0.001818,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_CSI500",
@@ -152,10 +152,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 6571.8,
-      "prevClose": 6477.87,
-      "changePercent": 0.0145,
-      "asOfDate": "2026-12-21"
+      "price": 6542.72,
+      "prevClose": 6571.8,
+      "changePercent": -0.004425,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_HSTECH",
@@ -165,10 +165,10 @@
       "venue": "HK",
       "benchmarkId": "HSTECH",
       "currency": "HKD",
-      "price": 3642.78,
-      "prevClose": 3552.74,
-      "changePercent": 0.025344,
-      "asOfDate": "2026-12-21"
+      "price": 3599.96,
+      "prevClose": 3642.78,
+      "changePercent": -0.011755,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "IDX_AU9999",
@@ -178,10 +178,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 786.02,
+      "price": 781.4,
       "prevClose": 789.58,
-      "changePercent": -0.004509,
-      "asOfDate": "2026-12-21"
+      "changePercent": -0.01036,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_VOO",
@@ -194,7 +194,7 @@
       "price": 672.5,
       "prevClose": 668.66,
       "changePercent": 0.005749,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_SPY",
@@ -207,7 +207,7 @@
       "price": 731.48,
       "prevClose": 727.39,
       "changePercent": 0.005623,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_IVV",
@@ -220,7 +220,7 @@
       "price": 734.26,
       "prevClose": 729.86,
       "changePercent": 0.006029,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_SPLG",
@@ -233,7 +233,7 @@
       "price": 86.06,
       "prevClose": 85.55,
       "changePercent": 0.005961,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_QQQ",
@@ -246,7 +246,7 @@
       "price": 677.99,
       "prevClose": 676.72,
       "changePercent": 0.001878,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_QQQM",
@@ -259,7 +259,7 @@
       "price": 279.21,
       "prevClose": 278.56,
       "changePercent": 0.002341,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_US_QTEC",
@@ -272,7 +272,7 @@
       "price": 283.93,
       "prevClose": 285.14,
       "changePercent": -0.004244,
-      "asOfDate": "2026-12-21"
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513500",
@@ -282,10 +282,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 2.553,
-      "prevClose": 2.52,
-      "changePercent": 0.013095,
-      "asOfDate": "2026-12-21"
+      "price": 2.573,
+      "prevClose": 2.553,
+      "changePercent": 0.007834,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159612",
@@ -295,10 +295,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 1.994,
-      "prevClose": 1.969,
-      "changePercent": 0.012697,
-      "asOfDate": "2026-12-21"
+      "price": 2.008,
+      "prevClose": 1.994,
+      "changePercent": 0.007021,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513650",
@@ -308,10 +308,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 1.916,
-      "prevClose": 1.882,
-      "changePercent": 0.018066,
-      "asOfDate": "2026-12-21"
+      "price": 1.926,
+      "prevClose": 1.916,
+      "changePercent": 0.005219,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159655",
@@ -321,10 +321,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 1.94,
-      "prevClose": 1.906,
-      "changePercent": 0.017838,
-      "asOfDate": "2026-12-21"
+      "price": 1.956,
+      "prevClose": 1.94,
+      "changePercent": 0.008247,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513100",
@@ -334,10 +334,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.216,
-      "prevClose": 2.145,
-      "changePercent": 0.0331,
-      "asOfDate": "2026-12-21"
+      "price": 2.215,
+      "prevClose": 2.216,
+      "changePercent": -0.000451,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159941",
@@ -347,10 +347,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 1.635,
-      "prevClose": 1.582,
-      "changePercent": 0.033502,
-      "asOfDate": "2026-12-21"
+      "price": 1.632,
+      "prevClose": 1.635,
+      "changePercent": -0.001835,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513300",
@@ -360,10 +360,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.742,
-      "prevClose": 2.66,
-      "changePercent": 0.030827,
-      "asOfDate": "2026-12-21"
+      "price": 2.735,
+      "prevClose": 2.742,
+      "changePercent": -0.002553,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159632",
@@ -374,9 +374,9 @@
       "benchmarkId": "NDX",
       "currency": "CNY",
       "price": 2.442,
-      "prevClose": 2.36,
-      "changePercent": 0.034746,
-      "asOfDate": "2026-12-21"
+      "prevClose": 2.442,
+      "changePercent": 0,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159659",
@@ -386,10 +386,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.36,
-      "prevClose": 2.291,
-      "changePercent": 0.030118,
-      "asOfDate": "2026-12-21"
+      "price": 2.359,
+      "prevClose": 2.36,
+      "changePercent": -0.000424,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159660",
@@ -399,10 +399,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.363,
-      "prevClose": 2.282,
-      "changePercent": 0.035495,
-      "asOfDate": "2026-12-21"
+      "price": 2.365,
+      "prevClose": 2.363,
+      "changePercent": 0.000846,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159501",
@@ -412,10 +412,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.063,
-      "prevClose": 2.005,
-      "changePercent": 0.028928,
-      "asOfDate": "2026-12-21"
+      "price": 2.061,
+      "prevClose": 2.063,
+      "changePercent": -0.000969,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159513",
@@ -425,10 +425,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 1.772,
-      "prevClose": 1.713,
-      "changePercent": 0.034442,
-      "asOfDate": "2026-12-21"
+      "price": 1.771,
+      "prevClose": 1.772,
+      "changePercent": -0.000564,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513110",
@@ -438,10 +438,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.447,
-      "prevClose": 2.366,
-      "changePercent": 0.034235,
-      "asOfDate": "2026-12-21"
+      "price": 2.446,
+      "prevClose": 2.447,
+      "changePercent": -0.000409,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513390",
@@ -452,9 +452,9 @@
       "benchmarkId": "NDX",
       "currency": "CNY",
       "price": 2.428,
-      "prevClose": 2.348,
-      "changePercent": 0.034072,
-      "asOfDate": "2026-12-21"
+      "prevClose": 2.428,
+      "changePercent": 0,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513870",
@@ -465,9 +465,9 @@
       "benchmarkId": "NDX",
       "currency": "CNY",
       "price": 2.066,
-      "prevClose": 2.002,
-      "changePercent": 0.031968,
-      "asOfDate": "2026-12-21"
+      "prevClose": 2.066,
+      "changePercent": 0,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159696",
@@ -477,10 +477,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.053,
-      "prevClose": 1.994,
-      "changePercent": 0.029589,
-      "asOfDate": "2026-12-21"
+      "price": 2.052,
+      "prevClose": 2.053,
+      "changePercent": -0.000487,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159509",
@@ -490,10 +490,10 @@
       "venue": "CN",
       "benchmarkId": "NDXT",
       "currency": "CNY",
-      "price": 2.821,
-      "prevClose": 2.68,
-      "changePercent": 0.052612,
-      "asOfDate": "2026-12-21"
+      "price": 2.831,
+      "prevClose": 2.821,
+      "changePercent": 0.003545,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513520",
@@ -503,10 +503,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 2.072,
-      "prevClose": 2.036,
-      "changePercent": 0.017682,
-      "asOfDate": "2026-12-21"
+      "price": 2.061,
+      "prevClose": 2.072,
+      "changePercent": -0.005309,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513880",
@@ -516,10 +516,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 1.92,
-      "prevClose": 1.889,
-      "changePercent": 0.016411,
-      "asOfDate": "2026-12-21"
+      "price": 1.916,
+      "prevClose": 1.92,
+      "changePercent": -0.002083,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159866",
@@ -529,10 +529,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 1.532,
-      "prevClose": 1.508,
-      "changePercent": 0.015915,
-      "asOfDate": "2026-12-21"
+      "price": 1.53,
+      "prevClose": 1.532,
+      "changePercent": -0.001305,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_510300",
@@ -542,10 +542,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 4.065,
-      "prevClose": 4.078,
-      "changePercent": -0.003188,
-      "asOfDate": "2026-12-21"
+      "price": 4.056,
+      "prevClose": 4.065,
+      "changePercent": -0.002214,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159919",
@@ -555,10 +555,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 4.247,
-      "prevClose": 4.246,
-      "changePercent": 0.000236,
-      "asOfDate": "2026-12-21"
+      "price": 4.236,
+      "prevClose": 4.247,
+      "changePercent": -0.00259,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_510500",
@@ -568,10 +568,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 6.608,
-      "prevClose": 6.517,
-      "changePercent": 0.013963,
-      "asOfDate": "2026-12-21"
+      "price": 6.59,
+      "prevClose": 6.5185,
+      "changePercent": 0.010969,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159922",
@@ -581,10 +581,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 2.683,
-      "prevClose": 2.645,
-      "changePercent": 0.014367,
-      "asOfDate": "2026-12-21"
+      "price": 2.674,
+      "prevClose": 2.6458,
+      "changePercent": 0.010658,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513130",
@@ -594,10 +594,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.452,
-      "prevClose": 0.438,
-      "changePercent": 0.031963,
-      "asOfDate": "2026-12-21"
+      "price": 0.448,
+      "prevClose": 0.4391,
+      "changePercent": 0.020269,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_513180",
@@ -607,10 +607,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.455,
-      "prevClose": 0.442,
-      "changePercent": 0.029412,
-      "asOfDate": "2026-12-21"
+      "price": 0.451,
+      "prevClose": 0.455,
+      "changePercent": -0.008791,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159740",
@@ -620,10 +620,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.449,
-      "prevClose": 0.436,
-      "changePercent": 0.029817,
-      "asOfDate": "2026-12-21"
+      "price": 0.444,
+      "prevClose": 0.449,
+      "changePercent": -0.011136,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_518880",
@@ -633,10 +633,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.493,
-      "prevClose": 7.523,
-      "changePercent": -0.003988,
-      "asOfDate": "2026-12-21"
+      "price": 7.417,
+      "prevClose": 7.493,
+      "changePercent": -0.010143,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159934",
@@ -646,10 +646,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.829,
-      "prevClose": 7.86,
-      "changePercent": -0.003944,
-      "asOfDate": "2026-12-21"
+      "price": 7.756,
+      "prevClose": 7.829,
+      "changePercent": -0.009324,
+      "asOfDate": "2026-12-22"
     },
     {
       "id": "ETF_CN_159937",
@@ -659,10 +659,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.476,
-      "prevClose": 7.505,
-      "changePercent": -0.003864,
-      "asOfDate": "2026-12-21"
+      "price": 7.401,
+      "prevClose": 7.476,
+      "changePercent": -0.010032,
+      "asOfDate": "2026-12-22"
     }
   ],
   "otcNavs": {
@@ -1139,18 +1139,18 @@
     "esFutures": {
       "symbol": "ES",
       "name": "标普期指",
-      "value": 7417.48,
-      "prevClose": 7372,
-      "changePercent": 0.006169,
-      "updatedAt": "2026-12-22 05:59:58"
+      "value": 7423.15,
+      "prevClose": 7414.75,
+      "changePercent": 0.001133,
+      "updatedAt": "2026-12-22 10:49:53"
     },
     "nqFutures": {
       "symbol": "NQ",
       "name": "纳指期指",
-      "value": 28184.7,
-      "prevClose": 28118.25,
-      "changePercent": 0.002363,
-      "updatedAt": "2026-12-22 05:59:58"
+      "value": 28164.87,
+      "prevClose": 28177.5,
+      "changePercent": -0.000448,
+      "updatedAt": "2026-12-22 10:49:53"
     },
     "vix": {
       "symbol": "VIX",
