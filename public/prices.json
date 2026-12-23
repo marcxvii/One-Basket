@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T15:31:03.751Z",
+  "updatedAt": "2026-12-23T20:04:04.202Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.7029,
@@ -87,9 +87,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 7320.97,
+      "price": 7360.66,
       "prevClose": 7318.07,
-      "changePercent": 0.000396,
+      "changePercent": 0.00582,
       "asOfDate": "2026-12-23"
     },
     {
@@ -100,9 +100,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 27621.43,
+      "price": 27776.44,
       "prevClose": 27528.26,
-      "changePercent": 0.003385,
+      "changePercent": 0.009015,
       "asOfDate": "2026-12-23"
     },
     {
@@ -113,9 +113,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 274.74,
+      "price": 277.14,
       "prevClose": 275.51,
-      "changePercent": -0.002795,
+      "changePercent": 0.005916,
       "asOfDate": "2026-12-23"
     },
     {
@@ -178,9 +178,9 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 775,
+      "price": 779,
       "prevClose": 778.61,
-      "changePercent": -0.004636,
+      "changePercent": 0.000501,
       "asOfDate": "2026-12-23"
     },
     {
@@ -191,9 +191,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 670.68,
+      "price": 673.84,
       "prevClose": 669.94,
-      "changePercent": 0.001105,
+      "changePercent": 0.005814,
       "asOfDate": "2026-12-23"
     },
     {
@@ -204,9 +204,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 729.36,
+      "price": 732.85,
       "prevClose": 728.7,
-      "changePercent": 0.000906,
+      "changePercent": 0.005695,
       "asOfDate": "2026-12-23"
     },
     {
@@ -217,9 +217,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 732.15,
+      "price": 735.59,
       "prevClose": 731.4,
-      "changePercent": 0.001025,
+      "changePercent": 0.005722,
       "asOfDate": "2026-12-23"
     },
     {
@@ -230,9 +230,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 85.804,
+      "price": 86.214,
       "prevClose": 85.73,
-      "changePercent": 0.000863,
+      "changePercent": 0.005646,
       "asOfDate": "2026-12-23"
     },
     {
@@ -243,9 +243,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 671.51,
+      "price": 675.12,
       "prevClose": 669.19,
-      "changePercent": 0.003467,
+      "changePercent": 0.008861,
       "asOfDate": "2026-12-23"
     },
     {
@@ -256,9 +256,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 276.5,
+      "price": 278.01,
       "prevClose": 275.61,
-      "changePercent": 0.003215,
+      "changePercent": 0.008726,
       "asOfDate": "2026-12-23"
     },
     {
@@ -269,9 +269,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 274.74,
+      "price": 277.14,
       "prevClose": 275.51,
-      "changePercent": -0.002795,
+      "changePercent": 0.005916,
       "asOfDate": "2026-12-23"
     },
     {
@@ -1139,25 +1139,25 @@
     "esFutures": {
       "symbol": "ES",
       "name": "标普期指",
-      "value": 7394.4,
+      "value": 7426.5,
       "prevClose": 7383.5,
-      "changePercent": 0.001476,
-      "updatedAt": "2026-12-23 23:31:01"
+      "changePercent": 0.005824,
+      "updatedAt": "2026-12-24 04:04:02"
     },
     "nqFutures": {
       "symbol": "NQ",
       "name": "纳指期指",
-      "value": 27924.4,
+      "value": 28058.08,
       "prevClose": 27814.5,
-      "changePercent": 0.003951,
-      "updatedAt": "2026-12-23 23:31:01"
+      "changePercent": 0.008757,
+      "updatedAt": "2026-12-24 04:04:02"
     },
     "vix": {
       "symbol": "VIX",
       "name": "VIX 恐慌指数",
-      "value": 16.88,
+      "value": 15.88,
       "prevClose": 17,
-      "changePercent": -0.007059,
+      "changePercent": -0.065882,
       "updatedAt": "2026-12-23"
     }
   }
