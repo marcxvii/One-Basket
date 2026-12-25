@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T15:29:25.375Z",
+  "updatedAt": "2026-12-25T19:59:32.520Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.6791,
@@ -178,9 +178,9 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 783.88,
+      "price": 785.5,
       "prevClose": 782.25,
-      "changePercent": 0.002084,
+      "changePercent": 0.004155,
       "asOfDate": "2026-12-25"
     },
     {
