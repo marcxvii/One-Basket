@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T20:06:15.006Z",
+  "updatedAt": "2026-12-25T01:34:19.051Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.6791,
@@ -113,9 +113,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 279.44,
-      "prevClose": 278.64,
-      "changePercent": 0.002871,
+      "price": 15279.18,
+      "prevClose": 15239.71,
+      "changePercent": 0.00259,
       "asOfDate": "2026-12-24"
     },
     {
@@ -126,10 +126,10 @@
       "venue": "JP",
       "benchmarkId": "N225",
       "currency": "JPY",
-      "price": 60615.39,
+      "price": 60436.82,
       "prevClose": 60196.63,
-      "changePercent": 0.006957,
-      "asOfDate": "2026-12-24"
+      "changePercent": 0.00399,
+      "asOfDate": "2026-12-25"
     },
     {
       "id": "IDX_CSI300",
@@ -141,7 +141,7 @@
       "currency": "CNY",
       "price": 3929.5,
       "prevClose": 3929.45,
-      "changePercent": 0.000013,
+      "changePercent": 0.000012,
       "asOfDate": "2026-12-24"
     },
     {
@@ -178,9 +178,9 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 782,
-      "prevClose": 785.59,
-      "changePercent": -0.00457,
+      "price": 783.09,
+      "prevClose": 779.82,
+      "changePercent": 0.004187,
       "asOfDate": "2026-12-24"
     },
     {
@@ -191,9 +191,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 680.52,
+      "price": 680.68,
       "prevClose": 675.39,
-      "changePercent": 0.007596,
+      "changePercent": 0.007832,
       "asOfDate": "2026-12-24"
     },
     {
@@ -204,9 +204,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 740.11,
+      "price": 740.23,
       "prevClose": 734.44,
-      "changePercent": 0.00772,
+      "changePercent": 0.007884,
       "asOfDate": "2026-12-24"
     },
     {
@@ -217,9 +217,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 742.89,
+      "price": 742.88,
       "prevClose": 737.15,
-      "changePercent": 0.007787,
+      "changePercent": 0.007773,
       "asOfDate": "2026-12-24"
     },
     {
@@ -243,9 +243,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 680.77,
+      "price": 680.84,
       "prevClose": 677.26,
-      "changePercent": 0.005183,
+      "changePercent": 0.005286,
       "asOfDate": "2026-12-24"
     },
     {
@@ -256,9 +256,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 280.33,
+      "price": 280.38,
       "prevClose": 278.89,
-      "changePercent": 0.005163,
+      "changePercent": 0.005343,
       "asOfDate": "2026-12-24"
     },
     {
@@ -269,9 +269,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 279.44,
+      "price": 279.47,
       "prevClose": 278.64,
-      "changePercent": 0.002871,
+      "changePercent": 0.002979,
       "asOfDate": "2026-12-24"
     },
     {
@@ -570,7 +570,7 @@
       "currency": "CNY",
       "price": 6.447,
       "prevClose": 6.412,
-      "changePercent": 0.005459,
+      "changePercent": 0.005458,
       "asOfDate": "2026-12-24"
     },
     {
