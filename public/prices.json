@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T18:34:32.146Z",
+  "updatedAt": "2026-12-28T23:55:18.363Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.6832,
@@ -87,9 +87,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 7413.62,
+      "price": 7418.97,
       "prevClose": 7430.93,
-      "changePercent": -0.002329,
+      "changePercent": -0.001609,
       "asOfDate": "2026-12-28"
     },
     {
@@ -100,9 +100,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 27853.85,
+      "price": 27924.63,
       "prevClose": 28003.51,
-      "changePercent": -0.005344,
+      "changePercent": -0.002817,
       "asOfDate": "2026-12-28"
     },
     {
@@ -113,9 +113,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 277.06,
+      "price": 279.4,
       "prevClose": 279.47,
-      "changePercent": -0.008606,
+      "changePercent": -0.00025,
       "asOfDate": "2026-12-28"
     },
     {
@@ -191,9 +191,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 678.74,
+      "price": 679.22,
       "prevClose": 680.68,
-      "changePercent": -0.00285,
+      "changePercent": -0.002145,
       "asOfDate": "2026-12-28"
     },
     {
@@ -204,9 +204,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 738.19,
+      "price": 738.58,
       "prevClose": 740.23,
-      "changePercent": -0.002756,
+      "changePercent": -0.002229,
       "asOfDate": "2026-12-28"
     },
     {
@@ -217,9 +217,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 740.89,
+      "price": 741.35,
       "prevClose": 742.88,
-      "changePercent": -0.002679,
+      "changePercent": -0.00206,
       "asOfDate": "2026-12-28"
     },
     {
@@ -230,9 +230,9 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 86.84,
+      "price": 86.89,
       "prevClose": 87.07,
-      "changePercent": -0.002642,
+      "changePercent": -0.002067,
       "asOfDate": "2026-12-28"
     },
     {
@@ -243,9 +243,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 677.08,
+      "price": 678.67,
       "prevClose": 680.84,
-      "changePercent": -0.005523,
+      "changePercent": -0.003187,
       "asOfDate": "2026-12-28"
     },
     {
@@ -256,9 +256,9 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 278.81,
+      "price": 279.49,
       "prevClose": 280.38,
-      "changePercent": -0.0056,
+      "changePercent": -0.003174,
       "asOfDate": "2026-12-28"
     },
     {
@@ -269,9 +269,9 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 277.06,
+      "price": 279.4,
       "prevClose": 279.47,
-      "changePercent": -0.008606,
+      "changePercent": -0.00025,
       "asOfDate": "2026-12-28"
     },
     {
@@ -707,9 +707,9 @@
       "name": "建信纳斯达克100指数A",
       "benchmarkId": "NDX",
       "nav": 3.2544,
-      "prevNav": 3.2433,
-      "changePercent": 0.0034,
-      "navDate": "2026-12-24"
+      "prevNav": 3.2544,
+      "changePercent": 0,
+      "navDate": "2026-12-25"
     },
     "050025": {
       "code": "050025",
@@ -1049,9 +1049,9 @@
       "name": "建信纳斯达克100指数D",
       "benchmarkId": "NDX",
       "nav": 3.1611,
-      "prevNav": 3.1504,
-      "changePercent": 0.0034,
-      "navDate": "2026-12-24"
+      "prevNav": 3.1611,
+      "changePercent": 0,
+      "navDate": "2026-12-25"
     },
     "019736": {
       "code": "019736",
@@ -1130,34 +1130,34 @@
       "name": "建信纳斯达克100指数C",
       "benchmarkId": "NDX",
       "nav": 3.1462,
-      "prevNav": 3.1355,
-      "changePercent": 0.0034,
-      "navDate": "2026-12-24"
+      "prevNav": 3.1462,
+      "changePercent": 0,
+      "navDate": "2026-12-25"
     }
   },
   "marketSignals": {
     "esFutures": {
       "symbol": "ES",
       "name": "标普期指",
-      "value": 7477.99,
-      "prevClose": 7494.25,
-      "changePercent": -0.00217,
-      "updatedAt": "2026-12-29 02:34:27"
+      "value": 7479.45,
+      "prevClose": 7480.25,
+      "changePercent": -0.000107,
+      "updatedAt": "2026-12-29 07:55:12"
     },
     "nqFutures": {
       "symbol": "NQ",
       "name": "纳指期指",
-      "value": 28141.72,
-      "prevClose": 28272.5,
-      "changePercent": -0.004626,
-      "updatedAt": "2026-12-29 02:34:29"
+      "value": 28201.9,
+      "prevClose": 28184.75,
+      "changePercent": 0.000609,
+      "updatedAt": "2026-12-29 07:55:16"
     },
     "vix": {
       "symbol": "VIX",
       "name": "VIX 恐慌指数",
-      "value": 15.82,
+      "value": 15.43,
       "prevClose": 14.82,
-      "changePercent": 0.067476,
+      "changePercent": 0.041161,
       "updatedAt": "2026-12-28"
     }
   }
