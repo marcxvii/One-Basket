@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T01:29:51.453Z",
+  "updatedAt": "2026-12-28T18:34:32.146Z",
   "fxRates": {
     "USD/CNY": {
-      "rate": 6.6791,
-      "prevRate": 6.7029,
-      "changePercent": -0.00354
+      "rate": 6.6832,
+      "prevRate": 6.6791,
+      "changePercent": 0.000601
     },
     "HKD/CNY": {
-      "rate": 0.8522,
-      "prevRate": 0.8553,
-      "changePercent": -0.003664
+      "rate": 0.8525,
+      "prevRate": 0.8522,
+      "changePercent": 0.000426
     },
     "JPY/CNY": {
-      "rate": 0.0412,
-      "prevRate": 0.0414,
-      "changePercent": -0.004743
+      "rate": 0.0411,
+      "prevRate": 0.0412,
+      "changePercent": -0.003206
     }
   },
   "benchmarks": {
@@ -87,10 +87,10 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 7430.93,
-      "prevClose": 7378.44,
-      "changePercent": 0.007114,
-      "asOfDate": "2026-12-26"
+      "price": 7413.62,
+      "prevClose": 7430.93,
+      "changePercent": -0.002329,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_NDX",
@@ -100,10 +100,10 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 28003.51,
-      "prevClose": 27865.04,
-      "changePercent": 0.004969,
-      "asOfDate": "2026-12-26"
+      "price": 27853.85,
+      "prevClose": 28003.51,
+      "changePercent": -0.005344,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_NDXT",
@@ -113,10 +113,10 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 279.47,
-      "prevClose": 278.64,
-      "changePercent": 0.002979,
-      "asOfDate": "2026-12-26"
+      "price": 277.06,
+      "prevClose": 279.47,
+      "changePercent": -0.008606,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_N225",
@@ -126,10 +126,10 @@
       "venue": "JP",
       "benchmarkId": "N225",
       "currency": "JPY",
-      "price": 60245.04,
-      "prevClose": 60615.39,
-      "changePercent": -0.00611,
-      "asOfDate": "2026-12-26"
+      "price": 59947.27,
+      "prevClose": 60245.04,
+      "changePercent": -0.004943,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_CSI300",
@@ -139,10 +139,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 3902.84,
-      "prevClose": 3929.5,
-      "changePercent": -0.006785,
-      "asOfDate": "2026-12-26"
+      "price": 3899.96,
+      "prevClose": 3902.84,
+      "changePercent": -0.000738,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_CSI500",
@@ -152,10 +152,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 6317.77,
-      "prevClose": 6411.65,
-      "changePercent": -0.014642,
-      "asOfDate": "2026-12-26"
+      "price": 6311.96,
+      "prevClose": 6317.77,
+      "changePercent": -0.00092,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_HSTECH",
@@ -165,10 +165,10 @@
       "venue": "HK",
       "benchmarkId": "HSTECH",
       "currency": "HKD",
-      "price": 3621.78,
-      "prevClose": 3592.58,
-      "changePercent": 0.008128,
-      "asOfDate": "2026-12-26"
+      "price": 3495.72,
+      "prevClose": 3621.78,
+      "changePercent": -0.034806,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "IDX_AU9999",
@@ -178,10 +178,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 785.5,
-      "prevClose": 782.25,
-      "changePercent": 0.004155,
-      "asOfDate": "2026-12-26"
+      "price": 774,
+      "prevClose": 775.94,
+      "changePercent": -0.0025,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_VOO",
@@ -191,10 +191,10 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 680.68,
-      "prevClose": 675.39,
-      "changePercent": 0.007833,
-      "asOfDate": "2026-12-26"
+      "price": 678.74,
+      "prevClose": 680.68,
+      "changePercent": -0.00285,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_SPY",
@@ -204,10 +204,10 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 740.23,
-      "prevClose": 734.44,
-      "changePercent": 0.007884,
-      "asOfDate": "2026-12-26"
+      "price": 738.19,
+      "prevClose": 740.23,
+      "changePercent": -0.002756,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_IVV",
@@ -217,10 +217,10 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 742.88,
-      "prevClose": 737.15,
-      "changePercent": 0.007773,
-      "asOfDate": "2026-12-26"
+      "price": 740.89,
+      "prevClose": 742.88,
+      "changePercent": -0.002679,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_SPLG",
@@ -230,10 +230,10 @@
       "venue": "US",
       "benchmarkId": "SPX",
       "currency": "USD",
-      "price": 87.07,
-      "prevClose": 86.42,
-      "changePercent": 0.007521,
-      "asOfDate": "2026-12-26"
+      "price": 86.84,
+      "prevClose": 87.07,
+      "changePercent": -0.002642,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_QQQ",
@@ -243,10 +243,10 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 680.84,
-      "prevClose": 677.26,
-      "changePercent": 0.005286,
-      "asOfDate": "2026-12-26"
+      "price": 677.08,
+      "prevClose": 680.84,
+      "changePercent": -0.005523,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_QQQM",
@@ -256,10 +256,10 @@
       "venue": "US",
       "benchmarkId": "NDX",
       "currency": "USD",
-      "price": 280.38,
-      "prevClose": 278.89,
-      "changePercent": 0.005343,
-      "asOfDate": "2026-12-26"
+      "price": 278.81,
+      "prevClose": 280.38,
+      "changePercent": -0.0056,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_US_QTEC",
@@ -269,10 +269,10 @@
       "venue": "US",
       "benchmarkId": "NDXT",
       "currency": "USD",
-      "price": 279.47,
-      "prevClose": 278.64,
-      "changePercent": 0.002979,
-      "asOfDate": "2026-12-26"
+      "price": 277.06,
+      "prevClose": 279.47,
+      "changePercent": -0.008606,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513500",
@@ -282,10 +282,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 2.613,
-      "prevClose": 2.599,
-      "changePercent": 0.005387,
-      "asOfDate": "2026-12-26"
+      "price": 2.578,
+      "prevClose": 2.613,
+      "changePercent": -0.013395,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159612",
@@ -295,10 +295,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 2.062,
-      "prevClose": 2.028,
-      "changePercent": 0.016765,
-      "asOfDate": "2026-12-26"
+      "price": 2.034,
+      "prevClose": 2.062,
+      "changePercent": -0.013579,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513650",
@@ -308,10 +308,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 1.96,
-      "prevClose": 1.947,
-      "changePercent": 0.006677,
-      "asOfDate": "2026-12-26"
+      "price": 1.943,
+      "prevClose": 1.96,
+      "changePercent": -0.008673,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159655",
@@ -321,10 +321,10 @@
       "venue": "CN",
       "benchmarkId": "SPX",
       "currency": "CNY",
-      "price": 1.994,
-      "prevClose": 1.987,
-      "changePercent": 0.003523,
-      "asOfDate": "2026-12-26"
+      "price": 1.968,
+      "prevClose": 1.994,
+      "changePercent": -0.013039,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513100",
@@ -334,10 +334,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.249,
-      "prevClose": 2.239,
-      "changePercent": 0.004466,
-      "asOfDate": "2026-12-26"
+      "price": 2.208,
+      "prevClose": 2.249,
+      "changePercent": -0.01823,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159941",
@@ -347,10 +347,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 1.676,
-      "prevClose": 1.662,
-      "changePercent": 0.008424,
-      "asOfDate": "2026-12-26"
+      "price": 1.641,
+      "prevClose": 1.676,
+      "changePercent": -0.020883,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513300",
@@ -360,10 +360,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.765,
-      "prevClose": 2.768,
-      "changePercent": -0.001084,
-      "asOfDate": "2026-12-26"
+      "price": 2.723,
+      "prevClose": 2.765,
+      "changePercent": -0.01519,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159632",
@@ -373,10 +373,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.486,
-      "prevClose": 2.485,
-      "changePercent": 0.000402,
-      "asOfDate": "2026-12-26"
+      "price": 2.444,
+      "prevClose": 2.486,
+      "changePercent": -0.016895,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159659",
@@ -386,10 +386,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.392,
-      "prevClose": 2.384,
-      "changePercent": 0.003356,
-      "asOfDate": "2026-12-26"
+      "price": 2.358,
+      "prevClose": 2.392,
+      "changePercent": -0.014214,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159660",
@@ -399,10 +399,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.387,
-      "prevClose": 2.385,
-      "changePercent": 0.000839,
-      "asOfDate": "2026-12-26"
+      "price": 2.356,
+      "prevClose": 2.387,
+      "changePercent": -0.012987,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159501",
@@ -412,10 +412,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.085,
-      "prevClose": 2.08,
-      "changePercent": 0.002404,
-      "asOfDate": "2026-12-26"
+      "price": 2.047,
+      "prevClose": 2.085,
+      "changePercent": -0.018225,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159513",
@@ -425,10 +425,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 1.809,
-      "prevClose": 1.803,
-      "changePercent": 0.003328,
-      "asOfDate": "2026-12-26"
+      "price": 1.775,
+      "prevClose": 1.809,
+      "changePercent": -0.018795,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513110",
@@ -438,10 +438,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.485,
-      "prevClose": 2.486,
-      "changePercent": -0.000402,
-      "asOfDate": "2026-12-26"
+      "price": 2.447,
+      "prevClose": 2.485,
+      "changePercent": -0.015292,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513390",
@@ -451,10 +451,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.451,
-      "prevClose": 2.45,
-      "changePercent": 0.000408,
-      "asOfDate": "2026-12-26"
+      "price": 2.417,
+      "prevClose": 2.451,
+      "changePercent": -0.013872,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513870",
@@ -464,10 +464,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.089,
-      "prevClose": 2.087,
-      "changePercent": 0.000958,
-      "asOfDate": "2026-12-26"
+      "price": 2.061,
+      "prevClose": 2.089,
+      "changePercent": -0.013404,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159696",
@@ -477,10 +477,10 @@
       "venue": "CN",
       "benchmarkId": "NDX",
       "currency": "CNY",
-      "price": 2.071,
-      "prevClose": 2.066,
-      "changePercent": 0.00242,
-      "asOfDate": "2026-12-26"
+      "price": 2.038,
+      "prevClose": 2.071,
+      "changePercent": -0.015934,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159509",
@@ -490,10 +490,10 @@
       "venue": "CN",
       "benchmarkId": "NDXT",
       "currency": "CNY",
-      "price": 2.873,
-      "prevClose": 2.867,
-      "changePercent": 0.002093,
-      "asOfDate": "2026-12-26"
+      "price": 2.832,
+      "prevClose": 2.873,
+      "changePercent": -0.014271,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513520",
@@ -503,10 +503,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 2.017,
-      "prevClose": 2.038,
-      "changePercent": -0.010304,
-      "asOfDate": "2026-12-26"
+      "price": 1.997,
+      "prevClose": 2.017,
+      "changePercent": -0.009916,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513880",
@@ -516,10 +516,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 1.871,
-      "prevClose": 1.888,
-      "changePercent": -0.009004,
-      "asOfDate": "2026-12-26"
+      "price": 1.857,
+      "prevClose": 1.871,
+      "changePercent": -0.007483,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159866",
@@ -529,10 +529,10 @@
       "venue": "CN",
       "benchmarkId": "N225",
       "currency": "CNY",
-      "price": 1.494,
-      "prevClose": 1.508,
-      "changePercent": -0.009284,
-      "asOfDate": "2026-12-26"
+      "price": 1.482,
+      "prevClose": 1.494,
+      "changePercent": -0.008032,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_510300",
@@ -542,10 +542,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 3.978,
-      "prevClose": 4.006,
-      "changePercent": -0.00699,
-      "asOfDate": "2026-12-26"
+      "price": 3.971,
+      "prevClose": 3.978,
+      "changePercent": -0.00176,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159919",
@@ -555,10 +555,10 @@
       "venue": "CN",
       "benchmarkId": "CSI300",
       "currency": "CNY",
-      "price": 4.158,
-      "prevClose": 4.177,
-      "changePercent": -0.004549,
-      "asOfDate": "2026-12-26"
+      "price": 4.096,
+      "prevClose": 4.107,
+      "changePercent": -0.002678,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_510500",
@@ -568,10 +568,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 6.365,
-      "prevClose": 6.447,
-      "changePercent": -0.012719,
-      "asOfDate": "2026-12-26"
+      "price": 6.355,
+      "prevClose": 6.365,
+      "changePercent": -0.001571,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159922",
@@ -581,10 +581,10 @@
       "venue": "CN",
       "benchmarkId": "CSI500",
       "currency": "CNY",
-      "price": 2.584,
-      "prevClose": 2.616,
-      "changePercent": -0.012232,
-      "asOfDate": "2026-12-26"
+      "price": 2.544,
+      "prevClose": 2.552,
+      "changePercent": -0.003135,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513130",
@@ -594,10 +594,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.447,
+      "price": 0.432,
       "prevClose": 0.447,
-      "changePercent": 0,
-      "asOfDate": "2026-12-26"
+      "changePercent": -0.033557,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_513180",
@@ -607,10 +607,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.45,
+      "price": 0.437,
       "prevClose": 0.45,
-      "changePercent": 0,
-      "asOfDate": "2026-12-26"
+      "changePercent": -0.028889,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159740",
@@ -620,10 +620,10 @@
       "venue": "CN",
       "benchmarkId": "HSTECH",
       "currency": "CNY",
-      "price": 0.444,
-      "prevClose": 0.445,
-      "changePercent": -0.002247,
-      "asOfDate": "2026-12-26"
+      "price": 0.43,
+      "prevClose": 0.444,
+      "changePercent": -0.031532,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_518880",
@@ -633,10 +633,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.407,
-      "prevClose": 7.471,
-      "changePercent": -0.008566,
-      "asOfDate": "2026-12-26"
+      "price": 7.372,
+      "prevClose": 7.407,
+      "changePercent": -0.004725,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159934",
@@ -646,10 +646,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.738,
-      "prevClose": 7.804,
-      "changePercent": -0.008457,
-      "asOfDate": "2026-12-26"
+      "price": 7.702,
+      "prevClose": 7.738,
+      "changePercent": -0.004652,
+      "asOfDate": "2026-12-28"
     },
     {
       "id": "ETF_CN_159937",
@@ -659,10 +659,10 @@
       "venue": "CN",
       "benchmarkId": "GOLD",
       "currency": "CNY",
-      "price": 7.39,
-      "prevClose": 7.455,
-      "changePercent": -0.008719,
-      "asOfDate": "2026-12-26"
+      "price": 7.358,
+      "prevClose": 7.39,
+      "changePercent": -0.00433,
+      "asOfDate": "2026-12-28"
     }
   ],
   "otcNavs": {
@@ -670,37 +670,37 @@
       "code": "160213",
       "name": "国泰纳斯达克100指数(LOF)",
       "benchmarkId": "NDX",
-      "nav": 4.19,
-      "prevNav": 4.172,
-      "changePercent": 0.0043,
-      "navDate": "2026-12-24"
+      "nav": 4.188,
+      "prevNav": 4.19,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "161125": {
       "code": "161125",
       "name": "易方达标普500指数(LOF)A",
       "benchmarkId": "SPX",
-      "nav": 3.0257,
-      "prevNav": 3.007,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 3.0241,
+      "prevNav": 3.0257,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "161130": {
       "code": "161130",
       "name": "易方达纳斯达克100(LOF)A",
       "benchmarkId": "NDX",
-      "nav": 4.2061,
-      "prevNav": 4.1889,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 4.2044,
+      "prevNav": 4.2061,
+      "changePercent": -0.0004,
+      "navDate": "2026-12-25"
     },
     "270042": {
       "code": "270042",
       "name": "广发纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 7.635,
-      "prevNav": 7.6019,
-      "changePercent": 0.0044,
-      "navDate": "2026-12-24"
+      "nav": 7.6307,
+      "prevNav": 7.635,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "539001": {
       "code": "539001",
@@ -715,334 +715,334 @@
       "code": "050025",
       "name": "博时标普500ETF联接A",
       "benchmarkId": "SPX",
-      "nav": 5.3774,
-      "prevNav": 5.3442,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 5.3746,
+      "prevNav": 5.3774,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "006075": {
       "code": "006075",
       "name": "博时标普500ETF联接C",
       "benchmarkId": "SPX",
-      "nav": 5.2009,
-      "prevNav": 5.1688,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 5.1981,
+      "prevNav": 5.2009,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "012860": {
       "code": "012860",
       "name": "易方达标普500指数(LOF)C",
       "benchmarkId": "SPX",
-      "nav": 2.9697,
-      "prevNav": 2.9514,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 2.9682,
+      "prevNav": 2.9697,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "018064": {
       "code": "018064",
       "name": "华夏标普500ETF联接A",
       "benchmarkId": "SPX",
-      "nav": 1.6484,
-      "prevNav": 1.6424,
-      "changePercent": 0.0037,
-      "navDate": "2026-12-24"
+      "nav": 1.6489,
+      "prevNav": 1.6484,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "018065": {
       "code": "018065",
       "name": "华夏标普500ETF联接C",
       "benchmarkId": "SPX",
-      "nav": 1.6306,
-      "prevNav": 1.6247,
-      "changePercent": 0.0036,
-      "navDate": "2026-12-24"
+      "nav": 1.6311,
+      "prevNav": 1.6306,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "017028": {
       "code": "017028",
       "name": "国泰标普500ETF联接A",
       "benchmarkId": "SPX",
-      "nav": 1.6613,
-      "prevNav": 1.651,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 1.6605,
+      "prevNav": 1.6613,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "017030": {
       "code": "017030",
       "name": "国泰标普500ETF联接C",
       "benchmarkId": "SPX",
-      "nav": 1.641,
-      "prevNav": 1.6309,
-      "changePercent": 0.0062,
-      "navDate": "2026-12-24"
+      "nav": 1.6402,
+      "prevNav": 1.641,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "017641": {
       "code": "017641",
       "name": "摩根标普500指数A",
       "benchmarkId": "SPX",
-      "nav": 1.638,
-      "prevNav": 1.6285,
-      "changePercent": 0.0058,
-      "navDate": "2026-12-24"
+      "nav": 1.6372,
+      "prevNav": 1.638,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019305": {
       "code": "019305",
       "name": "摩根标普500指数C",
       "benchmarkId": "SPX",
-      "nav": 1.621,
-      "prevNav": 1.6116,
-      "changePercent": 0.0058,
-      "navDate": "2026-12-24"
+      "nav": 1.6202,
+      "prevNav": 1.621,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "007721": {
       "code": "007721",
       "name": "天弘标普500发起A",
       "benchmarkId": "SPX",
-      "nav": 2.1683,
-      "prevNav": 2.1538,
-      "changePercent": 0.0067,
-      "navDate": "2026-12-24"
+      "nav": 2.1672,
+      "prevNav": 2.1683,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "007722": {
       "code": "007722",
       "name": "天弘标普500发起C",
       "benchmarkId": "SPX",
-      "nav": 2.1265,
-      "prevNav": 2.1123,
-      "changePercent": 0.0067,
-      "navDate": "2026-12-24"
+      "nav": 2.1254,
+      "prevNav": 2.1265,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "022523": {
       "code": "022523",
       "name": "天弘标普500发起D",
       "benchmarkId": "SPX",
-      "nav": 2.1258,
-      "prevNav": 2.1117,
-      "changePercent": 0.0067,
-      "navDate": "2026-12-24"
+      "nav": 2.1247,
+      "prevNav": 2.1258,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "096001": {
       "code": "096001",
       "name": "大成标普500等权重A",
       "benchmarkId": "SPX",
-      "nav": 2.8186,
-      "prevNav": 2.7988,
-      "changePercent": 0.0071,
-      "navDate": "2026-12-24"
+      "nav": 2.8171,
+      "prevNav": 2.8186,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "008401": {
       "code": "008401",
       "name": "大成标普500等权重C",
       "benchmarkId": "SPX",
-      "nav": 2.7999,
-      "prevNav": 2.7803,
-      "changePercent": 0.007,
-      "navDate": "2026-12-24"
+      "nav": 2.7984,
+      "prevNav": 2.7999,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "006479": {
       "code": "006479",
       "name": "广发纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 7.4969,
-      "prevNav": 7.4644,
-      "changePercent": 0.0044,
-      "navDate": "2026-12-24"
+      "nav": 7.4926,
+      "prevNav": 7.4969,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "040046": {
       "code": "040046",
       "name": "华安纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 7.6912,
-      "prevNav": 7.6572,
-      "changePercent": 0.0044,
-      "navDate": "2026-12-24"
+      "nav": 7.6875,
+      "prevNav": 7.6912,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "014978": {
       "code": "014978",
       "name": "华安纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 7.5281,
-      "prevNav": 7.4949,
-      "changePercent": 0.0044,
-      "navDate": "2026-12-24"
+      "nav": 7.5244,
+      "prevNav": 7.5281,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "012870": {
       "code": "012870",
       "name": "易方达纳斯达克100(LOF)C",
       "benchmarkId": "NDX",
-      "nav": 4.1281,
-      "prevNav": 4.1113,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 4.1265,
+      "prevNav": 4.1281,
+      "changePercent": -0.0004,
+      "navDate": "2026-12-25"
     },
     "016055": {
       "code": "016055",
       "name": "博时纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 2.0031,
-      "prevNav": 1.9945,
-      "changePercent": 0.0043,
-      "navDate": "2026-12-24"
+      "nav": 2.002,
+      "prevNav": 2.0031,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "016057": {
       "code": "016057",
       "name": "博时纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 1.9751,
-      "prevNav": 1.9666,
-      "changePercent": 0.0043,
-      "navDate": "2026-12-24"
+      "nav": 1.974,
+      "prevNav": 1.9751,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "015299": {
       "code": "015299",
       "name": "华夏纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 1.9264,
-      "prevNav": 1.9236,
-      "changePercent": 0.0015,
-      "navDate": "2026-12-24"
+      "nav": 1.9269,
+      "prevNav": 1.9264,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "015300": {
       "code": "015300",
       "name": "华夏纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 1.8995,
-      "prevNav": 1.8967,
-      "changePercent": 0.0015,
-      "navDate": "2026-12-24"
+      "nav": 1.9,
+      "prevNav": 1.8995,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "018966": {
       "code": "018966",
       "name": "汇添富纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 1.5343,
-      "prevNav": 1.5277,
-      "changePercent": 0.0043,
-      "navDate": "2026-12-24"
+      "nav": 1.5347,
+      "prevNav": 1.5343,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "018967": {
       "code": "018967",
       "name": "汇添富纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 1.5139,
-      "prevNav": 1.5074,
-      "changePercent": 0.0043,
-      "navDate": "2026-12-24"
+      "nav": 1.5143,
+      "prevNav": 1.5139,
+      "changePercent": 0.0003,
+      "navDate": "2026-12-25"
     },
     "019547": {
       "code": "019547",
       "name": "招商纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 1.4932,
-      "prevNav": 1.4874,
-      "changePercent": 0.0039,
-      "navDate": "2026-12-24"
+      "nav": 1.4924,
+      "prevNav": 1.4932,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019548": {
       "code": "019548",
       "name": "招商纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 1.4752,
-      "prevNav": 1.4694,
-      "changePercent": 0.0039,
-      "navDate": "2026-12-24"
+      "nav": 1.4744,
+      "prevNav": 1.4752,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019524": {
       "code": "019524",
       "name": "华泰柏瑞纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 1.5574,
-      "prevNav": 1.5511,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.5566,
+      "prevNav": 1.5574,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019525": {
       "code": "019525",
       "name": "华泰柏瑞纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 1.5431,
-      "prevNav": 1.5368,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.5423,
+      "prevNav": 1.5431,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "000834": {
       "code": "000834",
       "name": "大成纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 5.8438,
-      "prevNav": 5.82,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 5.8411,
+      "prevNav": 5.8438,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "008971": {
       "code": "008971",
       "name": "大成纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 5.784,
-      "prevNav": 5.7604,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 5.7812,
+      "prevNav": 5.784,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019441": {
       "code": "019441",
       "name": "万家纳斯达克100指数A",
       "benchmarkId": "NDX",
-      "nav": 1.593,
-      "prevNav": 1.5865,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.5921,
+      "prevNav": 1.593,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "019442": {
       "code": "019442",
       "name": "万家纳斯达克100指数C",
       "benchmarkId": "NDX",
-      "nav": 1.5817,
-      "prevNav": 1.5753,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.5808,
+      "prevNav": 1.5817,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "016452": {
       "code": "016452",
       "name": "南方纳斯达克100指数A",
       "benchmarkId": "NDX",
-      "nav": 2.1559,
-      "prevNav": 2.147,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 2.1547,
+      "prevNav": 2.1559,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "016453": {
       "code": "016453",
       "name": "南方纳斯达克100指数C",
       "benchmarkId": "NDX",
-      "nav": 2.1456,
-      "prevNav": 2.1368,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 2.1444,
+      "prevNav": 2.1456,
+      "changePercent": -0.0006,
+      "navDate": "2026-12-25"
     },
     "018043": {
       "code": "018043",
       "name": "天弘纳斯达克100指数A",
       "benchmarkId": "NDX",
-      "nav": 1.9199,
-      "prevNav": 1.9121,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.9189,
+      "prevNav": 1.9199,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "018044": {
       "code": "018044",
       "name": "天弘纳斯达克100指数C",
       "benchmarkId": "NDX",
-      "nav": 1.9025,
-      "prevNav": 1.8947,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.9015,
+      "prevNav": 1.9025,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "022525": {
       "code": "022525",
       "name": "天弘纳斯达克100指数D",
       "benchmarkId": "NDX",
-      "nav": 1.8984,
-      "prevNav": 1.8907,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.8974,
+      "prevNav": 1.8984,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "023422": {
       "code": "023422",
@@ -1057,73 +1057,73 @@
       "code": "019736",
       "name": "宝盈纳斯达克100指数A",
       "benchmarkId": "NDX",
-      "nav": 1.4074,
-      "prevNav": 1.4017,
-      "changePercent": 0.0041,
-      "navDate": "2026-12-24"
+      "nav": 1.4067,
+      "prevNav": 1.4074,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019737": {
       "code": "019737",
       "name": "宝盈纳斯达克100指数C",
       "benchmarkId": "NDX",
-      "nav": 1.3965,
-      "prevNav": 1.3909,
-      "changePercent": 0.004,
-      "navDate": "2026-12-24"
+      "nav": 1.3958,
+      "prevNav": 1.3965,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "016532": {
       "code": "016532",
       "name": "嘉实纳斯达克100ETF联接A",
       "benchmarkId": "NDX",
-      "nav": 2.0581,
-      "prevNav": 2.0498,
-      "changePercent": 0.004,
-      "navDate": "2026-12-24"
+      "nav": 2.0586,
+      "prevNav": 2.0581,
+      "changePercent": 0.0002,
+      "navDate": "2026-12-25"
     },
     "016533": {
       "code": "016533",
       "name": "嘉实纳斯达克100ETF联接C",
       "benchmarkId": "NDX",
-      "nav": 2.0332,
-      "prevNav": 2.025,
-      "changePercent": 0.004,
-      "navDate": "2026-12-24"
+      "nav": 2.0336,
+      "prevNav": 2.0332,
+      "changePercent": 0.0002,
+      "navDate": "2026-12-25"
     },
     "019172": {
       "code": "019172",
       "name": "摩根纳斯达克100指数A",
       "benchmarkId": "NDX",
-      "nav": 1.6507,
-      "prevNav": 1.6443,
-      "changePercent": 0.0039,
-      "navDate": "2026-12-24"
+      "nav": 1.6499,
+      "prevNav": 1.6507,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "019173": {
       "code": "019173",
       "name": "摩根纳斯达克100指数C",
       "benchmarkId": "NDX",
-      "nav": 1.634,
-      "prevNav": 1.6276,
-      "changePercent": 0.0039,
-      "navDate": "2026-12-24"
+      "nav": 1.6332,
+      "prevNav": 1.634,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "017091": {
       "code": "017091",
       "name": "景顺长城纳斯达克科技ETF联接A",
       "benchmarkId": "NDXT",
-      "nav": 2.5378,
-      "prevNav": 2.5257,
-      "changePercent": 0.0048,
-      "navDate": "2026-12-24"
+      "nav": 2.5365,
+      "prevNav": 2.5378,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "017093": {
       "code": "017093",
       "name": "景顺长城纳斯达克科技ETF联接C",
       "benchmarkId": "NDXT",
-      "nav": 2.4947,
-      "prevNav": 2.4828,
-      "changePercent": 0.0048,
-      "navDate": "2026-12-24"
+      "nav": 2.4934,
+      "prevNav": 2.4947,
+      "changePercent": -0.0005,
+      "navDate": "2026-12-25"
     },
     "012752": {
       "code": "012752",
@@ -1139,26 +1139,26 @@
     "esFutures": {
       "symbol": "ES",
       "name": "标普期指",
-      "value": 7491.1,
-      "prevClose": 7441.5,
-      "changePercent": 0.006666,
-      "updatedAt": "2026-12-25 02:14:59"
+      "value": 7477.99,
+      "prevClose": 7494.25,
+      "changePercent": -0.00217,
+      "updatedAt": "2026-12-29 02:34:27"
     },
     "nqFutures": {
       "symbol": "NQ",
       "name": "纳指期指",
-      "value": 28262.23,
-      "prevClose": 28142.5,
-      "changePercent": 0.004254,
-      "updatedAt": "2026-12-25 02:14:59"
+      "value": 28141.72,
+      "prevClose": 28272.5,
+      "changePercent": -0.004626,
+      "updatedAt": "2026-12-29 02:34:29"
     },
     "vix": {
       "symbol": "VIX",
       "name": "VIX 恐慌指数",
-      "value": 14.82,
-      "prevClose": 15.68,
-      "changePercent": -0.054847,
-      "updatedAt": "2026-12-24"
+      "value": 15.82,
+      "prevClose": 14.82,
+      "changePercent": 0.067476,
+      "updatedAt": "2026-12-28"
     }
   }
 }
