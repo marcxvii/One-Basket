@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T21:25:29.227Z",
+  "updatedAt": "2027-01-02T02:08:57.321Z",
   "fxRates": {
     "USD/CNY": {
       "rate": 6.6667,
@@ -90,7 +90,7 @@
       "price": 7265.61,
       "prevClose": 7331.44,
       "changePercent": -0.008979,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_NDX",
@@ -103,7 +103,7 @@
       "price": 27264.36,
       "prevClose": 27555.18,
       "changePercent": -0.010554,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_NDXT",
@@ -116,7 +116,7 @@
       "price": 271.82,
       "prevClose": 275.16,
       "changePercent": -0.012138,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_N225",
@@ -129,7 +129,7 @@
       "price": 61060.46,
       "prevClose": 60755.81,
       "changePercent": 0.005014,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_CSI300",
@@ -142,7 +142,7 @@
       "price": 3985.8,
       "prevClose": 3950.52,
       "changePercent": 0.00893,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_CSI500",
@@ -155,7 +155,7 @@
       "price": 6444.33,
       "prevClose": 6311.39,
       "changePercent": 0.021064,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_HSTECH",
@@ -168,7 +168,7 @@
       "price": 3528.55,
       "prevClose": 3525.4,
       "changePercent": 0.000894,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "IDX_AU9999",
@@ -181,7 +181,7 @@
       "price": 768.36,
       "prevClose": 765.53,
       "changePercent": 0.003697,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_VOO",
@@ -194,7 +194,7 @@
       "price": 665.01,
       "prevClose": 670.86,
       "changePercent": -0.00872,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_SPY",
@@ -207,7 +207,7 @@
       "price": 723.41,
       "prevClose": 729.61,
       "changePercent": -0.008498,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_IVV",
@@ -220,7 +220,7 @@
       "price": 725.85,
       "prevClose": 732.42,
       "changePercent": -0.00897,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_SPLG",
@@ -233,7 +233,7 @@
       "price": 85.07,
       "prevClose": 85.84,
       "changePercent": -0.00897,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_QQQ",
@@ -246,7 +246,7 @@
       "price": 662.52,
       "prevClose": 669.63,
       "changePercent": -0.010618,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_QQQM",
@@ -259,7 +259,7 @@
       "price": 272.84,
       "prevClose": 275.75,
       "changePercent": -0.010553,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_US_QTEC",
@@ -272,7 +272,7 @@
       "price": 271.82,
       "prevClose": 275.16,
       "changePercent": -0.012138,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513500",
@@ -285,7 +285,7 @@
       "price": 2.554,
       "prevClose": 2.581,
       "changePercent": -0.010461,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159612",
@@ -298,7 +298,7 @@
       "price": 1.99,
       "prevClose": 2.018,
       "changePercent": -0.013875,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513650",
@@ -311,7 +311,7 @@
       "price": 1.894,
       "prevClose": 1.922,
       "changePercent": -0.014568,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159655",
@@ -324,7 +324,7 @@
       "price": 1.924,
       "prevClose": 1.951,
       "changePercent": -0.013839,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513100",
@@ -337,7 +337,7 @@
       "price": 2.181,
       "prevClose": 2.207,
       "changePercent": -0.011781,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159941",
@@ -350,7 +350,7 @@
       "price": 1.62,
       "prevClose": 1.641,
       "changePercent": -0.012797,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513300",
@@ -363,7 +363,7 @@
       "price": 2.679,
       "prevClose": 2.71,
       "changePercent": -0.011439,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159632",
@@ -376,7 +376,7 @@
       "price": 2.409,
       "prevClose": 2.442,
       "changePercent": -0.013514,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159659",
@@ -389,7 +389,7 @@
       "price": 2.322,
       "prevClose": 2.35,
       "changePercent": -0.011915,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159660",
@@ -402,7 +402,7 @@
       "price": 2.324,
       "prevClose": 2.356,
       "changePercent": -0.013582,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159501",
@@ -415,7 +415,7 @@
       "price": 2.025,
       "prevClose": 2.051,
       "changePercent": -0.012677,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159513",
@@ -428,7 +428,7 @@
       "price": 1.748,
       "prevClose": 1.773,
       "changePercent": -0.0141,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513110",
@@ -441,7 +441,7 @@
       "price": 2.411,
       "prevClose": 2.446,
       "changePercent": -0.014309,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513390",
@@ -454,7 +454,7 @@
       "price": 2.383,
       "prevClose": 2.413,
       "changePercent": -0.012433,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513870",
@@ -467,7 +467,7 @@
       "price": 2.037,
       "prevClose": 2.06,
       "changePercent": -0.011165,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159696",
@@ -480,7 +480,7 @@
       "price": 2.02,
       "prevClose": 2.039,
       "changePercent": -0.009318,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159509",
@@ -493,7 +493,7 @@
       "price": 2.82,
       "prevClose": 2.863,
       "changePercent": -0.015019,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513520",
@@ -506,7 +506,7 @@
       "price": 2.009,
       "prevClose": 2.028,
       "changePercent": -0.009369,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513880",
@@ -519,7 +519,7 @@
       "price": 1.871,
       "prevClose": 1.888,
       "changePercent": -0.009004,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159866",
@@ -532,7 +532,7 @@
       "price": 1.49,
       "prevClose": 1.503,
       "changePercent": -0.008649,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_510300",
@@ -545,7 +545,7 @@
       "price": 4.067,
       "prevClose": 4.032,
       "changePercent": 0.008681,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159919",
@@ -558,7 +558,7 @@
       "price": 4.189,
       "prevClose": 4.151,
       "changePercent": 0.009154,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_510500",
@@ -571,7 +571,7 @@
       "price": 6.491,
       "prevClose": 6.36,
       "changePercent": 0.020597,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159922",
@@ -584,7 +584,7 @@
       "price": 2.6,
       "prevClose": 2.546,
       "changePercent": 0.02121,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513130",
@@ -597,7 +597,7 @@
       "price": 0.435,
       "prevClose": 0.434,
       "changePercent": 0.002304,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_513180",
@@ -610,7 +610,7 @@
       "price": 0.438,
       "prevClose": 0.439,
       "changePercent": -0.002278,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159740",
@@ -623,7 +623,7 @@
       "price": 0.432,
       "prevClose": 0.432,
       "changePercent": 0,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_518880",
@@ -636,7 +636,7 @@
       "price": 7.297,
       "prevClose": 7.277,
       "changePercent": 0.002748,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159934",
@@ -649,7 +649,7 @@
       "price": 7.621,
       "prevClose": 7.602,
       "changePercent": 0.002499,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2027-01-02"
     },
     {
       "id": "ETF_CN_159937",
@@ -662,7 +662,7 @@
       "price": 7.282,
       "prevClose": 7.26,
       "changePercent": 0.00303,
-      "asOfDate": "2027-01-01"
+      "asOfDate": "2026-12-31"
     }
   ],
   "otcNavs": {
@@ -672,7 +672,7 @@
       "benchmarkId": "NDX",
       "nav": 4.12,
       "prevNav": 4.15,
-      "changePercent": -0.0072,
+      "changePercent": -0.007229,
       "navDate": "2026-12-30"
     },
     "161125": {
